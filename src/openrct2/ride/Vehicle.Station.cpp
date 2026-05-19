@@ -94,7 +94,7 @@ static bool try_add_synchronised_station(const CoordsXYZ& coords)
 
     /* Station is not ready to depart, so just return;
      * vehicle_id for this station is SPRITE_INDEX_NULL. */
-    if (!(ride->getStation(stationIndex).Depart & kStationDepartFlag))
+    if (!(ride->getStation(stationIndex).depart & kStationDepartFlag))
     {
         return true;
     }
@@ -217,7 +217,7 @@ static bool ride_station_can_depart_synchronised(const Ride& ride, StationIndex 
             {
                 if (sv_ride->isBlockSectioned())
                 {
-                    if (!(sv_ride->getStation(sv->stationIndex).Depart & kStationDepartFlag))
+                    if (!(sv_ride->getStation(sv->stationIndex).depart & kStationDepartFlag))
                     {
                         sv = _synchronisedVehicles;
                         RideId rideId = RideId::GetNull();
@@ -477,7 +477,7 @@ void Vehicle::TrainReadyToDepart(uint8_t num_peeps_on_train, uint8_t num_used_se
         // Boat Hire with passengers on it.
         if (curRide->status != RideStatus::closed || (curRide->numRiders != 0 && rtd.specialType != RtdSpecialType::boatHire))
         {
-            curRide->getStation(currentStation).TrainAtStation = RideStation::kNoTrain;
+            curRide->getStation(currentStation).trainAtStation = RideStation::kNoTrain;
             subState = 2;
             return;
         }
@@ -488,7 +488,7 @@ void Vehicle::TrainReadyToDepart(uint8_t num_peeps_on_train, uint8_t num_used_se
         uint8_t seat = ((-flatRideAnimationFrame) / 8) & 0xF;
         if (!peep[seat].IsNull())
         {
-            curRide->getStation(currentStation).TrainAtStation = RideStation::kNoTrain;
+            curRide->getStation(currentStation).trainAtStation = RideStation::kNoTrain;
             SetState(Status::unloadingPassengers);
             return;
         }
@@ -496,7 +496,7 @@ void Vehicle::TrainReadyToDepart(uint8_t num_peeps_on_train, uint8_t num_used_se
         if (numPeeps == 0)
             return;
 
-        curRide->getStation(currentStation).TrainAtStation = RideStation::kNoTrain;
+        curRide->getStation(currentStation).trainAtStation = RideStation::kNoTrain;
         subState = 2;
         return;
     }
@@ -504,7 +504,7 @@ void Vehicle::TrainReadyToDepart(uint8_t num_peeps_on_train, uint8_t num_used_se
     if (num_peeps_on_train == 0)
         return;
 
-    curRide->getStation(currentStation).TrainAtStation = RideStation::kNoTrain;
+    curRide->getStation(currentStation).trainAtStation = RideStation::kNoTrain;
     SetState(Status::waitingForPassengers);
 }
 
@@ -526,9 +526,9 @@ void Vehicle::UpdateWaitingForPassengers()
             return;
 
         auto& station = curRide->getStation(currentStation);
-        if (station.Entrance.IsNull())
+        if (station.entrance.IsNull())
         {
-            station.TrainAtStation = RideStation::kNoTrain;
+            station.trainAtStation = RideStation::kNoTrain;
             subState = 2;
             return;
         }
@@ -539,10 +539,10 @@ void Vehicle::UpdateWaitingForPassengers()
             return;
         }
 
-        if (station.TrainAtStation != RideStation::kNoTrain)
+        if (station.trainAtStation != RideStation::kNoTrain)
             return;
 
-        station.TrainAtStation = trainIndex.value();
+        station.trainAtStation = trainIndex.value();
         subState = 1;
         timeWaiting = 0;
 
@@ -720,7 +720,7 @@ void Vehicle::UpdateWaitingToDepart()
             }
             else
             {
-                if (!station.Exit.IsNull())
+                if (!station.exit.IsNull())
                 {
                     SetState(Status::unloadingPassengers);
                     return;
@@ -734,7 +734,7 @@ void Vehicle::UpdateWaitingToDepart()
             {
                 if (trainCar->numPeeps != 0)
                 {
-                    if (!station.Exit.IsNull())
+                    if (!station.exit.IsNull())
                     {
                         SetState(Status::unloadingPassengers);
                         return;
@@ -747,7 +747,7 @@ void Vehicle::UpdateWaitingToDepart()
 
     if (!skipCheck)
     {
-        if (!(station.Depart & kStationDepartFlag))
+        if (!(station.depart & kStationDepartFlag))
             return;
     }
 
@@ -950,7 +950,7 @@ void Vehicle::UpdateUnloadingPassengers()
     }
     else
     {
-        if (station.Exit.IsNull())
+        if (station.exit.IsNull())
         {
             if (subState != 1)
                 return;
@@ -1268,7 +1268,7 @@ void Vehicle::FinishDeparting()
     if (curRide->mode != RideMode::race && !curRide->isBlockSectioned())
     {
         auto& station = curRide->getStation(currentStation);
-        station.Depart &= kStationDepartFlag;
+        station.depart &= kStationDepartFlag;
         uint8_t waitingTime = 3;
         if (curRide->departFlags & RIDE_DEPART_WAIT_FOR_MINIMUM_LENGTH)
         {
@@ -1276,7 +1276,7 @@ void Vehicle::FinishDeparting()
             waitingTime = std::min(waitingTime, static_cast<uint8_t>(127));
         }
 
-        station.Depart |= waitingTime;
+        station.depart |= waitingTime;
     }
     lostTimeOut = 0;
     SetState(Status::travelling, 1);

@@ -35,7 +35,7 @@ static void RideInvalidateStationStart(Ride& ride, StationIndex stationIndex, bo
  */
 void RideUpdateStation(Ride& ride, StationIndex stationIndex)
 {
-    if (ride.getStation(stationIndex).Start.IsNull())
+    if (ride.getStation(stationIndex).start.IsNull())
         return;
 
     switch (ride.mode)
@@ -68,16 +68,16 @@ static void RideUpdateStationBlockSection(Ride& ride, StationIndex stationIndex)
     if ((ride.status == RideStatus::closed && ride.numRiders == 0)
         || (tileElement != nullptr && tileElement->asTrack()->IsBrakeClosed()))
     {
-        station.Depart &= ~kStationDepartFlag;
+        station.depart &= ~kStationDepartFlag;
 
-        if ((station.Depart & kStationDepartFlag) || (tileElement != nullptr && tileElement->asTrack()->HasGreenLight()))
+        if ((station.depart & kStationDepartFlag) || (tileElement != nullptr && tileElement->asTrack()->HasGreenLight()))
             RideInvalidateStationStart(ride, stationIndex, false);
     }
     else
     {
-        if (!(station.Depart & kStationDepartFlag))
+        if (!(station.depart & kStationDepartFlag))
         {
-            station.Depart |= kStationDepartFlag;
+            station.depart |= kStationDepartFlag;
             RideInvalidateStationStart(ride, stationIndex, true);
         }
         else if (tileElement != nullptr && tileElement->asTrack()->HasGreenLight())
@@ -99,7 +99,7 @@ static void RideUpdateStationDodgems(Ride& ride, StationIndex stationIndex)
     // but since dodgems do not have station lights there is no point.
     if (ride.status == RideStatus::closed || ride.flags.hasAny(RideFlag::brokenDown, RideFlag::crashed))
     {
-        station.Depart &= ~kStationDepartFlag;
+        station.depart &= ~kStationDepartFlag;
         return;
     }
 
@@ -118,12 +118,12 @@ static void RideUpdateStationDodgems(Ride& ride, StationIndex stationIndex)
 
             // End match
             ride.flags.unset(RideFlag::passStationNoStopping);
-            station.Depart &= ~kStationDepartFlag;
+            station.depart &= ~kStationDepartFlag;
             return;
         }
 
         // Continue match
-        station.Depart |= kStationDepartFlag;
+        station.depart |= kStationDepartFlag;
     }
     else
     {
@@ -136,14 +136,14 @@ static void RideUpdateStationDodgems(Ride& ride, StationIndex stationIndex)
 
             if (vehicle->status != Vehicle::Status::waitingToDepart)
             {
-                station.Depart &= ~kStationDepartFlag;
+                station.depart &= ~kStationDepartFlag;
                 return;
             }
         }
 
         // Begin the match
         ride.flags.set(RideFlag::passStationNoStopping);
-        station.Depart |= kStationDepartFlag;
+        station.depart |= kStationDepartFlag;
         ride.windowInvalidateFlags.set(RideInvalidateFlag::main, RideInvalidateFlag::list);
     }
 }
@@ -155,7 +155,7 @@ static void RideUpdateStationDodgems(Ride& ride, StationIndex stationIndex)
 static void RideUpdateStationNormal(Ride& ride, StationIndex stationIndex)
 {
     auto& station = ride.getStation(stationIndex);
-    int32_t time = station.Depart & kStationDepartMask;
+    int32_t time = station.depart & kStationDepartMask;
     const auto currentTicks = getGameState().currentTicks;
     if (ride.flags.hasAny(RideFlag::brokenDown, RideFlag::crashed)
         || (ride.status == RideStatus::closed && ride.numRiders == 0))
@@ -163,14 +163,14 @@ static void RideUpdateStationNormal(Ride& ride, StationIndex stationIndex)
         if (time != 0 && time != 127 && !(currentTicks & 7))
             time--;
 
-        station.Depart = time;
+        station.depart = time;
         RideInvalidateStationStart(ride, stationIndex, false);
     }
     else
     {
         if (time == 0)
         {
-            station.Depart |= kStationDepartFlag;
+            station.depart |= kStationDepartFlag;
             RideInvalidateStationStart(ride, stationIndex, true);
         }
         else
@@ -178,7 +178,7 @@ static void RideUpdateStationNormal(Ride& ride, StationIndex stationIndex)
             if (time != 127 && !(currentTicks & 31))
                 time--;
 
-            station.Depart = time;
+            station.depart = time;
             RideInvalidateStationStart(ride, stationIndex, false);
         }
     }
@@ -193,9 +193,9 @@ static void RideUpdateStationRace(Ride& ride, StationIndex stationIndex)
     auto& station = ride.getStation(stationIndex);
     if (ride.status == RideStatus::closed || ride.flags.hasAny(RideFlag::brokenDown, RideFlag::crashed))
     {
-        if (station.Depart & kStationDepartFlag)
+        if (station.depart & kStationDepartFlag)
         {
-            station.Depart &= ~kStationDepartFlag;
+            station.depart &= ~kStationDepartFlag;
             RideInvalidateStationStart(ride, stationIndex, false);
         }
         return;
@@ -226,9 +226,9 @@ static void RideUpdateStationRace(Ride& ride, StationIndex stationIndex)
 
                 // Race is over
                 ride.flags.unset(RideFlag::passStationNoStopping);
-                if (station.Depart & kStationDepartFlag)
+                if (station.depart & kStationDepartFlag)
                 {
-                    station.Depart &= ~kStationDepartFlag;
+                    station.depart &= ~kStationDepartFlag;
                     RideInvalidateStationStart(ride, stationIndex, false);
                 }
                 return;
@@ -236,7 +236,7 @@ static void RideUpdateStationRace(Ride& ride, StationIndex stationIndex)
         }
 
         // Continue racing
-        station.Depart |= kStationDepartFlag;
+        station.depart |= kStationDepartFlag;
     }
     else
     {
@@ -249,9 +249,9 @@ static void RideUpdateStationRace(Ride& ride, StationIndex stationIndex)
 
             if (vehicle->status != Vehicle::Status::waitingToDepart && vehicle->status != Vehicle::Status::departing)
             {
-                if (station.Depart & kStationDepartFlag)
+                if (station.depart & kStationDepartFlag)
                 {
-                    station.Depart &= ~kStationDepartFlag;
+                    station.depart &= ~kStationDepartFlag;
                     RideInvalidateStationStart(ride, stationIndex, false);
                 }
                 return;
@@ -261,9 +261,9 @@ static void RideUpdateStationRace(Ride& ride, StationIndex stationIndex)
         // Begin the race
         RideRaceInitVehicleSpeeds(ride);
         ride.flags.set(RideFlag::passStationNoStopping);
-        if (!(station.Depart & kStationDepartFlag))
+        if (!(station.depart & kStationDepartFlag))
         {
-            station.Depart |= kStationDepartFlag;
+            station.depart |= kStationDepartFlag;
             RideInvalidateStationStart(ride, stationIndex, true);
         }
         ride.windowInvalidateFlags.set(RideInvalidateFlag::main, RideInvalidateFlag::list);
@@ -326,7 +326,7 @@ static void RideRaceInitVehicleSpeeds(const Ride& ride)
  */
 static void RideInvalidateStationStart(Ride& ride, StationIndex stationIndex, bool greenLight)
 {
-    auto startPos = ride.getStation(stationIndex).Start;
+    auto startPos = ride.getStation(stationIndex).start;
     TileElement* tileElement = RideGetStationStartTrackElement(ride, stationIndex);
 
     // If no station track found return
@@ -380,7 +380,7 @@ StationIndex RideGetFirstValidStationExit(const Ride& ride)
 {
     for (const auto& station : ride.getStations())
     {
-        if (!station.Exit.IsNull())
+        if (!station.exit.IsNull())
         {
             return ride.getStationIndex(&station);
         }
@@ -392,7 +392,7 @@ StationIndex RideGetFirstValidStationStart(const Ride& ride)
 {
     for (const auto& station : ride.getStations())
     {
-        if (!station.Start.IsNull())
+        if (!station.start.IsNull())
         {
             return ride.getStationIndex(&station);
         }
@@ -404,7 +404,7 @@ StationIndex RideGetFirstEmptyStationStart(const Ride& ride)
 {
     for (const auto& station : ride.getStations())
     {
-        if (station.Start.IsNull())
+        if (station.start.IsNull())
         {
             return ride.getStationIndex(&station);
         }
@@ -414,15 +414,15 @@ StationIndex RideGetFirstEmptyStationStart(const Ride& ride)
 
 int32_t RideStation::GetBaseZ() const
 {
-    return Height * kCoordsZStep;
+    return height * kCoordsZStep;
 }
 
 void RideStation::SetBaseZ(int32_t newZ)
 {
-    Height = newZ / kCoordsZStep;
+    height = newZ / kCoordsZStep;
 }
 
 CoordsXYZ RideStation::GetStart() const
 {
-    return { Start, GetBaseZ() };
+    return { start, GetBaseZ() };
 }

@@ -338,8 +338,8 @@ int32_t Ride::getTotalQueueLength() const
 {
     int32_t queueLength = 0;
     for (const auto& station : stations)
-        if (!station.Entrance.IsNull())
-            queueLength += station.QueueLength;
+        if (!station.entrance.IsNull())
+            queueLength += station.queueLength;
     return queueLength;
 }
 
@@ -347,8 +347,8 @@ int32_t Ride::getMaxQueueTime() const
 {
     uint8_t queueTime = 0;
     for (const auto& station : stations)
-        if (!station.Entrance.IsNull())
-            queueTime = std::max(queueTime, station.QueueTime);
+        if (!station.entrance.IsNull())
+            queueTime = std::max(queueTime, station.queueTime);
     return static_cast<int32_t>(queueTime);
 }
 
@@ -356,7 +356,7 @@ Guest* Ride::getQueueHeadGuest(StationIndex stationIndex) const
 {
     Guest* peep;
     Guest* result = nullptr;
-    auto spriteIndex = getStation(stationIndex).LastPeepInQueue;
+    auto spriteIndex = getStation(stationIndex).lastPeepInQueue;
     while ((peep = getGameState().entities.TryGetEntity<Guest>(spriteIndex)) != nullptr)
     {
         spriteIndex = peep->GuestNextInQueue;
@@ -370,13 +370,13 @@ void Ride::updateQueueLength(StationIndex stationIndex)
     uint16_t count = 0;
     Guest* peep;
     auto& station = getStation(stationIndex);
-    auto spriteIndex = station.LastPeepInQueue;
+    auto spriteIndex = station.lastPeepInQueue;
     while ((peep = getGameState().entities.TryGetEntity<Guest>(spriteIndex)) != nullptr)
     {
         spriteIndex = peep->GuestNextInQueue;
         count++;
     }
-    station.QueueLength = count;
+    station.queueLength = count;
 }
 
 void Ride::queueInsertGuestAtFront(StationIndex stationIndex, Guest* peep)
@@ -388,7 +388,7 @@ void Ride::queueInsertGuestAtFront(StationIndex stationIndex, Guest* peep)
     auto* queueHeadGuest = getQueueHeadGuest(peep->CurrentRideStation);
     if (queueHeadGuest == nullptr)
     {
-        getStation(peep->CurrentRideStation).LastPeepInQueue = peep->id;
+        getStation(peep->CurrentRideStation).lastPeepInQueue = peep->id;
     }
     else
     {
@@ -593,7 +593,7 @@ int32_t Ride::getTotalLength() const
 {
     int32_t totalLength = 0;
     for (int32_t i = 0; i < numStations; i++)
-        totalLength += stations[i].SegmentLength;
+        totalLength += stations[i].segmentLength;
     return totalLength;
 }
 
@@ -601,7 +601,7 @@ int32_t Ride::getTotalTime() const
 {
     int32_t totalTime = 0;
     for (int32_t i = 0; i < numStations; i++)
-        totalTime += stations[i].SegmentTime;
+        totalTime += stations[i].segmentTime;
     return totalTime;
 }
 
@@ -767,7 +767,7 @@ StationIndex::UnderlyingType Ride::getStationNumber(StationIndex in) const
     StationIndex::UnderlyingType nullStationsSeen{ 0 };
     for (size_t i = 0; i < in.ToUnderlying(); i++)
     {
-        if (stations[i].Start.IsNull())
+        if (stations[i].start.IsNull())
         {
             nullStationsSeen++;
         }
@@ -988,10 +988,10 @@ void updateSpiralSlide(Ride& ride)
     // Invalidate something related to station start
     for (int32_t i = 0; i < Limits::kMaxStationsPerRide; i++)
     {
-        if (ride.stations[i].Start.IsNull())
+        if (ride.stations[i].start.IsNull())
             continue;
 
-        auto startLoc = ride.stations[i].Start;
+        auto startLoc = ride.stations[i].start;
 
         TileElement* tileElement = RideGetStationStartTrackElement(ride, StationIndex::FromUnderlying(i));
         if (tileElement == nullptr)
@@ -1489,11 +1489,11 @@ Staff* RideFindClosestMechanic(const Ride& ride, int32_t forInspection)
 {
     // Get either exit position or entrance position if there is no exit
     auto& station = ride.getStation(ride.inspectionStation);
-    TileCoordsXYZD location = station.Exit;
+    TileCoordsXYZD location = station.exit;
     if (location.IsNull())
     {
-        location = station.Entrance;
-        if (station.Entrance.IsNull())
+        location = station.entrance;
+        if (station.entrance.IsNull())
             return nullptr;
     }
 
@@ -1728,10 +1728,10 @@ static void RideMusicUpdate(Ride& ride)
  */
 static void RideMeasurementUpdate(Ride& ride, RideMeasurement& measurement)
 {
-    if (measurement.vehicle_index >= std::size(ride.vehicles))
+    if (measurement.vehicleIndex >= std::size(ride.vehicles))
         return;
 
-    auto vehicle = getGameState().entities.GetEntity<Vehicle>(ride.vehicles[measurement.vehicle_index]);
+    auto vehicle = getGameState().entities.GetEntity<Vehicle>(ride.vehicles[measurement.vehicleIndex]);
     if (vehicle == nullptr)
         return;
 
@@ -1741,8 +1741,8 @@ static void RideMeasurementUpdate(Ride& ride, RideMeasurement& measurement)
             return;
 
         measurement.flags.unset(RideMeasurementFlag::unloading);
-        if (measurement.current_station == vehicle->currentStation)
-            measurement.current_item = 0;
+        if (measurement.currentStation == vehicle->currentStation)
+            measurement.currentItem = 0;
     }
 
     if (vehicle->status == Vehicle::Status::unloadingPassengers)
@@ -1759,7 +1759,7 @@ static void RideMeasurementUpdate(Ride& ride, RideMeasurement& measurement)
         if (vehicle->velocity == 0)
             return;
 
-    if (measurement.current_item >= RideMeasurement::kMaxItems)
+    if (measurement.currentItem >= RideMeasurement::kMaxItems)
         return;
 
     const auto currentTicks = getGameState().currentTicks;
@@ -1772,12 +1772,12 @@ static void RideMeasurementUpdate(Ride& ride, RideMeasurement& measurement)
 
         if (currentTicks & 1)
         {
-            gForces.verticalG = (gForces.verticalG + measurement.vertical[measurement.current_item]) / 2;
-            gForces.lateralG = (gForces.lateralG + measurement.lateral[measurement.current_item]) / 2;
+            gForces.verticalG = (gForces.verticalG + measurement.vertical[measurement.currentItem]) / 2;
+            gForces.lateralG = (gForces.lateralG + measurement.lateral[measurement.currentItem]) / 2;
         }
 
-        measurement.vertical[measurement.current_item] = gForces.verticalG & 0xFF;
-        measurement.lateral[measurement.current_item] = gForces.lateralG & 0xFF;
+        measurement.vertical[measurement.currentItem] = gForces.verticalG & 0xFF;
+        measurement.lateral[measurement.currentItem] = gForces.lateralG & 0xFF;
     }
 
     auto velocity = std::min(std::abs((vehicle->velocity * 5) >> 16), 255);
@@ -1785,17 +1785,17 @@ static void RideMeasurementUpdate(Ride& ride, RideMeasurement& measurement)
 
     if (currentTicks & 1)
     {
-        velocity = (velocity + measurement.velocity[measurement.current_item]) / 2;
-        altitude = (altitude + measurement.altitude[measurement.current_item]) / 2;
+        velocity = (velocity + measurement.velocity[measurement.currentItem]) / 2;
+        altitude = (altitude + measurement.altitude[measurement.currentItem]) / 2;
     }
 
-    measurement.velocity[measurement.current_item] = velocity & 0xFF;
-    measurement.altitude[measurement.current_item] = altitude & 0xFF;
+    measurement.velocity[measurement.currentItem] = velocity & 0xFF;
+    measurement.altitude[measurement.currentItem] = altitude & 0xFF;
 
     if (currentTicks & 1)
     {
-        measurement.current_item++;
-        measurement.num_items = std::max(measurement.num_items, measurement.current_item);
+        measurement.currentItem++;
+        measurement.numItems = std::max(measurement.numItems, measurement.currentItem);
     }
 }
 
@@ -1834,8 +1834,8 @@ void RideMeasurementsUpdate()
                         if (vehicle->status == Vehicle::Status::departing
                             || vehicle->status == Vehicle::Status::travellingCableLift)
                         {
-                            measurement->vehicle_index = j;
-                            measurement->current_station = vehicle->currentStation;
+                            measurement->vehicleIndex = j;
+                            measurement->currentStation = vehicle->currentStation;
                             measurement->flags.set(RideMeasurementFlag::running);
                             measurement->flags.unset(RideMeasurementFlag::unloading);
                             RideMeasurementUpdate(ride, *measurement);
@@ -1864,7 +1864,7 @@ static void RideFreeOldMeasurements()
         {
             if (ride.measurement != nullptr)
             {
-                if (lruRide == nullptr || ride.measurement->last_use_tick > lruRide->measurement->last_use_tick)
+                if (lruRide == nullptr || ride.measurement->lastUseTick > lruRide->measurement->lastUseTick)
                 {
                     lruRide = &ride;
                 }
@@ -1901,7 +1901,7 @@ std::pair<RideMeasurement*, StringWithArgs> Ride::getMeasurement()
         assert(measurement != nullptr);
     }
 
-    measurement->last_use_tick = getGameState().currentTicks;
+    measurement->lastUseTick = getGameState().currentTicks;
     if (measurement->flags.has(RideMeasurementFlag::running))
     {
         return { measurement.get(), { kStringIdEmpty, {} } };
@@ -2044,9 +2044,9 @@ static void RideEntranceExitConnected(Ride& ride)
 {
     for (auto& station : ride.getStations())
     {
-        auto station_start = station.Start;
-        auto entrance = station.Entrance;
-        auto exit = station.Exit;
+        auto station_start = station.start;
+        auto entrance = station.entrance;
+        auto exit = station.exit;
 
         if (station_start.IsNull())
             continue;
@@ -2079,7 +2079,7 @@ static void RideEntranceExitConnected(Ride& ride)
 
 static void RideShopConnected(const Ride& ride)
 {
-    auto shopLoc = TileCoordsXY(ride.getStation().Start);
+    auto shopLoc = TileCoordsXY(ride.getStation().start);
     if (shopLoc.IsNull())
         return;
 
@@ -2213,9 +2213,9 @@ static void RideEntranceSetMapTooltip(const EntranceElement& entranceElement)
         // Get the queue length
         int32_t queueLength = 0;
         const auto stationIndex = entranceElement.GetStationIndex();
-        if (!ride->getStation(stationIndex).Entrance.IsNull())
+        if (!ride->getStation(stationIndex).entrance.IsNull())
         {
-            queueLength = ride->getStation(stationIndex).QueueLength;
+            queueLength = ride->getStation(stationIndex).queueLength;
         }
 
         auto ft = Formatter();
@@ -2300,7 +2300,7 @@ static ResultWithMessage RideModeCheckValidStationNumbers(const Ride& ride)
     uint16_t numStations = 0;
     for (const auto& station : ride.getStations())
     {
-        if (!station.Start.IsNull())
+        if (!station.start.IsNull())
         {
             numStations++;
         }
@@ -2373,22 +2373,22 @@ static ResultWithMessage RideCheckForEntranceExit(RideId rideIndex)
     uint8_t exit = 0;
     for (const auto& station : ride->getStations())
     {
-        if (station.Start.IsNull())
+        if (station.start.IsNull())
             continue;
 
-        if (!station.Entrance.IsNull())
+        if (!station.entrance.IsNull())
         {
             entrance = 1;
         }
 
-        if (!station.Exit.IsNull())
+        if (!station.exit.IsNull())
         {
             exit = 1;
         }
 
         // If station start and no entrance/exit
         // Sets same error message as no entrance
-        if (station.Exit.IsNull() && station.Entrance.IsNull())
+        if (station.exit.IsNull() && station.entrance.IsNull())
         {
             entrance = 0;
             break;
@@ -2416,14 +2416,14 @@ void Ride::chainQueues() const
 {
     for (const auto& station : stations)
     {
-        if (station.Entrance.IsNull())
+        if (station.entrance.IsNull())
             continue;
 
-        auto mapLocation = station.Entrance.ToCoordsXYZ();
+        auto mapLocation = station.entrance.ToCoordsXYZ();
 
         // This will fire for every entrance on this x, y and z, regardless whether that actually belongs to
         // the ride or not.
-        TileElement* tileElement = MapGetFirstElementAt(station.Entrance);
+        TileElement* tileElement = MapGetFirstElementAt(station.entrance);
         if (tileElement != nullptr)
         {
             do
@@ -2759,13 +2759,13 @@ static void RideSetMazeEntranceExitPoints(Ride& ride)
     TileCoordsXYZD* position = positions;
     for (const auto& station : ride.getStations())
     {
-        if (!station.Entrance.IsNull())
+        if (!station.entrance.IsNull())
         {
-            *position++ = station.Entrance;
+            *position++ = station.entrance;
         }
-        if (!station.Exit.IsNull())
+        if (!station.exit.IsNull())
         {
-            *position++ = station.Exit;
+            *position++ = station.exit;
         }
     }
     position->SetNull();
@@ -3381,7 +3381,7 @@ ResultWithMessage Ride::createVehicles(const CoordsXYE& element, bool isApplying
     flags.set(RideFlag::onTrack);
     for (int32_t i = 0; i < Limits::kMaxStationsPerRide; i++)
     {
-        stations[i].Depart = (stations[i].Depart & kStationDepartFlag) | 1;
+        stations[i].depart = (stations[i].depart & kStationDepartFlag) | 1;
     }
 
     const auto& rtd = getRideTypeDescriptor();
@@ -3689,17 +3689,17 @@ void Ride::constructMissingEntranceOrExit() const
     const RideStation* incompleteStation = nullptr;
     for (const auto& station : stations)
     {
-        if (station.Start.IsNull())
+        if (station.start.IsNull())
             continue;
 
-        if (station.Entrance.IsNull())
+        if (station.entrance.IsNull())
         {
             entranceOrExit = WC_RIDE_CONSTRUCTION__WIDX_ENTRANCE;
             incompleteStation = &station;
             break;
         }
 
-        if (station.Exit.IsNull())
+        if (station.exit.IsNull())
         {
             entranceOrExit = WC_RIDE_CONSTRUCTION__WIDX_EXIT;
             incompleteStation = &station;
@@ -3757,7 +3757,7 @@ static void RideScrollToTrackError(const CoordsXYE& trackElement)
  */
 TrackElement* Ride::getOriginElement(StationIndex stationIndex) const
 {
-    auto stationLoc = getStation(stationIndex).Start;
+    auto stationLoc = getStation(stationIndex).start;
     TileElement* tileElement = MapGetFirstElementAt(stationLoc);
     if (tileElement == nullptr)
         return nullptr;
@@ -4721,11 +4721,11 @@ static std::optional<int32_t> RideGetSmallestStationLength(const Ride& ride)
     std::optional<int32_t> result;
     for (const auto& station : ride.getStations())
     {
-        if (!station.Start.IsNull())
+        if (!station.start.IsNull())
         {
-            if (!result.has_value() || station.Length < result.value())
+            if (!result.has_value() || station.length < result.value())
             {
-                result = station.Length;
+                result = station.length;
             }
         }
     }
@@ -5327,8 +5327,8 @@ void DetermineRideEntranceAndExitLocations()
         for (auto& station : ride.getStations())
         {
             auto stationIndex = ride.getStationIndex(&station);
-            TileCoordsXYZD entranceLoc = station.Entrance;
-            TileCoordsXYZD exitLoc = station.Exit;
+            TileCoordsXYZD entranceLoc = station.entrance;
+            TileCoordsXYZD exitLoc = station.exit;
             bool fixEntrance = false;
             bool fixExit = false;
 
@@ -5344,7 +5344,7 @@ void DetermineRideEntranceAndExitLocations()
                 }
                 else
                 {
-                    station.Entrance.direction = entranceElement->getDirection();
+                    station.entrance.direction = entranceElement->getDirection();
                 }
             }
 
@@ -5359,7 +5359,7 @@ void DetermineRideEntranceAndExitLocations()
                 }
                 else
                 {
-                    station.Exit.direction = entranceElement->getDirection();
+                    station.exit.direction = entranceElement->getDirection();
                 }
             }
 
@@ -5397,20 +5397,20 @@ void DetermineRideEntranceAndExitLocations()
                             }
 
                             // The expected height is where entrances and exit reside in non-hacked parks.
-                            const uint8_t expectedHeight = station.Height;
+                            const uint8_t expectedHeight = station.height;
 
                             if (fixEntrance && entranceElement->GetEntranceType() == ENTRANCE_TYPE_RIDE_ENTRANCE)
                             {
                                 if (alreadyFoundEntrance)
                                 {
-                                    if (station.Entrance.z == expectedHeight)
+                                    if (station.entrance.z == expectedHeight)
                                         continue;
-                                    if (station.Entrance.z > entranceElement->baseHeight)
+                                    if (station.entrance.z > entranceElement->baseHeight)
                                         continue;
                                 }
 
                                 // Found our entrance
-                                station.Entrance = { x, y, entranceElement->baseHeight, entranceElement->getDirection() };
+                                station.entrance = { x, y, entranceElement->baseHeight, entranceElement->getDirection() };
                                 alreadyFoundEntrance = true;
 
                                 LOG_VERBOSE(
@@ -5421,14 +5421,14 @@ void DetermineRideEntranceAndExitLocations()
                             {
                                 if (alreadyFoundExit)
                                 {
-                                    if (station.Exit.z == expectedHeight)
+                                    if (station.exit.z == expectedHeight)
                                         continue;
-                                    if (station.Exit.z > entranceElement->baseHeight)
+                                    if (station.exit.z > entranceElement->baseHeight)
                                         continue;
                                 }
 
                                 // Found our exit
-                                station.Exit = { x, y, entranceElement->baseHeight, entranceElement->getDirection() };
+                                station.exit = { x, y, entranceElement->baseHeight, entranceElement->getDirection() };
                                 alreadyFoundExit = true;
 
                                 LOG_VERBOSE(
@@ -5442,12 +5442,12 @@ void DetermineRideEntranceAndExitLocations()
 
             if (fixEntrance && !alreadyFoundEntrance)
             {
-                station.Entrance.SetNull();
+                station.entrance.SetNull();
                 LOG_VERBOSE("Cleared disconnected entrance of ride %d, station %d.", ride.id, stationIndex);
             }
             if (fixExit && !alreadyFoundExit)
             {
-                station.Exit.SetNull();
+                station.exit.SetNull();
                 LOG_VERBOSE("Cleared disconnected exit of ride %d, station %d.", ride.id, stationIndex);
             }
         }
@@ -5631,7 +5631,7 @@ ResultWithMessage Ride::changeStatusDoStationChecks(StationIndex& stationIndex)
 
 ResultWithMessage Ride::changeStatusGetStartElement(StationIndex stationIndex, CoordsXYE& trackElement)
 {
-    auto startLoc = getStation(stationIndex).Start;
+    auto startLoc = getStation(stationIndex).start;
     trackElement.x = startLoc.x;
     trackElement.y = startLoc.y;
     trackElement.element = reinterpret_cast<TileElement*>(getOriginElement(stationIndex));

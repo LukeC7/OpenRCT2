@@ -252,7 +252,7 @@ namespace OpenRCT2::GameActions
 
             ride->mazeTiles++;
             ride->getStation().SetBaseZ(tileElement->getBaseZ());
-            ride->getStation().Start = { 0, 0 };
+            ride->getStation().start = { 0, 0 };
 
             if (_initialPlacement && !flags.has(CommandFlag::ghost))
             {

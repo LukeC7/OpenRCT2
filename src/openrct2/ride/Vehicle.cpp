@@ -473,7 +473,7 @@ void Vehicle::UpdateMeasurements()
         return;
 
     const auto& station = curRide->getStation(curRide->currentTestStation);
-    if (!station.Entrance.IsNull())
+    if (!station.entrance.IsNull())
     {
         uint8_t test_segment = curRide->currentTestSegment;
         StationIndex stationIndex = StationIndex::FromUnderlying(test_segment);
@@ -492,13 +492,13 @@ void Vehicle::UpdateMeasurements()
         if (curRide->averageSpeedTestTimeout == 0 && absVelocity > 0)
         {
             curRide->averageSpeed = AddClamp<int32_t>(curRide->averageSpeed, absVelocity);
-            stationForTestSegment.SegmentTime++;
+            stationForTestSegment.segmentTime++;
         }
 
         int32_t distance = abs(((velocity + acceleration) >> 10) * 42);
         if (numLaps == 0)
         {
-            stationForTestSegment.SegmentLength = AddClamp<int32_t>(stationForTestSegment.SegmentLength, distance);
+            stationForTestSegment.segmentLength = AddClamp<int32_t>(stationForTestSegment.segmentLength, distance);
         }
 
         if (curRide->getRideTypeDescriptor().flags.has(RtdFlag::hasGForces))
@@ -533,7 +533,7 @@ void Vehicle::UpdateMeasurements()
     {
         curRide->curTestTrackLocation = curTrackLoc;
 
-        if (station.Entrance.IsNull())
+        if (station.entrance.IsNull())
             return;
 
         auto trackElemType = GetTrackType();
@@ -721,7 +721,7 @@ void Vehicle::UpdateMeasurements()
         }
     }
 
-    if (station.Entrance.IsNull())
+    if (station.entrance.IsNull())
         return;
 
     if (x == kLocationNull)
@@ -935,22 +935,22 @@ static void test_finish(Ride& ride)
     auto rideStations = ride.getStations();
     for (int32_t i = ride.numStations - 1; i >= 1; i--)
     {
-        if (rideStations[i - 1].SegmentTime != 0)
+        if (rideStations[i - 1].segmentTime != 0)
             continue;
 
-        uint16_t oldTime = rideStations[i - 1].SegmentTime;
-        rideStations[i - 1].SegmentTime = rideStations[i].SegmentTime;
-        rideStations[i].SegmentTime = oldTime;
+        uint16_t oldTime = rideStations[i - 1].segmentTime;
+        rideStations[i - 1].segmentTime = rideStations[i].segmentTime;
+        rideStations[i].segmentTime = oldTime;
 
-        int32_t oldLength = rideStations[i - 1].SegmentLength;
-        rideStations[i - 1].SegmentLength = rideStations[i].SegmentLength;
-        rideStations[i].SegmentLength = oldLength;
+        int32_t oldLength = rideStations[i - 1].segmentLength;
+        rideStations[i - 1].segmentLength = rideStations[i].segmentLength;
+        rideStations[i].segmentLength = oldLength;
     }
 
     uint32_t totalTime = 0;
     for (uint8_t i = 0; i < ride.numStations; ++i)
     {
-        totalTime += rideStations[i].SegmentTime;
+        totalTime += rideStations[i].segmentTime;
     }
 
     totalTime = std::max(totalTime, 1u);
@@ -1004,8 +1004,8 @@ static void test_reset(Ride& ride, StationIndex curStation)
     ride.specialTrackElements.clearAll();
     for (auto& station : ride.getStations())
     {
-        station.SegmentLength = 0;
-        station.SegmentTime = 0;
+        station.segmentLength = 0;
+        station.segmentTime = 0;
     }
     ride.totalAirTime = 0;
     ride.currentTestStation = curStation;
@@ -1153,7 +1153,7 @@ void Vehicle::UpdateTravellingCableLift()
 
     // This is slightly different to the vanilla function
     auto& station = curRide->getStation(currentStation);
-    station.Depart &= kStationDepartFlag;
+    station.depart &= kStationDepartFlag;
     uint8_t waitingTime = 3;
     if (curRide->departFlags & RIDE_DEPART_WAIT_FOR_MINIMUM_LENGTH)
     {
@@ -1161,7 +1161,7 @@ void Vehicle::UpdateTravellingCableLift()
         waitingTime = std::min(waitingTime, static_cast<uint8_t>(127));
     }
 
-    station.Depart |= waitingTime;
+    station.depart |= waitingTime;
 }
 
 /**

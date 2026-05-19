@@ -394,7 +394,7 @@ static void ride_ratings_update_state_2(RideRating::UpdateState& state)
             {
                 auto entranceIndex = tileElement->asTrack()->GetStationIndex();
                 state.StationFlags &= ~RIDE_RATING_STATION_FLAG_NO_ENTRANCE;
-                if (ride->getStation(entranceIndex).Entrance.IsNull())
+                if (ride->getStation(entranceIndex).entrance.IsNull())
                 {
                     state.StationFlags |= RIDE_RATING_STATION_FLAG_NO_ENTRANCE;
                 }
@@ -542,10 +542,10 @@ static void ride_ratings_begin_proximity_loop(RideRating::UpdateState& state)
 
     for (auto& station : ride->getStations())
     {
-        if (!station.Start.IsNull())
+        if (!station.start.IsNull())
         {
             state.StationFlags &= ~RIDE_RATING_STATION_FLAG_NO_ENTRANCE;
-            if (station.Entrance.IsNull())
+            if (station.entrance.IsNull())
             {
                 state.StationFlags |= RIDE_RATING_STATION_FLAG_NO_ENTRANCE;
             }
@@ -1756,11 +1756,11 @@ static int32_t ride_ratings_get_scenery_score(const Ride& ride)
     const auto& rtd = ride.getRideTypeDescriptor();
     if (rtd.specialType == RtdSpecialType::maze)
     {
-        location = ride.getStation().Entrance.ToCoordsXY();
+        location = ride.getStation().entrance.ToCoordsXY();
     }
     else
     {
-        location = ride.getStation(stationIndex).Start;
+        location = ride.getStation(stationIndex).start;
     }
 
     int32_t z = TileElementHeight(location);
@@ -2089,7 +2089,7 @@ static void RideRatingsApplyBonusScenery(RideRating::Tuple& ratings, const Ride&
 
 static void RideRatingsApplyRequirementLength(RideRating::Tuple& ratings, const Ride& ride, RatingsModifier modifier)
 {
-    if (ride.getStation().SegmentLength < modifier.threshold)
+    if (ride.getStation().segmentLength < modifier.threshold)
     {
         ratings.excitement /= modifier.excitement;
         ratings.intensity /= modifier.intensity;

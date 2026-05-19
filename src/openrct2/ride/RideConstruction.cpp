@@ -404,7 +404,7 @@ void Ride::removeVehicles()
         }
 
         for (size_t i = 0; i < Limits::kMaxStationsPerRide; i++)
-            stations[i].TrainAtStation = RideStation::kNoTrain;
+            stations[i].trainAtStation = RideStation::kNoTrain;
 
         // Also clean up orphaned vehicles for good measure.
         for (auto* vehicle : TrainManager::View())
@@ -466,7 +466,7 @@ void Ride::removePeeps()
     auto exitPosition = CoordsXYZD{ 0, 0, 0, kInvalidDirection };
     if (!stationIndex.IsNull())
     {
-        auto location = getStation(stationIndex).Exit.ToCoordsXYZD();
+        auto location = getStation(stationIndex).exit.ToCoordsXYZD();
         if (!location.IsNull())
         {
             auto direction = DirectionReverse(location.direction);
@@ -1393,7 +1393,7 @@ void Ride::validateStations()
         // find the stations of the ride to begin stepping over track elements from
         for (const auto& station : stations)
         {
-            if (station.Start.IsNull())
+            if (station.start.IsNull())
                 continue;
 
             CoordsXYZ location = station.GetStart();
@@ -1499,16 +1499,16 @@ void Ride::validateStations()
     sfl::static_vector<TileCoordsXYZD, kMaxStationLocations> locations;
     for (auto& station : stations)
     {
-        if (!station.Entrance.IsNull())
+        if (!station.entrance.IsNull())
         {
-            locations.push_back(station.Entrance);
-            station.Entrance.SetNull();
+            locations.push_back(station.entrance);
+            station.entrance.SetNull();
         }
 
-        if (!station.Exit.IsNull())
+        if (!station.exit.IsNull())
         {
-            locations.push_back(station.Exit);
-            station.Exit.SetNull();
+            locations.push_back(station.exit);
+            station.exit.SetNull();
         }
     }
 
@@ -1598,20 +1598,20 @@ void Ride::validateStations()
                 if (tileElement->asEntrance()->GetEntranceType() == ENTRANCE_TYPE_RIDE_EXIT)
                 {
                     // if the location is already set for this station, big problem!
-                    if (!station.Exit.IsNull())
+                    if (!station.exit.IsNull())
                         break;
                     // set the station's exit location to this one
                     CoordsXYZD loc = { location, station.GetBaseZ(), tileElement->getDirection() };
-                    station.Exit = TileCoordsXYZD{ loc };
+                    station.exit = TileCoordsXYZD{ loc };
                 }
                 else
                 {
                     // if the location is already set for this station, big problem!
-                    if (!station.Entrance.IsNull())
+                    if (!station.entrance.IsNull())
                         break;
                     // set the station's entrance location to this one
                     CoordsXYZD loc = { location, station.GetBaseZ(), tileElement->getDirection() };
-                    station.Entrance = TileCoordsXYZD{ loc };
+                    station.entrance = TileCoordsXYZD{ loc };
                 }
                 // set the entrance's StationIndex as this station
                 tileElement->asEntrance()->SetStationIndex(stationId);
@@ -1691,15 +1691,15 @@ ResultWithMessage RideAreAllPossibleEntrancesAndExitsBuilt(const Ride& ride)
 
     for (auto& station : ride.getStations())
     {
-        if (station.Start.IsNull())
+        if (station.start.IsNull())
         {
             continue;
         }
-        if (station.Entrance.IsNull())
+        if (station.entrance.IsNull())
         {
             return { false, STR_ENTRANCE_NOT_YET_BUILT };
         }
-        if (station.Exit.IsNull())
+        if (station.exit.IsNull())
         {
             return { false, STR_EXIT_NOT_YET_BUILT };
         }

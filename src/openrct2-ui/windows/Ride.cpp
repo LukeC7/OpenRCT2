@@ -1483,7 +1483,7 @@ namespace OpenRCT2::Ui::Windows
 
             for (const auto& station : ride->getStations())
             {
-                if (!station.Start.IsNull() && viewSelectionIndex-- == 0)
+                if (!station.start.IsNull() && viewSelectionIndex-- == 0)
                 {
                     const auto stationIndex = ride->getStationIndex(&station);
                     return std::make_optional(stationIndex);
@@ -2590,21 +2590,21 @@ namespace OpenRCT2::Ui::Windows
             // Entrance / exit
             if (ride->status == RideStatus::closed)
             {
-                if (station.Entrance.IsNull())
+                if (station.entrance.IsNull())
                     stringId = STR_NO_ENTRANCE;
-                else if (station.Exit.IsNull())
+                else if (station.exit.IsNull())
                     stringId = STR_NO_EXIT;
             }
             else
             {
-                if (station.Entrance.IsNull())
+                if (station.entrance.IsNull())
                     stringId = STR_EXIT_ONLY;
             }
             // Queue length
             if (stringId == kStringIdEmpty)
             {
                 stringId = STR_QUEUE_EMPTY;
-                uint16_t queueLength = ride->getStation(*stationIndex).QueueLength;
+                uint16_t queueLength = ride->getStation(*stationIndex).queueLength;
                 if (queueLength == 1)
                     stringId = STR_QUEUE_ONE_PERSON;
                 else if (queueLength > 1)
@@ -5844,7 +5844,7 @@ namespace OpenRCT2::Ui::Windows
                             for (int32_t i = 0; i < std::min<int32_t>(ride->numStations, 4); i++)
                             {
                                 StationIndex stationIndex = StationIndex::FromUnderlying(numTimes);
-                                auto time = ride->getStation(stationIndex).SegmentTime;
+                                auto time = ride->getStation(stationIndex).segmentTime;
                                 if (time != 0)
                                 {
                                     ft.Add<uint16_t>(STR_RIDE_TIME_ENTRY_WITH_SEPARATOR);
@@ -5883,7 +5883,7 @@ namespace OpenRCT2::Ui::Windows
                         for (int32_t i = 0; i < std::min<int32_t>(ride->numStations, 4); i++)
                         {
                             StationIndex stationIndex = StationIndex::FromUnderlying(i);
-                            auto length = ride->getStation(stationIndex).SegmentLength;
+                            auto length = ride->getStation(stationIndex).segmentLength;
                             if (length != 0)
                             {
                                 length >>= 16;
@@ -6075,7 +6075,7 @@ namespace OpenRCT2::Ui::Windows
                 {
                     RideMeasurement* measurement{};
                     std::tie(measurement, std::ignore) = ride->getMeasurement();
-                    x = measurement == nullptr ? 0 : measurement->current_item - (((widget->width() - 1) / 4) * 3);
+                    x = measurement == nullptr ? 0 : measurement->currentItem - (((widget->width() - 1) / 4) * 3);
                 }
             }
 
@@ -6099,7 +6099,7 @@ namespace OpenRCT2::Ui::Windows
                 std::tie(measurement, std::ignore) = ride->getMeasurement();
                 if (measurement != nullptr)
                 {
-                    size.width = std::max<int32_t>(size.width, measurement->num_items);
+                    size.width = std::max<int32_t>(size.width, measurement->numItems);
                 }
             }
             return size;
@@ -6123,7 +6123,7 @@ namespace OpenRCT2::Ui::Windows
                         auto ft = Formatter();
                         ft.Increment(2);
                         ft.Add<StringId>(GetRideComponentName(ride->getRideTypeDescriptor().NameConvention.vehicle).number);
-                        ft.Add<uint16_t>(measurement->vehicle_index + 1);
+                        ft.Add<uint16_t>(measurement->vehicleIndex + 1);
                         return { fallback, ft };
                     }
 
@@ -6278,7 +6278,7 @@ namespace OpenRCT2::Ui::Windows
             int32_t intensityThresholdNegative = 0;
             for (int32_t graphWidth = 0; graphWidth < rt.width; graphWidth++, x++)
             {
-                if (x < 0 || x >= measurement->num_items - 1)
+                if (x < 0 || x >= measurement->numItems - 1)
                     continue;
 
                 constexpr int32_t VerticalGraphHeightOffset = 39;
@@ -6326,7 +6326,7 @@ namespace OpenRCT2::Ui::Windows
                     intensityThresholdNegative = widget->height() - intensityThresholdNegative - 14;
                 }
 
-                const bool previousMeasurement = x > measurement->current_item;
+                const bool previousMeasurement = x > measurement->currentItem;
 
                 // Draw the current line in grey.
                 Rectangle::fill(
@@ -7138,7 +7138,7 @@ namespace OpenRCT2::Ui::Windows
         // View
         for (int32_t i = stationIndex.ToUnderlying(); i >= 0; i--)
         {
-            if (ride.getStations()[i].Start.IsNull())
+            if (ride.getStations()[i].start.IsNull())
             {
                 stationIndex = StationIndex::FromUnderlying(stationIndex.ToUnderlying() - 1);
             }

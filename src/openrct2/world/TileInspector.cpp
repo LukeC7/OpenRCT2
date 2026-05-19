@@ -242,8 +242,8 @@ namespace OpenRCT2::TileInspector
                     {
                         auto stationIndex = tileElement->asEntrance()->GetStationIndex();
                         auto& station = ride->getStation(stationIndex);
-                        auto entrance = station.Entrance;
-                        auto exit = station.Exit;
+                        auto entrance = station.entrance;
+                        auto exit = station.exit;
                         uint8_t entranceType = tileElement->asEntrance()->GetEntranceType();
                         uint8_t z = tileElement->baseHeight;
 
@@ -251,13 +251,13 @@ namespace OpenRCT2::TileInspector
                         if (entranceType == ENTRANCE_TYPE_RIDE_ENTRANCE && entrance.x == loc.x / kCoordsXYStep
                             && entrance.y == loc.y / kCoordsXYStep && entrance.z == z)
                         {
-                            station.Entrance = { entrance, newRotation };
+                            station.entrance = { entrance, newRotation };
                         }
                         else if (
                             entranceType == ENTRANCE_TYPE_RIDE_EXIT && exit.x == loc.x / kCoordsXYStep
                             && exit.y == loc.y / kCoordsXYStep && exit.z == z)
                         {
-                            station.Exit = { exit, newRotation };
+                            station.exit = { exit, newRotation };
                         }
                     }
                     break;
@@ -472,15 +472,15 @@ namespace OpenRCT2::TileInspector
                     {
                         auto entranceIndex = tileElement->asEntrance()->GetStationIndex();
                         auto& station = ride->getStation(entranceIndex);
-                        const auto& entranceLoc = station.Entrance;
-                        const auto& exitLoc = station.Exit;
+                        const auto& entranceLoc = station.entrance;
+                        const auto& exitLoc = station.exit;
                         uint8_t z = tileElement->baseHeight;
 
                         // Make sure this is the correct entrance or exit
                         if (entranceType == ENTRANCE_TYPE_RIDE_ENTRANCE && entranceLoc == TileCoordsXYZ{ loc, z })
-                            station.Entrance = { entranceLoc, z + heightOffset, entranceLoc.direction };
+                            station.entrance = { entranceLoc, z + heightOffset, entranceLoc.direction };
                         else if (entranceType == ENTRANCE_TYPE_RIDE_EXIT && exitLoc == TileCoordsXYZ{ loc, z })
-                            station.Exit = { exitLoc, z + heightOffset, exitLoc.direction };
+                            station.exit = { exitLoc, z + heightOffset, exitLoc.direction };
                     }
                 }
             }
@@ -659,10 +659,10 @@ namespace OpenRCT2::TileInspector
             switch (entranceElement->asEntrance()->GetEntranceType())
             {
                 case ENTRANCE_TYPE_RIDE_ENTRANCE:
-                    station.Entrance = { loc, entranceElement->baseHeight, entranceElement->getDirection() };
+                    station.entrance = { loc, entranceElement->baseHeight, entranceElement->getDirection() };
                     break;
                 case ENTRANCE_TYPE_RIDE_EXIT:
-                    station.Exit = { loc, entranceElement->baseHeight, entranceElement->getDirection() };
+                    station.exit = { loc, entranceElement->baseHeight, entranceElement->getDirection() };
                     break;
             }
         }

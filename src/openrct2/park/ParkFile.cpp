@@ -1470,18 +1470,18 @@ namespace OpenRCT2
                     // Stations
                     cs.readWrite(ride.numStations);
                     cs.readWriteArray(ride.getStations(), [&cs](RideStation& station) {
-                        cs.readWrite(station.Start);
-                        cs.readWrite(station.Height);
-                        cs.readWrite(station.Length);
-                        cs.readWrite(station.Depart);
-                        cs.readWrite(station.TrainAtStation);
-                        cs.readWrite(station.Entrance);
-                        cs.readWrite(station.Exit);
-                        cs.readWrite(station.SegmentLength);
-                        cs.readWrite(station.SegmentTime);
-                        cs.readWrite(station.QueueTime);
-                        cs.readWrite(station.QueueLength);
-                        cs.readWrite(station.LastPeepInQueue);
+                        cs.readWrite(station.start);
+                        cs.readWrite(station.height);
+                        cs.readWrite(station.length);
+                        cs.readWrite(station.depart);
+                        cs.readWrite(station.trainAtStation);
+                        cs.readWrite(station.entrance);
+                        cs.readWrite(station.exit);
+                        cs.readWrite(station.segmentLength);
+                        cs.readWrite(station.segmentTime);
+                        cs.readWrite(station.queueTime);
+                        cs.readWrite(station.queueLength);
+                        cs.readWrite(station.lastPeepInQueue);
                         return true;
                     });
 
@@ -1737,12 +1737,12 @@ namespace OpenRCT2
         static void ReadWriteRideMeasurement(OrcaStream::ChunkStream& cs, RideMeasurement& measurement)
         {
             cs.readWrite(measurement.flags.holder);
-            cs.readWrite(measurement.last_use_tick);
-            cs.readWrite(measurement.num_items);
-            cs.readWrite(measurement.current_item);
-            cs.readWrite(measurement.vehicle_index);
-            cs.readWrite(measurement.current_station);
-            for (size_t i = 0; i < measurement.num_items; i++)
+            cs.readWrite(measurement.lastUseTick);
+            cs.readWrite(measurement.numItems);
+            cs.readWrite(measurement.currentItem);
+            cs.readWrite(measurement.vehicleIndex);
+            cs.readWrite(measurement.currentStation);
+            for (size_t i = 0; i < measurement.numItems; i++)
             {
                 cs.readWrite(measurement.vertical[i]);
                 cs.readWrite(measurement.lateral[i]);

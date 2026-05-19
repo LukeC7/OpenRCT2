@@ -614,10 +614,10 @@ namespace OpenRCT2
         if (ride != nullptr && (State == PeepState::answering || State == PeepState::headingToInspection)
             && (ScenarioRand() & 1))
         {
-            auto location = ride->getStation(CurrentRideStation).Exit;
+            auto location = ride->getStation(CurrentRideStation).exit;
             if (location.IsNull())
             {
-                location = ride->getStation(CurrentRideStation).Entrance;
+                location = ride->getStation(CurrentRideStation).entrance;
             }
 
             direction = DirectionFromTo(CoordsXY(x, y), location.ToCoordsXY());
@@ -695,10 +695,10 @@ namespace OpenRCT2
         {
             /* Find location of the exit for the target ride station
              * or if the ride has no exit, the entrance. */
-            TileCoordsXYZD location = ride->getStation(CurrentRideStation).Exit;
+            TileCoordsXYZD location = ride->getStation(CurrentRideStation).exit;
             if (location.IsNull())
             {
-                location = ride->getStation(CurrentRideStation).Entrance;
+                location = ride->getStation(CurrentRideStation).entrance;
 
                 // If no entrance is present either. This is an incorrect state.
                 if (location.IsNull())
@@ -1249,7 +1249,7 @@ namespace OpenRCT2
             return;
         }
 
-        if (ride->getStation(CurrentRideStation).Exit.IsNull())
+        if (ride->getStation(CurrentRideStation).exit.IsNull())
         {
             ride->flags.unset(RideFlag::dueInspection);
             SetState(PeepState::falling);
@@ -1303,7 +1303,7 @@ namespace OpenRCT2
 
             if (pathingResult & PATHING_RIDE_ENTRANCE)
             {
-                if (!ride->getStation(exitIndex).Exit.IsNull())
+                if (!ride->getStation(exitIndex).exit.IsNull())
                 {
                     return;
                 }
@@ -1408,7 +1408,7 @@ namespace OpenRCT2
 
             if (pathingResult & PATHING_RIDE_ENTRANCE)
             {
-                if (!ride->getStation(exitIndex).Exit.IsNull())
+                if (!ride->getStation(exitIndex).exit.IsNull())
                 {
                     return;
                 }
@@ -2479,10 +2479,10 @@ namespace OpenRCT2
     {
         if (!firstRun)
         {
-            auto stationPosition = ride.getStation(CurrentRideStation).Exit.ToCoordsXY();
+            auto stationPosition = ride.getStation(CurrentRideStation).exit.ToCoordsXY();
             if (stationPosition.IsNull())
             {
-                stationPosition = ride.getStation(CurrentRideStation).Entrance.ToCoordsXY();
+                stationPosition = ride.getStation(CurrentRideStation).entrance.ToCoordsXY();
 
                 if (stationPosition.IsNull())
                 {
@@ -2559,10 +2559,10 @@ namespace OpenRCT2
     {
         if (!firstRun)
         {
-            auto exitPosition = ride.getStation(CurrentRideStation).Exit.ToCoordsXY();
+            auto exitPosition = ride.getStation(CurrentRideStation).exit.ToCoordsXY();
             if (exitPosition.IsNull())
             {
-                exitPosition = ride.getStation(CurrentRideStation).Entrance.ToCoordsXY();
+                exitPosition = ride.getStation(CurrentRideStation).entrance.ToCoordsXY();
 
                 if (exitPosition.IsNull())
                 {

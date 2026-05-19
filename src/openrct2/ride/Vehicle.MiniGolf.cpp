@@ -625,7 +625,7 @@ void Vehicle::Loc6DCE02(const Ride& curRide)
 
     for (const auto& station : curRide.getStations())
     {
-        if (trackLocation != station.Start)
+        if (trackLocation != station.start)
         {
             continue;
         }

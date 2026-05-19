@@ -1720,10 +1720,10 @@ namespace OpenRCT2
             guest->InteractionRideIndex = rideIndex;
 
             auto& station = ride->getStation(stationNum);
-            auto previous_last = station.LastPeepInQueue;
-            station.LastPeepInQueue = guest->id;
+            auto previous_last = station.lastPeepInQueue;
+            station.lastPeepInQueue = guest->id;
             guest->GuestNextInQueue = previous_last;
-            station.QueueLength++;
+            station.queueLength++;
 
             guest->CurrentRide = rideIndex;
             guest->CurrentRideStation = stationNum;
@@ -2169,10 +2169,10 @@ namespace OpenRCT2
 
                         // Add the peep to the ride queue.
                         auto& station = ride->getStation(stationNum);
-                        auto old_last_peep = station.LastPeepInQueue;
-                        station.LastPeepInQueue = guest->id;
+                        auto old_last_peep = station.lastPeepInQueue;
+                        station.lastPeepInQueue = guest->id;
                         guest->GuestNextInQueue = old_last_peep;
-                        station.QueueLength++;
+                        station.queueLength++;
 
                         PeepDecrementNumRiders(guest);
                         guest->CurrentRide = rideIndex;

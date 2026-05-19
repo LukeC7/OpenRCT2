@@ -420,7 +420,7 @@ namespace OpenRCT2
             return entranceExitCoords;
         }
 
-        auto stationStart = ride->getStation(gRideEntranceExitPlaceStationIndex).Start;
+        auto stationStart = ride->getStation(gRideEntranceExitPlaceStationIndex).start;
         if (stationStart.IsNull())
         {
             entranceExitCoords.SetNull();
