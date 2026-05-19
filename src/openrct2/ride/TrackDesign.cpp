@@ -101,7 +101,7 @@ using namespace OpenRCT2;
 using namespace OpenRCT2::Drawing;
 using namespace OpenRCT2::TrackMetadata;
 
-constexpr TileCoordsXY TRACK_DESIGN_PREVIEW_MAP_SIZE = TileCoordsXY{ 256, 256 };
+constexpr TileCoordsXY kTrackDesignPreviewMapSize = TileCoordsXY{ 256, 256 };
 
 bool gTrackDesignSceneryToggle;
 bool _trackDesignDrawingPreview;
@@ -647,9 +647,9 @@ static void TrackDesignLoadSceneryObjects(const TrackDesign& td)
 
 struct TrackSceneryEntry
 {
-    ObjectType Type = ObjectType::none;
-    ObjectEntryIndex Index = kObjectEntryIndexNull;
-    ObjectEntryIndex SecondaryIndex = kObjectEntryIndexNull; // For footpath railing
+    ObjectType type = ObjectType::none;
+    ObjectEntryIndex index = kObjectEntryIndexNull;
+    ObjectEntryIndex secondaryIndex = kObjectEntryIndexNull; // For footpath railing
 };
 
 static ObjectEntryIndex TrackDesignGetDefaultSurfaceIndex(bool isQueue)
@@ -702,28 +702,28 @@ static std::optional<TrackSceneryEntry> TrackDesignPlaceSceneryElementGetEntry(c
             auto obj = objectMgr.GetLoadedObject(scenery.sceneryObject);
             if (obj != nullptr)
             {
-                result.Type = obj->GetObjectType();
-                result.Index = objectMgr.GetLoadedObjectEntryIndex(obj);
+                result.type = obj->GetObjectType();
+                result.index = objectMgr.GetLoadedObjectEntryIndex(obj);
             }
             else
             {
-                result.Type = ObjectType::footpathSurface;
+                result.type = ObjectType::footpathSurface;
             }
         }
         else
         {
-            result.Type = ObjectType::footpathSurface;
-            result.Index = objectMgr.GetLoadedObjectEntryIndex(
+            result.type = ObjectType::footpathSurface;
+            result.index = objectMgr.GetLoadedObjectEntryIndex(
                 ObjectEntryDescriptor(scenery.isQueue() ? footpathMapping->QueueSurface : footpathMapping->NormalSurface));
-            result.SecondaryIndex = objectMgr.GetLoadedObjectEntryIndex(ObjectEntryDescriptor(footpathMapping->Railing));
+            result.secondaryIndex = objectMgr.GetLoadedObjectEntryIndex(ObjectEntryDescriptor(footpathMapping->Railing));
         }
 
-        if (result.Index == kObjectEntryIndexNull)
-            result.Index = TrackDesignGetDefaultSurfaceIndex(scenery.isQueue());
-        if (result.SecondaryIndex == kObjectEntryIndexNull)
-            result.SecondaryIndex = TrackDesignGetDefaultRailingIndex();
+        if (result.index == kObjectEntryIndexNull)
+            result.index = TrackDesignGetDefaultSurfaceIndex(scenery.isQueue());
+        if (result.secondaryIndex == kObjectEntryIndexNull)
+            result.secondaryIndex = TrackDesignGetDefaultRailingIndex();
 
-        if (result.Index == kObjectEntryIndexNull || result.SecondaryIndex == kObjectEntryIndexNull)
+        if (result.index == kObjectEntryIndexNull || result.secondaryIndex == kObjectEntryIndexNull)
         {
             _trackDesignPlaceStateSceneryUnavailable = true;
             return {};
@@ -735,11 +735,11 @@ static std::optional<TrackSceneryEntry> TrackDesignPlaceSceneryElementGetEntry(c
         bool objectUnavailable = obj == nullptr;
         if (obj != nullptr)
         {
-            result.Type = obj->GetObjectType();
-            result.Index = objectMgr.GetLoadedObjectEntryIndex(obj);
+            result.type = obj->GetObjectType();
+            result.index = objectMgr.GetLoadedObjectEntryIndex(obj);
             if (!getGameState().cheats.ignoreResearchStatus)
             {
-                objectUnavailable = !ResearchIsInvented(result.Type, result.Index);
+                objectUnavailable = !ResearchIsInvented(result.type, result.index);
             }
         }
         if (objectUnavailable)
@@ -764,7 +764,7 @@ static void TrackDesignMirrorScenery(TrackDesign& td)
         if (!entryInfo)
             continue;
 
-        auto obj = objectMgr.GetLoadedObject(entryInfo->Type, entryInfo->Index);
+        auto obj = objectMgr.GetLoadedObject(entryInfo->type, entryInfo->index);
         switch (obj->GetObjectType())
         {
             case ObjectType::largeScenery:
@@ -964,14 +964,14 @@ static GameActions::Result TrackDesignPlaceSceneryElementRemoveGhost(
     uint8_t sceneryRotation = (rotation + scenery.getRotation()) & kTileElementDirectionMask;
     const CommandFlags flags = { CommandFlag::apply, CommandFlag::allowDuringPaused, CommandFlag::noSpend, CommandFlag::ghost };
     std::unique_ptr<GameActions::GameAction> ga;
-    switch (entryInfo->Type)
+    switch (entryInfo->type)
     {
         case ObjectType::smallScenery:
         {
             uint8_t quadrant = scenery.getQuadrant() + _currentTrackPieceDirection;
             quadrant &= 3;
 
-            auto* sceneryEntry = ObjectEntryManager::GetObjectEntry<SmallSceneryEntry>(entryInfo->Index);
+            auto* sceneryEntry = ObjectEntryManager::GetObjectEntry<SmallSceneryEntry>(entryInfo->index);
             if (!(!sceneryEntry->flags.has(SmallSceneryFlag::occupiesFullTile)
                   && sceneryEntry->flags.has(SmallSceneryFlag::isDiagonal))
                 && sceneryEntry->flags.hasAny(
@@ -981,7 +981,7 @@ static GameActions::Result TrackDesignPlaceSceneryElementRemoveGhost(
             }
 
             ga = std::make_unique<GameActions::SmallSceneryRemoveAction>(
-                CoordsXYZ{ mapCoord.x, mapCoord.y, z }, quadrant, entryInfo->Index);
+                CoordsXYZ{ mapCoord.x, mapCoord.y, z }, quadrant, entryInfo->index);
             break;
         }
         case ObjectType::largeScenery:
@@ -1056,7 +1056,7 @@ static GameActions::Result TrackDesignPlaceSceneryElement(
 
     auto& gameState = getGameState();
 
-    switch (entryInfo->Type)
+    switch (entryInfo->type)
     {
         case ObjectType::smallScenery:
         {
@@ -1090,7 +1090,7 @@ static GameActions::Result TrackDesignPlaceSceneryElement(
             }
 
             auto smallSceneryPlace = GameActions::SmallSceneryPlaceAction(
-                { mapCoord.x, mapCoord.y, z, rotation }, quadrant, entryInfo->Index, scenery.primaryColour,
+                { mapCoord.x, mapCoord.y, z, rotation }, quadrant, entryInfo->index, scenery.primaryColour,
                 scenery.secondaryColour, scenery.tertiaryColour);
 
             smallSceneryPlace.SetFlags(flags);
@@ -1131,7 +1131,7 @@ static GameActions::Result TrackDesignPlaceSceneryElement(
                 flags.set(CommandFlag::replay);
             }
             auto sceneryPlaceAction = GameActions::LargeSceneryPlaceAction(
-                { mapCoord.x, mapCoord.y, z, rotation }, entryInfo->Index, scenery.primaryColour, scenery.secondaryColour,
+                { mapCoord.x, mapCoord.y, z, rotation }, entryInfo->index, scenery.primaryColour, scenery.secondaryColour,
                 scenery.tertiaryColour);
             sceneryPlaceAction.SetFlags(flags);
             auto res = flags.has(CommandFlag::apply) ? GameActions::ExecuteNested(&sceneryPlaceAction, gameState)
@@ -1169,7 +1169,7 @@ static GameActions::Result TrackDesignPlaceSceneryElement(
                 flags.set(CommandFlag::replay);
             }
             auto wallPlaceAction = GameActions::WallPlaceAction(
-                entryInfo->Index, { mapCoord.x, mapCoord.y, z }, rotation, scenery.primaryColour, scenery.secondaryColour,
+                entryInfo->index, { mapCoord.x, mapCoord.y, z }, rotation, scenery.primaryColour, scenery.secondaryColour,
                 scenery.tertiaryColour);
             wallPlaceAction.SetFlags(flags);
             auto res = flags.has(CommandFlag::apply) ? GameActions::ExecuteNested(&wallPlaceAction, gameState)
@@ -1208,10 +1208,10 @@ static GameActions::Result TrackDesignPlaceSceneryElement(
                 PathConstructFlags constructFlags = 0;
                 if (scenery.isQueue())
                     constructFlags |= PathConstructFlag::IsQueue;
-                if (entryInfo->Type == ObjectType::paths)
+                if (entryInfo->type == ObjectType::paths)
                     constructFlags |= PathConstructFlag::IsLegacyPathObject;
                 auto footpathPlaceAction = GameActions::FootpathLayoutPlaceAction(
-                    { mapCoord.x, mapCoord.y, z }, slope, entryInfo->Index, entryInfo->SecondaryIndex, edges, constructFlags);
+                    { mapCoord.x, mapCoord.y, z }, slope, entryInfo->index, entryInfo->secondaryIndex, edges, constructFlags);
                 footpathPlaceAction.SetFlags(flags);
                 auto res = flags.has(CommandFlag::apply) ? GameActions::ExecuteNested(&footpathPlaceAction, gameState)
                                                          : GameActions::QueryNested(&footpathPlaceAction, gameState);
@@ -1945,13 +1945,13 @@ static bool TrackDesignPlacePreview(
 
     if (tds.hasScenery)
     {
-        gameStateData.setFlag(TrackDesignGameStateFlag::HasScenery, true);
+        gameStateData.setFlag(TrackDesignGameStateFlag::hasScenery, true);
     }
 
     if (_trackDesignPlaceStateSceneryUnavailable)
     {
         placeScenery = false;
-        gameStateData.setFlag(TrackDesignGameStateFlag::SceneryUnavailable, true);
+        gameStateData.setFlag(TrackDesignGameStateFlag::sceneryUnavailable, true);
     }
 
     auto res = TrackDesignPlaceVirtual(
@@ -1963,11 +1963,11 @@ static bool TrackDesignPlacePreview(
     {
         if (entry_index == kObjectEntryIndexNull)
         {
-            gameStateData.setFlag(TrackDesignGameStateFlag::VehicleUnavailable, true);
+            gameStateData.setFlag(TrackDesignGameStateFlag::vehicleUnavailable, true);
         }
         else if (!RideEntryIsInvented(entry_index) && !getGameState().cheats.ignoreResearchStatus)
         {
-            gameStateData.setFlag(TrackDesignGameStateFlag::VehicleUnavailable, true);
+            gameStateData.setFlag(TrackDesignGameStateFlag::vehicleUnavailable, true);
         }
 
         _currentTrackPieceDirection = backup_rotation;
@@ -2173,7 +2173,7 @@ static void TrackDesignPreviewClearMap()
     auto numTiles = kMaximumMapSizeTechnical * kMaximumMapSizeTechnical;
 
     auto& gameState = getGameState();
-    gameState.mapSize = TRACK_DESIGN_PREVIEW_MAP_SIZE;
+    gameState.mapSize = kTrackDesignPreviewMapSize;
 
     // Reserve ~8 elements per tile
     std::vector<TileElement> tileElements;
