@@ -2291,8 +2291,8 @@ namespace OpenRCT2
                         auto duck = entity->as<Duck>();
                         if (duck != nullptr)
                         {
-                            duck->target_x += amountToMove.x;
-                            duck->target_y += amountToMove.y;
+                            duck->targetX += amountToMove.x;
+                            duck->targetY += amountToMove.y;
                         }
                         break;
                     }

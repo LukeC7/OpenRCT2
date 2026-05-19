@@ -509,8 +509,8 @@ struct GameStateSnapshots final : public IGameStateSnapshots
     void CompareSpriteDataDuck(const Duck& spriteBase, const Duck& spriteCmp, GameStateSpriteChange& changeData) const
     {
         COMPARE_FIELD(Duck, frame);
-        COMPARE_FIELD(Duck, target_x);
-        COMPARE_FIELD(Duck, target_y);
+        COMPARE_FIELD(Duck, targetX);
+        COMPARE_FIELD(Duck, targetY);
         COMPARE_FIELD(Duck, state);
     }
 

@@ -2622,8 +2622,8 @@ namespace OpenRCT2
     {
         ReadWriteEntityCommon(cs, duck);
         cs.readWrite(duck.frame);
-        cs.readWrite(duck.target_x);
-        cs.readWrite(duck.target_y);
+        cs.readWrite(duck.targetX);
+        cs.readWrite(duck.targetY);
         cs.readWrite(duck.state);
     }
 

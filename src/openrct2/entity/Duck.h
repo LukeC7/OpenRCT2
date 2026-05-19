@@ -23,15 +23,15 @@ namespace OpenRCT2
         static constexpr auto cEntityType = EntityType::duck;
         enum class DuckState : uint8_t
         {
-            FlyToWater,
-            Swim,
-            Drink,
-            DoubleDrink,
-            FlyAway,
+            flyToWater,
+            swim,
+            drink,
+            doubleDrink,
+            flyAway,
         };
         uint16_t frame;
-        int16_t target_x;
-        int16_t target_y;
+        int16_t targetX;
+        int16_t targetY;
         DuckState state;
 
         static void Create(const CoordsXY& pos);
