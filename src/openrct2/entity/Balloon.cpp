@@ -42,10 +42,10 @@ namespace OpenRCT2
         }
         else
         {
-            time_to_move++;
-            if (time_to_move >= 3)
+            timeToMove++;
+            if (timeToMove >= 3)
             {
-                time_to_move = 0;
+                timeToMove = 0;
                 frame++;
                 // NOTE: To keep S6 Compatibility this field needs to roll over after 1 byte
                 if (frame == 256)
@@ -109,7 +109,7 @@ namespace OpenRCT2
         balloon->spriteData.heightMin = 22;
         balloon->spriteData.heightMax = 11;
         balloon->moveTo(balloonPos);
-        balloon->time_to_move = 0;
+        balloon->timeToMove = 0;
         balloon->frame = 0;
         balloon->colour = colour;
         balloon->popped = (isPopped ? 1 : 0);
@@ -120,7 +120,7 @@ namespace OpenRCT2
         EntityBase::serialise(stream);
         stream << frame;
         stream << popped;
-        stream << time_to_move;
+        stream << timeToMove;
         stream << colour;
     }
 

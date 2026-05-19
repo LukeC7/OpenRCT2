@@ -2297,7 +2297,7 @@ namespace OpenRCT2::RCT2
         auto src = static_cast<const RCT12EntityBalloon*>(&baseSrc);
         ImportEntityCommonProperties(dst, src);
         dst->popped = src->Popped;
-        dst->time_to_move = src->TimeToMove;
+        dst->timeToMove = src->TimeToMove;
         dst->frame = src->Frame;
         dst->colour = static_cast<Drawing::Colour>(src->Colour);
     }

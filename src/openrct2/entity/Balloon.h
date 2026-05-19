@@ -27,7 +27,7 @@ namespace OpenRCT2
         static constexpr auto cEntityType = EntityType::balloon;
         uint16_t frame;
         uint16_t popped;
-        uint8_t time_to_move;
+        uint8_t timeToMove;
         Drawing::Colour colour;
         static void Create(const CoordsXYZ& balloonPos, Drawing::Colour colour, bool isPopped);
         void Update();

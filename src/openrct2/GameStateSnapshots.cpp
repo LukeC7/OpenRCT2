@@ -518,7 +518,7 @@ struct GameStateSnapshots final : public IGameStateSnapshots
     {
         COMPARE_FIELD(Balloon, frame);
         COMPARE_FIELD(Balloon, popped);
-        COMPARE_FIELD(Balloon, time_to_move);
+        COMPARE_FIELD(Balloon, timeToMove);
         COMPARE_FIELD(Balloon, colour);
     }
 

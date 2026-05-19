@@ -2612,7 +2612,7 @@ namespace OpenRCT2
     {
         ReadWriteEntityCommon(cs, balloon);
         cs.readWrite(balloon.popped);
-        cs.readWrite(balloon.time_to_move);
+        cs.readWrite(balloon.timeToMove);
         cs.readWrite(balloon.frame);
         cs.readWrite(balloon.colour);
     }
