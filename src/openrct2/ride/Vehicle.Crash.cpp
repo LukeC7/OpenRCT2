@@ -86,7 +86,7 @@ void Vehicle::UpdateCollisionSetup()
         return;
     }
 
-    SetState(Status::crashed, sub_state);
+    SetState(Status::crashed, subState);
 
     if (!curRide->flags.has(RideFlag::crashed))
     {
@@ -113,11 +113,11 @@ void Vehicle::UpdateCollisionSetup()
 
     Vehicle* lastVehicle = this;
     for (Vehicle* train = getGameState().entities.GetEntity<Vehicle>(id); train != nullptr;
-         train = getGameState().entities.GetEntity<Vehicle>(train->next_vehicle_on_train))
+         train = getGameState().entities.GetEntity<Vehicle>(train->nextVehicleOnTrain))
     {
         lastVehicle = train;
 
-        train->sub_state = 2;
+        train->subState = 2;
 
 #ifdef ENABLE_SCRIPTING
         InvokeVehicleCrashHook(train->id, "another_vehicle");
@@ -136,27 +136,27 @@ void Vehicle::UpdateCollisionSetup()
         train->flags.set(VehicleFlag::crashed);
         train->animationState = ScenarioRand() & 0xFFFF;
 
-        train->animation_frame = ScenarioRand() & 0x7;
+        train->animationFrame = ScenarioRand() & 0x7;
         train->spriteData.width = 13;
         train->spriteData.heightMin = 45;
         train->spriteData.heightMax = 5;
 
         train->moveTo(trainLoc);
 
-        train->SwingSpeed = 0;
+        train->swingSpeed = 0;
     }
 
     // Remove the current train from the ride linked list of trains
-    auto prevTrain = getGameState().entities.GetEntity<Vehicle>(prev_vehicle_on_ride);
-    auto nextTrain = getGameState().entities.GetEntity<Vehicle>(lastVehicle->next_vehicle_on_ride);
+    auto prevTrain = getGameState().entities.GetEntity<Vehicle>(prevVehicleOnRide);
+    auto nextTrain = getGameState().entities.GetEntity<Vehicle>(lastVehicle->nextVehicleOnRide);
     if (prevTrain == nullptr || nextTrain == nullptr)
     {
         LOG_ERROR("Corrupted vehicle list for ride!");
     }
     else
     {
-        prevTrain->next_vehicle_on_ride = lastVehicle->next_vehicle_on_ride;
-        nextTrain->prev_vehicle_on_ride = prev_vehicle_on_ride;
+        prevTrain->nextVehicleOnRide = lastVehicle->nextVehicleOnRide;
+        nextTrain->prevVehicleOnRide = prevVehicleOnRide;
     }
 
     velocity = 0;
@@ -174,7 +174,7 @@ void Vehicle::UpdateCrashSetup()
         SimulateCrash();
         return;
     }
-    SetState(Status::crashing, sub_state);
+    SetState(Status::crashing, subState);
 
     if (NumPeepsUntilTrainTail() != 0)
     {
@@ -185,7 +185,7 @@ void Vehicle::UpdateCrashSetup()
 
     Vehicle* lastVehicle = this;
     auto spriteId = id;
-    for (Vehicle* trainVehicle; !spriteId.IsNull(); spriteId = trainVehicle->next_vehicle_on_train)
+    for (Vehicle* trainVehicle; !spriteId.IsNull(); spriteId = trainVehicle->nextVehicleOnTrain)
     {
         trainVehicle = getGameState().entities.GetEntity<Vehicle>(spriteId);
         if (trainVehicle == nullptr)
@@ -194,7 +194,7 @@ void Vehicle::UpdateCrashSetup()
         }
         lastVehicle = trainVehicle;
 
-        trainVehicle->sub_state = 0;
+        trainVehicle->subState = 0;
         auto crashDirection = Geometry::getCrashDirectionComponents(trainVehicle->orientation);
         int32_t trainX = crashDirection.x;
         int32_t trainY = crashDirection.y;
@@ -214,27 +214,27 @@ void Vehicle::UpdateCrashSetup()
         trainY >>= 8;
         trainZ >>= 8;
 
-        trainVehicle->crash_x = trainX;
-        trainVehicle->crash_y = trainY;
-        trainVehicle->crash_z = trainZ;
-        trainVehicle->crash_x += (ScenarioRand() & 0xF) - 8;
-        trainVehicle->crash_y += (ScenarioRand() & 0xF) - 8;
-        trainVehicle->crash_z += (ScenarioRand() & 0xF) - 8;
+        trainVehicle->crashX = trainX;
+        trainVehicle->crashY = trainY;
+        trainVehicle->crashZ = trainZ;
+        trainVehicle->crashX += (ScenarioRand() & 0xF) - 8;
+        trainVehicle->crashY += (ScenarioRand() & 0xF) - 8;
+        trainVehicle->crashZ += (ScenarioRand() & 0xF) - 8;
 
-        trainVehicle->TrackLocation = { 0, 0, 0 };
+        trainVehicle->trackLocation = { 0, 0, 0 };
     }
 
     // Remove the current train from the ride linked list of trains
-    auto prevTrain = getGameState().entities.GetEntity<Vehicle>(prev_vehicle_on_ride);
-    auto nextTrain = getGameState().entities.GetEntity<Vehicle>(lastVehicle->next_vehicle_on_ride);
+    auto prevTrain = getGameState().entities.GetEntity<Vehicle>(prevVehicleOnRide);
+    auto nextTrain = getGameState().entities.GetEntity<Vehicle>(lastVehicle->nextVehicleOnRide);
     if (prevTrain == nullptr || nextTrain == nullptr)
     {
         LOG_ERROR("Corrupted vehicle list for ride!");
     }
     else
     {
-        prevTrain->next_vehicle_on_ride = lastVehicle->next_vehicle_on_ride;
-        nextTrain->prev_vehicle_on_ride = prev_vehicle_on_ride;
+        prevTrain->nextVehicleOnRide = lastVehicle->nextVehicleOnRide;
+        nextTrain->prevVehicleOnRide = prevVehicleOnRide;
     }
     velocity = 0;
 }
@@ -322,7 +322,7 @@ void Vehicle::KillAllPassengersInTrain()
     ride_train_crash(*curRide, NumPeepsUntilTrainTail());
 
     for (Vehicle* trainCar = getGameState().entities.GetEntity<Vehicle>(id); trainCar != nullptr;
-         trainCar = getGameState().entities.GetEntity<Vehicle>(trainCar->next_vehicle_on_train))
+         trainCar = getGameState().entities.GetEntity<Vehicle>(trainCar->nextVehicleOnTrain))
     {
         trainCar->KillPassengers(*curRide);
     }
@@ -330,13 +330,13 @@ void Vehicle::KillAllPassengersInTrain()
 
 void Vehicle::KillPassengers(const Ride& curRide)
 {
-    if (num_peeps != next_free_seat)
+    if (numPeeps != nextFreeSeat)
         return;
 
-    if (num_peeps == 0)
+    if (numPeeps == 0)
         return;
 
-    for (auto i = 0; i < num_peeps; i++)
+    for (auto i = 0; i < numPeeps; i++)
     {
         auto* curPeep = getGameState().entities.GetEntity<Guest>(peep[i]);
         if (curPeep == nullptr)
@@ -351,8 +351,8 @@ void Vehicle::KillPassengers(const Ride& curRide)
         PeepEntityRemove(curPeep);
     }
 
-    num_peeps = 0;
-    next_free_seat = 0;
+    numPeeps = 0;
+    nextFreeSeat = 0;
 }
 
 void Vehicle::CrashOnLand()
@@ -366,7 +366,7 @@ void Vehicle::CrashOnLand()
         SimulateCrash();
         return;
     }
-    SetState(Status::crashed, sub_state);
+    SetState(Status::crashed, subState);
 
 #ifdef ENABLE_SCRIPTING
     InvokeVehicleCrashHook(id, "land");
@@ -398,7 +398,7 @@ void Vehicle::CrashOnLand()
         KillAllPassengersInTrain();
     }
 
-    sub_state = 2;
+    subState = 2;
 
     const auto curLoc = getLocation();
     Play3D(SoundId::crash, curLoc);
@@ -412,7 +412,7 @@ void Vehicle::CrashOnLand()
         VehicleCrashParticle::Create(colours, curLoc);
 
     flags.set(VehicleFlag::crashed);
-    animation_frame = 0;
+    animationFrame = 0;
     animationState = 0;
     spriteData.width = 13;
     spriteData.heightMin = 45;
@@ -420,7 +420,7 @@ void Vehicle::CrashOnLand()
 
     moveTo(curLoc);
 
-    crash_z = 0;
+    crashZ = 0;
 }
 
 void Vehicle::CrashOnWater()
@@ -434,7 +434,7 @@ void Vehicle::CrashOnWater()
         SimulateCrash();
         return;
     }
-    SetState(Status::crashed, sub_state);
+    SetState(Status::crashed, subState);
 
 #ifdef ENABLE_SCRIPTING
     InvokeVehicleCrashHook(id, "water");
@@ -466,7 +466,7 @@ void Vehicle::CrashOnWater()
         KillAllPassengersInTrain();
     }
 
-    sub_state = 2;
+    subState = 2;
 
     const auto curLoc = getLocation();
     Play3D(SoundId::water1, curLoc);
@@ -481,7 +481,7 @@ void Vehicle::CrashOnWater()
         VehicleCrashParticle::Create(colours, curLoc + CoordsXYZ{ -4, 8, 0 });
 
     flags.set(VehicleFlag::crashed);
-    animation_frame = 0;
+    animationFrame = 0;
     animationState = 0;
     spriteData.width = 13;
     spriteData.heightMin = 45;
@@ -489,7 +489,7 @@ void Vehicle::CrashOnWater()
 
     moveTo(curLoc);
 
-    crash_z = -1;
+    crashZ = -1;
 }
 
 /**
@@ -499,15 +499,15 @@ void Vehicle::CrashOnWater()
 void Vehicle::UpdateCrash()
 {
     for (Vehicle* curVehicle = getGameState().entities.GetEntity<Vehicle>(id); curVehicle != nullptr;
-         curVehicle = getGameState().entities.GetEntity<Vehicle>(curVehicle->next_vehicle_on_train))
+         curVehicle = getGameState().entities.GetEntity<Vehicle>(curVehicle->nextVehicleOnTrain))
     {
         CoordsXYZ curPos = curVehicle->getLocation();
 
-        if (curVehicle->sub_state > 1)
+        if (curVehicle->subState > 1)
         {
-            if (curVehicle->crash_z <= 96)
+            if (curVehicle->crashZ <= 96)
             {
-                curVehicle->crash_z++;
+                curVehicle->crashZ++;
                 if ((ScenarioRand() & 0xFFFF) <= 0x1555)
                 {
                     int32_t xOffset = (ScenarioRand() & 2) - 1;
@@ -523,9 +523,9 @@ void Vehicle::UpdateCrash()
             else
             {
                 curVehicle->animationState = 0;
-                curVehicle->animation_frame++;
-                if (curVehicle->animation_frame >= 8)
-                    curVehicle->animation_frame = 0;
+                curVehicle->animationFrame++;
+                if (curVehicle->animationFrame >= 8)
+                    curVehicle->animationFrame = 0;
                 curVehicle->invalidate();
             }
             continue;
@@ -534,9 +534,9 @@ void Vehicle::UpdateCrash()
         TileElement* collideElement = vehicle_check_collision(curPos);
         if (collideElement == nullptr)
         {
-            curVehicle->sub_state = 1;
+            curVehicle->subState = 1;
         }
-        else if (curVehicle->sub_state == 1)
+        else if (curVehicle->subState == 1)
         {
             curVehicle->CrashOnLand();
             continue;
@@ -564,10 +564,10 @@ void Vehicle::UpdateCrash()
 
         curVehicle->invalidate();
 
-        curPos.x += static_cast<int8_t>(curVehicle->crash_x >> 8);
-        curPos.y += static_cast<int8_t>(curVehicle->crash_y >> 8);
-        curPos.z += static_cast<int8_t>(curVehicle->crash_z >> 8);
-        curVehicle->TrackLocation = { (curVehicle->crash_x << 8), (curVehicle->crash_y << 8), (curVehicle->crash_z << 8) };
+        curPos.x += static_cast<int8_t>(curVehicle->crashX >> 8);
+        curPos.y += static_cast<int8_t>(curVehicle->crashY >> 8);
+        curPos.z += static_cast<int8_t>(curVehicle->crashZ >> 8);
+        curVehicle->trackLocation = { (curVehicle->crashX << 8), (curVehicle->crashY << 8), (curVehicle->crashZ << 8) };
 
         if (!MapIsLocationValid(curPos))
         {
@@ -577,9 +577,9 @@ void Vehicle::UpdateCrash()
 
         curVehicle->moveTo(curPos);
 
-        if (curVehicle->sub_state == 1)
+        if (curVehicle->subState == 1)
         {
-            curVehicle->crash_z -= 20;
+            curVehicle->crashZ -= 20;
         }
     }
 }

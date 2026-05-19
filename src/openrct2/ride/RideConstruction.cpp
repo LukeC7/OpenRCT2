@@ -369,7 +369,7 @@ static void ride_remove_cable_lift(Ride& ride)
                 return;
             }
             vehicle->invalidate();
-            spriteIndex = vehicle->next_vehicle_on_train;
+            spriteIndex = vehicle->nextVehicleOnTrain;
             getGameState().entities.EntityRemove(vehicle);
         } while (!spriteIndex.IsNull());
     }
@@ -396,7 +396,7 @@ void Ride::removeVehicles()
                     break;
                 }
                 vehicle->invalidate();
-                spriteIndex = vehicle->next_vehicle_on_train;
+                spriteIndex = vehicle->nextVehicleOnTrain;
                 getGameState().entities.EntityRemove(vehicle);
             }
 

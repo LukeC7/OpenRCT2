@@ -116,10 +116,10 @@ void Vehicle::UpdateSceneryDoor() const
     const auto& ted = GetTrackElementDescriptor(trackType);
     const auto& trackBlock = ted.sequenceData.sequences[ted.sequenceData.numSequences - 1].clearance;
     const TrackCoordinates* trackCoordinates = &ted.coordinates;
-    auto wallCoords = CoordsXYZ{ x, y, TrackLocation.z - trackBlock.z + trackCoordinates->zEnd }.ToTileStart();
+    auto wallCoords = CoordsXYZ{ x, y, trackLocation.z - trackBlock.z + trackCoordinates->zEnd }.ToTileStart();
     int32_t direction = (GetTrackDirection() + trackCoordinates->rotationEnd) & 3;
 
-    AnimateSceneryDoor<false>({ wallCoords, static_cast<Direction>(direction) }, TrackLocation, next_vehicle_on_train.IsNull());
+    AnimateSceneryDoor<false>({ wallCoords, static_cast<Direction>(direction) }, trackLocation, nextVehicleOnTrain.IsNull());
 }
 
 template<bool isBackwards>
@@ -172,7 +172,7 @@ void Vehicle::UpdateLandscapeDoors(const int32_t previousTrackHeight) const
 
     const CoordsXYZ previousTrackLocation = CoordsXYZ(x, y, previousTrackHeight).ToTileStart();
     auto* const previousTrackElement = MapGetTrackElementAtBeforeSurfaceFromRide(previousTrackLocation, ride);
-    auto* const currentTrackElement = MapGetTrackElementAtBeforeSurfaceFromRide(TrackLocation, ride);
+    auto* const currentTrackElement = MapGetTrackElementAtBeforeSurfaceFromRide(trackLocation, ride);
     if (previousTrackElement != nullptr && currentTrackElement == nullptr)
     {
         const auto* const surfaceElement = GetSurfaceElementAfterElement(previousTrackElement);
@@ -182,21 +182,21 @@ void Vehicle::UpdateLandscapeDoors(const int32_t previousTrackHeight) const
             if (edgeObject != nullptr && edgeObject->HasDoors)
             {
                 AnimateLandscapeDoor<false>(
-                    previousTrackLocation, *previousTrackElement->asTrack(), next_vehicle_on_train.IsNull(),
-                    edgeObject->doorSound, TrackLocation);
+                    previousTrackLocation, *previousTrackElement->asTrack(), nextVehicleOnTrain.IsNull(),
+                    edgeObject->doorSound, trackLocation);
             }
         }
     }
     else if (previousTrackElement == nullptr && currentTrackElement != nullptr)
     {
         const auto* const surfaceElement = GetSurfaceElementAfterElement(currentTrackElement);
-        if (surfaceElement != nullptr && surfaceElement->getBaseZ() > TrackLocation.z)
+        if (surfaceElement != nullptr && surfaceElement->getBaseZ() > trackLocation.z)
         {
             const auto* const edgeObject = surfaceElement->GetEdgeObject();
             if (edgeObject != nullptr && edgeObject->HasDoors)
             {
                 AnimateLandscapeDoor<true>(
-                    TrackLocation, *currentTrackElement->asTrack(), next_vehicle_on_train.IsNull(), edgeObject->doorSound,
+                    trackLocation, *currentTrackElement->asTrack(), nextVehicleOnTrain.IsNull(), edgeObject->doorSound,
                     previousTrackLocation);
             }
         }
@@ -212,10 +212,10 @@ void Vehicle::UpdateSceneryDoorBackwards() const
     auto trackType = GetTrackType();
     const auto& ted = GetTrackElementDescriptor(trackType);
     const TrackCoordinates* trackCoordinates = &ted.coordinates;
-    auto wallCoords = CoordsXYZ{ TrackLocation,
-                                 TrackLocation.z - ted.sequenceData.sequences[0].clearance.z + trackCoordinates->zBegin };
+    auto wallCoords = CoordsXYZ{ trackLocation,
+                                 trackLocation.z - ted.sequenceData.sequences[0].clearance.z + trackCoordinates->zBegin };
     int32_t direction = (GetTrackDirection() + trackCoordinates->rotationBegin) & 3;
     direction = DirectionReverse(direction);
 
-    AnimateSceneryDoor<true>({ wallCoords, static_cast<Direction>(direction) }, TrackLocation, next_vehicle_on_train.IsNull());
+    AnimateSceneryDoor<true>({ wallCoords, static_cast<Direction>(direction) }, trackLocation, nextVehicleOnTrain.IsNull());
 }

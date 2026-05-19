@@ -50,7 +50,7 @@ void Vehicle::UpdateSwinging()
     // SubState for this ride means swinging state
     // 0 == first swing
     // 3 == full swing
-    uint8_t swingState = sub_state;
+    uint8_t swingState = subState;
     if (rideEntry->flags.has(RideEntryFlag::inverterShipSwingMode))
     {
         swingState += 4;
@@ -59,13 +59,13 @@ void Vehicle::UpdateSwinging()
     }
 
     const auto spriteMap = kSwingingTimeToSpriteMaps[swingState];
-    int8_t spriteType = spriteMap[current_time + 1];
+    int8_t spriteType = spriteMap[currentTime + 1];
 
     // 0x80 indicates that a complete swing has been
     // completed and the next swing can start
     if (spriteType != -128)
     {
-        current_time++;
+        currentTime++;
         if (static_cast<uint8_t>(spriteType) != flatRideAnimationFrame)
         {
             // Used to know which sprite to draw
@@ -75,19 +75,19 @@ void Vehicle::UpdateSwinging()
         return;
     }
 
-    current_time = -1;
-    NumSwings++;
+    currentTime = -1;
+    numSwings++;
     if (curRide->status != RideStatus::closed)
     {
         // It takes 3 swings to get into full swing
         // ride->rotations already takes this into account
-        if (NumSwings + 3 < curRide->rotations)
+        if (numSwings + 3 < curRide->rotations)
         {
             // Go to the next swing state until we
             // are at full swing.
-            if (sub_state != 3)
+            if (subState != 3)
             {
-                sub_state++;
+                subState++;
             }
             UpdateSwinging();
             return;
@@ -96,14 +96,14 @@ void Vehicle::UpdateSwinging()
 
     // To get to this part of the code the
     // swing has to be in slowing down phase
-    if (sub_state == 0)
+    if (subState == 0)
     {
         SetState(Status::arriving);
-        var_C0 = 0;
+        varC0 = 0;
         return;
     }
     // Go towards first swing state
-    sub_state--;
+    subState--;
     UpdateSwinging();
 }
 
@@ -120,28 +120,28 @@ void Vehicle::UpdateFerrisWheelRotating()
     if (curRide == nullptr)
         return;
 
-    if ((ferris_wheel_var_1 -= 1) != 0)
+    if ((ferrisWheelVar1 -= 1) != 0)
         return;
 
-    int8_t curFerrisWheelVar0 = ferris_wheel_var_0;
+    int8_t curFerrisWheelVar0 = ferrisWheelVar0;
 
     if (curFerrisWheelVar0 == 3)
     {
-        ferris_wheel_var_0 = curFerrisWheelVar0;
-        ferris_wheel_var_1 = curFerrisWheelVar0;
+        ferrisWheelVar0 = curFerrisWheelVar0;
+        ferrisWheelVar1 = curFerrisWheelVar0;
     }
     else if (curFerrisWheelVar0 < 3)
     {
         if (curFerrisWheelVar0 != -8)
             curFerrisWheelVar0--;
-        ferris_wheel_var_0 = curFerrisWheelVar0;
-        ferris_wheel_var_1 = -curFerrisWheelVar0;
+        ferrisWheelVar0 = curFerrisWheelVar0;
+        ferrisWheelVar1 = -curFerrisWheelVar0;
     }
     else
     {
         curFerrisWheelVar0--;
-        ferris_wheel_var_0 = curFerrisWheelVar0;
-        ferris_wheel_var_1 = curFerrisWheelVar0;
+        ferrisWheelVar0 = curFerrisWheelVar0;
+        ferrisWheelVar1 = curFerrisWheelVar0;
     }
 
     uint8_t rotation = flatRideAnimationFrame;
@@ -153,50 +153,50 @@ void Vehicle::UpdateFerrisWheelRotating()
     rotation &= 0x7F;
     flatRideAnimationFrame = rotation;
 
-    if (rotation == sub_state)
-        NumRotations++;
+    if (rotation == subState)
+        numRotations++;
 
     invalidate();
 
-    uint8_t subState = sub_state;
+    uint8_t newSubState = subState;
     if (curRide->mode == RideMode::forwardRotation)
-        subState++;
+        newSubState++;
     else
-        subState--;
-    subState &= 0x7F;
+        newSubState--;
+    newSubState &= 0x7F;
 
-    if (subState == flatRideAnimationFrame)
+    if (newSubState == flatRideAnimationFrame)
     {
         bool shouldStop = true;
         if (curRide->status != RideStatus::closed)
         {
-            if (NumRotations < curRide->rotations)
+            if (numRotations < curRide->rotations)
                 shouldStop = false;
         }
 
         if (shouldStop)
         {
-            curFerrisWheelVar0 = ferris_wheel_var_0;
-            ferris_wheel_var_0 = -abs(curFerrisWheelVar0);
-            ferris_wheel_var_1 = abs(curFerrisWheelVar0);
+            curFerrisWheelVar0 = ferrisWheelVar0;
+            ferrisWheelVar0 = -abs(curFerrisWheelVar0);
+            ferrisWheelVar1 = abs(curFerrisWheelVar0);
         }
     }
 
-    if (ferris_wheel_var_0 != -8)
+    if (ferrisWheelVar0 != -8)
         return;
 
-    subState = sub_state;
+    newSubState = subState;
     if (curRide->mode == RideMode::forwardRotation)
-        subState += 8;
+        newSubState += 8;
     else
-        subState -= 8;
-    subState &= 0x7F;
+        newSubState -= 8;
+    newSubState &= 0x7F;
 
-    if (subState != flatRideAnimationFrame)
+    if (newSubState != flatRideAnimationFrame)
         return;
 
     SetState(Status::arriving);
-    var_C0 = 0;
+    varC0 = 0;
 }
 
 /**
@@ -208,12 +208,12 @@ void Vehicle::UpdateSimulatorOperating()
     if (_vehicleBreakdown == Breakdown::safetyCutOut)
         return;
 
-    assert(current_time >= -1);
-    assert(current_time < MotionSimulatorTimeToSpriteMapCount);
-    uint8_t al = MotionSimulatorTimeToSpriteMap[current_time + 1];
+    assert(currentTime >= -1);
+    assert(currentTime < MotionSimulatorTimeToSpriteMapCount);
+    uint8_t al = MotionSimulatorTimeToSpriteMap[currentTime + 1];
     if (al != 0xFF)
     {
-        current_time++;
+        currentTime++;
         if (al == flatRideAnimationFrame)
             return;
         flatRideAnimationFrame = al;
@@ -222,21 +222,21 @@ void Vehicle::UpdateSimulatorOperating()
     }
 
     SetState(Status::arriving);
-    var_C0 = 0;
+    varC0 = 0;
 }
 
 void UpdateRotatingDefault(Vehicle& vehicle)
 {
-    vehicle.sub_state = 1;
+    vehicle.subState = 1;
     vehicle.UpdateRotating();
 }
 
 void UpdateRotatingEnterprise(Vehicle& vehicle)
 {
-    if (vehicle.sub_state == 2)
+    if (vehicle.subState == 2)
     {
         vehicle.SetState(Vehicle::Status::arriving);
-        vehicle.var_C0 = 0;
+        vehicle.varC0 = 0;
         return;
     }
 
@@ -265,18 +265,18 @@ void Vehicle::UpdateRotating()
     const uint8_t* timeToSpriteMap;
     if (rideEntry->flags.has(RideEntryFlag::hasTwistRotationType))
     {
-        timeToSpriteMap = kTwistTimeToSpriteMaps[sub_state];
+        timeToSpriteMap = kTwistTimeToSpriteMaps[subState];
     }
     else if (rideEntry->flags.has(RideEntryFlag::hasEnterpriseRotationType))
     {
-        timeToSpriteMap = kEnterpriseTimeToSpriteMaps[sub_state];
+        timeToSpriteMap = kEnterpriseTimeToSpriteMaps[subState];
     }
     else
     {
-        timeToSpriteMap = kMerryGoRoundTimeToSpriteMaps[sub_state];
+        timeToSpriteMap = kMerryGoRoundTimeToSpriteMaps[subState];
     }
 
-    uint16_t time = current_time;
+    uint16_t time = currentTime;
     if (_vehicleBreakdown == Breakdown::controlFailure)
     {
         time += (curRide->breakdownSoundModifier >> 6) + 1;
@@ -286,7 +286,7 @@ void Vehicle::UpdateRotating()
     uint8_t sprite = timeToSpriteMap[time];
     if (sprite != 0xFF)
     {
-        current_time = time;
+        currentTime = time;
         if (sprite == flatRideAnimationFrame)
             return;
         flatRideAnimationFrame = sprite;
@@ -294,14 +294,14 @@ void Vehicle::UpdateRotating()
         return;
     }
 
-    current_time = -1;
-    NumRotations++;
+    currentTime = -1;
+    numRotations++;
     if (_vehicleBreakdown != Breakdown::controlFailure)
     {
         bool shouldStop = true;
         if (curRide->status != RideStatus::closed)
         {
-            sprite = NumRotations + 1;
+            sprite = numRotations + 1;
             if (curRide->getRideTypeDescriptor().specialType == RtdSpecialType::enterprise)
                 sprite += 9;
 
@@ -311,13 +311,13 @@ void Vehicle::UpdateRotating()
 
         if (shouldStop)
         {
-            if (sub_state == 2)
+            if (subState == 2)
             {
                 SetState(Status::arriving);
-                var_C0 = 0;
+                varC0 = 0;
                 return;
             }
-            sub_state++;
+            subState++;
             UpdateRotating();
             return;
         }
@@ -336,10 +336,10 @@ void Vehicle::UpdateSpaceRingsOperating()
     if (_vehicleBreakdown == Breakdown::safetyCutOut)
         return;
 
-    uint8_t spriteType = kSpaceRingsTimeToSpriteMap[current_time + 1];
+    uint8_t spriteType = kSpaceRingsTimeToSpriteMap[currentTime + 1];
     if (spriteType != 255)
     {
-        current_time++;
+        currentTime++;
         if (spriteType != flatRideAnimationFrame)
         {
             flatRideAnimationFrame = spriteType;
@@ -349,7 +349,7 @@ void Vehicle::UpdateSpaceRingsOperating()
     else
     {
         SetState(Status::arriving);
-        var_C0 = 0;
+        varC0 = 0;
     }
 }
 
@@ -374,15 +374,15 @@ void Vehicle::UpdateHauntedHouseOperating()
         }
     }
 
-    if (current_time + 1 > 1500)
+    if (currentTime + 1 > 1500)
     {
         SetState(Status::arriving);
-        var_C0 = 0;
+        varC0 = 0;
         return;
     }
 
-    current_time++;
-    switch (current_time)
+    currentTime++;
+    switch (currentTime)
     {
         case 45:
             Play3D(SoundId::hauntedHouseScare, getLocation());
@@ -417,14 +417,14 @@ void Vehicle::UpdateCrookedHouseOperating()
         return;
 
     // Originally used an array of size 1 at 0x009A0AC4 and passed the sub state into it.
-    if (static_cast<uint16_t>(current_time + 1) > 600)
+    if (static_cast<uint16_t>(currentTime + 1) > 600)
     {
         SetState(Status::arriving);
-        var_C0 = 0;
+        varC0 = 0;
         return;
     }
 
-    current_time++;
+    currentTime++;
 }
 
 /**
@@ -436,17 +436,17 @@ void Vehicle::UpdateTopSpinOperating()
     if (_vehicleBreakdown == Breakdown::safetyCutOut)
         return;
 
-    const TopSpinTimeToSpriteMap* sprite_map = kTopSpinTimeToSpriteMaps[sub_state];
-    uint8_t rotation = sprite_map[current_time + 1].arm_rotation;
+    const TopSpinTimeToSpriteMap* sprite_map = kTopSpinTimeToSpriteMaps[subState];
+    uint8_t rotation = sprite_map[currentTime + 1].arm_rotation;
     if (rotation != 0xFF)
     {
-        current_time = current_time + 1;
+        currentTime = currentTime + 1;
         if (rotation != flatRideAnimationFrame)
         {
             flatRideAnimationFrame = rotation;
             invalidate();
         }
-        rotation = sprite_map[current_time].bank_rotation;
+        rotation = sprite_map[currentTime].bank_rotation;
         if (rotation != flatRideSecondaryAnimationFrame)
         {
             flatRideSecondaryAnimationFrame = rotation;
@@ -456,7 +456,7 @@ void Vehicle::UpdateTopSpinOperating()
     }
 
     SetState(Status::arriving);
-    var_C0 = 0;
+    varC0 = 0;
 }
 
 /**
@@ -468,16 +468,16 @@ void Vehicle::UpdateShowingFilm()
     if (_vehicleBreakdown == Breakdown::safetyCutOut)
         return;
 
-    int32_t totalTime = kRideFilmLength[sub_state];
-    int32_t currentTime = current_time + 1;
-    if (currentTime <= totalTime)
+    int32_t totalTime = kRideFilmLength[subState];
+    int32_t newTime = currentTime + 1;
+    if (newTime <= totalTime)
     {
-        current_time = currentTime;
+        currentTime = newTime;
     }
     else
     {
         SetState(Status::arriving);
-        var_C0 = 0;
+        varC0 = 0;
     }
 }
 
@@ -490,15 +490,15 @@ void Vehicle::UpdateDoingCircusShow()
     if (_vehicleBreakdown == Breakdown::safetyCutOut)
         return;
 
-    int32_t currentTime = current_time + 1;
-    if (currentTime <= 5000)
+    int32_t newTime = currentTime + 1;
+    if (newTime <= 5000)
     {
-        current_time = currentTime;
+        currentTime = newTime;
     }
     else
     {
         SetState(Status::arriving);
-        var_C0 = 0;
+        varC0 = 0;
     }
 }
 
@@ -541,7 +541,7 @@ int32_t Vehicle::GetSwingAmount() const
         case TrackElemType::sBendLeft:
         case TrackElemType::sBendLeftCovered:
             // Loc6D67EF
-            if (track_progress < 48)
+            if (trackProgress < 48)
             {
                 return 14;
             }
@@ -550,7 +550,7 @@ int32_t Vehicle::GetSwingAmount() const
         case TrackElemType::sBendRight:
         case TrackElemType::sBendRightCovered:
             // Loc6D67CC
-            if (track_progress < 48)
+            if (trackProgress < 48)
             {
                 return -14;
             }
@@ -662,15 +662,15 @@ void Vehicle::UpdateSwingingCar()
     {
         dword_F64E08 *= -1;
     }
-    SwingSpeed += (-SwingPosition) >> 6;
+    swingSpeed += (-swingPosition) >> 6;
     int32_t swingAmount = GetSwingAmount();
     if (swingAmount < 0)
     {
-        SwingSpeed -= dword_F64E08 >> (-swingAmount);
+        swingSpeed -= dword_F64E08 >> (-swingAmount);
     }
     else if (swingAmount > 0)
     {
-        SwingSpeed += dword_F64E08 >> swingAmount;
+        swingSpeed += dword_F64E08 >> swingAmount;
     }
 
     auto carEntry = Entry();
@@ -726,25 +726,25 @@ void Vehicle::UpdateSwingingCar()
         }
     }
 
-    SwingPosition += SwingSpeed;
-    SwingSpeed -= SwingSpeed >> 5;
+    swingPosition += swingSpeed;
+    swingSpeed -= swingSpeed >> 5;
 
-    if (SwingPosition > dx)
+    if (swingPosition > dx)
     {
-        SwingPosition = dx;
-        SwingSpeed = 0;
+        swingPosition = dx;
+        swingSpeed = 0;
     }
-    if (SwingPosition < cx)
+    if (swingPosition < cx)
     {
-        SwingPosition = cx;
-        SwingSpeed = 0;
+        swingPosition = cx;
+        swingSpeed = 0;
     }
 
-    uint8_t swingSprite = GetSwingSprite(SwingPosition);
+    uint8_t newSwingSprite = GetSwingSprite(swingPosition);
 
-    if (swingSprite != SwingSprite)
+    if (newSwingSprite != swingSprite)
     {
-        SwingSprite = swingSprite;
+        swingSprite = newSwingSprite;
         invalidate();
     }
 }
@@ -757,7 +757,7 @@ void Vehicle::UpdateSpinningCar()
 {
     if (flags.has(VehicleFlag::spinningIsLocked))
     {
-        spin_speed = 0;
+        spinSpeed = 0;
         return;
     }
 
@@ -769,7 +769,7 @@ void Vehicle::UpdateSpinningCar()
     int32_t spinningInertia = carEntry->spinning_inertia;
     auto trackType = GetTrackType();
     int32_t dword_F64E08 = _vehicleVelocityF64E08;
-    int32_t spinSpeed{};
+    int32_t newSpinSpeed{};
     // An L spin adds to the spin speed, R does the opposite
     // The number indicates how much right shift of the velocity will become spin
     // The bigger the number the less change in spin.
@@ -780,89 +780,89 @@ void Vehicle::UpdateSpinningCar()
         case SpinFunction::rc:
             // On a rotation control track element
             spinningInertia += 6;
-            spinSpeed = dword_F64E08 >> spinningInertia;
+            newSpinSpeed = dword_F64E08 >> spinningInertia;
             // Alternate the spin direction (roughly). Perhaps in future save a value to the track
             if (id.ToUnderlying() & 1)
             {
-                spin_speed -= spinSpeed;
+                spinSpeed -= newSpinSpeed;
             }
             else
             {
-                spin_speed += spinSpeed;
+                spinSpeed += newSpinSpeed;
             }
             break;
         case SpinFunction::r5:
             // It looks like in the original there was going to be special code for whirlpool
             // this has been removed and just uses R5
             spinningInertia += 5;
-            spin_speed -= dword_F64E08 >> spinningInertia;
+            spinSpeed -= dword_F64E08 >> spinningInertia;
             break;
         case SpinFunction::l5:
             spinningInertia += 5;
-            spin_speed += dword_F64E08 >> spinningInertia;
+            spinSpeed += dword_F64E08 >> spinningInertia;
             break;
         case SpinFunction::r7:
             spinningInertia += 7;
-            spin_speed -= dword_F64E08 >> spinningInertia;
+            spinSpeed -= dword_F64E08 >> spinningInertia;
             break;
         case SpinFunction::l7:
             spinningInertia += 7;
-            spin_speed += dword_F64E08 >> spinningInertia;
+            spinSpeed += dword_F64E08 >> spinningInertia;
             break;
         case SpinFunction::rl:
             // Right Left Curve Track Piece
-            if (track_progress < 48)
+            if (trackProgress < 48)
             {
                 // R8
                 spinningInertia += 8;
-                spin_speed -= dword_F64E08 >> spinningInertia;
+                spinSpeed -= dword_F64E08 >> spinningInertia;
                 break;
             }
             [[fallthrough]];
         case SpinFunction::l9:
             spinningInertia += 9;
-            spin_speed += dword_F64E08 >> spinningInertia;
+            spinSpeed += dword_F64E08 >> spinningInertia;
             break;
         case SpinFunction::l8:
             spinningInertia += 8;
-            spin_speed += dword_F64E08 >> spinningInertia;
+            spinSpeed += dword_F64E08 >> spinningInertia;
             break;
         case SpinFunction::sp:
             // On rapids spin after fully on them
-            if (track_progress > 22)
+            if (trackProgress > 22)
             {
                 // L5
                 spinningInertia += 5;
-                spin_speed += dword_F64E08 >> spinningInertia;
+                spinSpeed += dword_F64E08 >> spinningInertia;
             }
             break;
         case SpinFunction::lr:
             // Left Right Curve Track Piece
-            if (track_progress < 48)
+            if (trackProgress < 48)
             {
                 // L8
                 spinningInertia += 8;
-                spin_speed += dword_F64E08 >> spinningInertia;
+                spinSpeed += dword_F64E08 >> spinningInertia;
                 break;
             }
             [[fallthrough]];
         case SpinFunction::r9:
             spinningInertia += 9;
-            spin_speed -= dword_F64E08 >> spinningInertia;
+            spinSpeed -= dword_F64E08 >> spinningInertia;
             break;
         case SpinFunction::r8:
             spinningInertia += 8;
-            spin_speed -= dword_F64E08 >> spinningInertia;
+            spinSpeed -= dword_F64E08 >> spinningInertia;
             break;
         case SpinFunction::none:
             break;
     }
 
-    spinSpeed = std::clamp(spin_speed, kVehicleMinSpinSpeed, kVehicleMaxSpinSpeed);
-    spin_speed = spinSpeed;
-    spin_sprite += spinSpeed >> 8;
+    newSpinSpeed = std::clamp(spinSpeed, kVehicleMinSpinSpeed, kVehicleMaxSpinSpeed);
+    spinSpeed = newSpinSpeed;
+    spinSprite += newSpinSpeed >> 8;
     // Note this actually increases the spin speed if going right!
-    spin_speed -= spinSpeed >> carEntry->spinning_friction;
+    spinSpeed -= newSpinSpeed >> carEntry->spinning_friction;
     invalidate();
 }
 
@@ -874,14 +874,14 @@ void Vehicle::UpdateAnimationAnimalFlying()
         return;
     }
 
-    if (animation_frame == 0)
+    if (animationFrame == 0)
     {
         auto trackType = GetTrackType();
-        TileElement* trackElement = MapGetTrackElementAtOfTypeSeq(TrackLocation, trackType, 0);
+        TileElement* trackElement = MapGetTrackElementAtOfTypeSeq(trackLocation, trackType, 0);
         if (trackElement != nullptr && trackElement->asTrack()->HasChain())
         {
             // start flapping, bird
-            animation_frame = 1;
+            animationFrame = 1;
             animationState = 5;
             invalidate();
         }
@@ -889,12 +889,12 @@ void Vehicle::UpdateAnimationAnimalFlying()
     else
     {
         // continue flapping until reaching frame 0
-        animation_frame = (animation_frame + 1) % 4;
+        animationFrame = (animationFrame + 1) % 4;
         invalidate();
     }
     // number of frames to skip before updating again
     constexpr std::array frameWaitTimes = { 5, 3, 5, 3 };
-    animationState = frameWaitTimes[animation_frame];
+    animationState = frameWaitTimes[animationFrame];
 }
 
 /**
@@ -950,9 +950,9 @@ static void AnimateSimpleVehicle(Vehicle& vehicle, const CarEntry& carEntry)
 {
     vehicle.animationState += _vehicleVelocityF64E08;
     uint8_t targetFrame = GetTargetFrame(carEntry, vehicle.animationState);
-    if (vehicle.animation_frame != targetFrame)
+    if (vehicle.animationFrame != targetFrame)
     {
-        vehicle.animation_frame = targetFrame;
+        vehicle.animationFrame = targetFrame;
         vehicle.invalidate();
     }
 }
@@ -964,9 +964,9 @@ static void AnimateSteamLocomotive(Vehicle& vehicle, const CarEntry& carEntry)
 {
     vehicle.animationState += _vehicleVelocityF64E08;
     uint8_t targetFrame = GetTargetFrame(carEntry, vehicle.animationState);
-    if (vehicle.animation_frame != targetFrame)
+    if (vehicle.animationFrame != targetFrame)
     {
-        vehicle.animation_frame = targetFrame;
+        vehicle.animationFrame = targetFrame;
         if (ShouldMakeSteam(targetFrame, carEntry.AnimationFrames))
         {
             auto curRide = vehicle.GetRide();
@@ -994,9 +994,9 @@ static void AnimateSwanBoat(Vehicle& vehicle, const CarEntry& carEntry)
     // pair of peeps. The animation technically uses 4 frames, but ignores frames 1 and 3.
     vehicle.animationState += _vehicleVelocityF64E08;
     uint8_t targetFrame = GetTargetFrame(carEntry, vehicle.animationState) * 2;
-    if (vehicle.animation_frame != targetFrame)
+    if (vehicle.animationFrame != targetFrame)
     {
-        vehicle.animation_frame = targetFrame;
+        vehicle.animationFrame = targetFrame;
         vehicle.invalidate();
     }
 }
@@ -1006,7 +1006,7 @@ static void AnimateSwanBoat(Vehicle& vehicle, const CarEntry& carEntry)
  */
 static void AnimateMonorailCycle(Vehicle& vehicle, const CarEntry& carEntry)
 {
-    if (vehicle.num_peeps != 0)
+    if (vehicle.numPeeps != 0)
     {
         AnimateSimpleVehicle(vehicle, carEntry);
     }
@@ -1024,8 +1024,8 @@ static void AnimateObservationTower(Vehicle& vehicle, const CarEntry& carEntry)
     else
     {
         vehicle.animationState = 0;
-        vehicle.animation_frame += 1;
-        vehicle.animation_frame %= carEntry.AnimationFrames;
+        vehicle.animationFrame += 1;
+        vehicle.animationFrame %= carEntry.AnimationFrames;
         vehicle.invalidate();
     }
 }
@@ -1043,7 +1043,7 @@ static int16_t MultiDimensionTargetAngle(int16_t seatRotation, int16_t animation
  */
 static void AnimateMultiDimension(Vehicle& vehicle, const CarEntry& carEntry)
 {
-    if (vehicle.seat_rotation != vehicle.target_seat_rotation)
+    if (vehicle.seatRotation != vehicle.targetSeatRotation)
     {
         if (vehicle.animationState <= 0xCCCC)
         {
@@ -1053,15 +1053,15 @@ static void AnimateMultiDimension(Vehicle& vehicle, const CarEntry& carEntry)
         {
             vehicle.animationState = 0;
 
-            if (vehicle.seat_rotation >= vehicle.target_seat_rotation)
-                vehicle.seat_rotation--;
+            if (vehicle.seatRotation >= vehicle.targetSeatRotation)
+                vehicle.seatRotation--;
             else
-                vehicle.seat_rotation++;
+                vehicle.seatRotation++;
 
-            int16_t targetSeatRotation = MultiDimensionTargetAngle(vehicle.seat_rotation, carEntry.AnimationFrames);
-            if (targetSeatRotation != vehicle.animation_frame)
+            int16_t targetSeatRotation = MultiDimensionTargetAngle(vehicle.seatRotation, carEntry.AnimationFrames);
+            if (targetSeatRotation != vehicle.animationFrame)
             {
-                vehicle.animation_frame = targetSeatRotation;
+                vehicle.animationFrame = targetSeatRotation;
                 vehicle.invalidate();
             }
         }

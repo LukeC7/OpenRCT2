@@ -24,20 +24,20 @@ static bool vehicle_boat_is_location_accessible(const CoordsXYZ& location);
 
 void Vehicle::UpdateTravellingBoatHireSetup()
 {
-    var_34 = orientation;
-    TrackLocation.x = x;
-    TrackLocation.y = y;
-    TrackLocation = TrackLocation.ToTileStart();
+    var34 = orientation;
+    trackLocation.x = x;
+    trackLocation.y = y;
+    trackLocation = trackLocation.ToTileStart();
 
-    CoordsXY location = CoordsXY(TrackLocation) + CoordsDirectionDelta[orientation >> 3];
+    CoordsXY location = CoordsXY(trackLocation) + CoordsDirectionDelta[orientation >> 3];
 
-    BoatLocation = location;
-    var_35 = 0;
+    boatLocation = location;
+    var35 = 0;
     // No longer on a track so reset to 0 for import/export
     SetTrackDirection(0);
     SetTrackType(TrackElemType::flat);
     SetState(Status::travellingBoat);
-    remaining_distance += 27924;
+    remainingDistance += 27924;
 
     UpdateTravellingBoat();
 }
@@ -48,13 +48,13 @@ void Vehicle::UpdateTravellingBoatHireSetup()
  */
 void Vehicle::UpdateDepartingBoatHire()
 {
-    lost_time_out = 0;
+    lostTimeOut = 0;
 
     auto curRide = GetRide();
     if (curRide == nullptr)
         return;
 
-    auto& station = curRide->getStation(current_station);
+    auto& station = curRide->getStation(currentStation);
     station.Depart &= kStationDepartFlag;
     uint8_t waitingTime = std::max(curRide->minWaitingTime, static_cast<uint8_t>(3));
     waitingTime = std::min(waitingTime, static_cast<uint8_t>(127));
@@ -74,25 +74,25 @@ void Vehicle::UpdateTravellingBoat()
 
 void Vehicle::TryReconnectBoatToTrack(const CoordsXY& currentBoatLocation, const CoordsXY& trackCoords)
 {
-    remaining_distance = 0;
+    remainingDistance = 0;
     if (!UpdateMotionCollisionDetection({ currentBoatLocation, z }, nullptr))
     {
-        TrackLocation.x = trackCoords.x;
-        TrackLocation.y = trackCoords.y;
+        trackLocation.x = trackCoords.x;
+        trackLocation.y = trackCoords.y;
 
         auto curRide = GetRide();
         if (curRide != nullptr)
         {
-            auto trackElement = MapGetTrackElementAt(TrackLocation);
+            auto trackElement = MapGetTrackElementAt(trackLocation);
             if (trackElement != nullptr)
                 SetTrackType(trackElement->GetTrackType());
 
             SetTrackDirection(curRide->boatHireReturnDirection);
-            BoatLocation.SetNull();
+            boatLocation.SetNull();
         }
 
-        track_progress = 0;
-        SetState(Status::travelling, sub_state);
+        trackProgress = 0;
+        SetState(Status::travelling, subState);
         _vehicleCurPosition.x = currentBoatLocation.x;
         _vehicleCurPosition.y = currentBoatLocation.y;
     }
@@ -121,18 +121,18 @@ void Vehicle::UpdateMotionBoatHire()
 
     _vehicleUnkF64E10 = 1;
     acceleration = 0;
-    remaining_distance += _vehicleVelocityF64E0C;
-    if (remaining_distance >= 0x368A)
+    remainingDistance += _vehicleVelocityF64E0C;
+    if (remainingDistance >= 0x368A)
     {
-        sound2_flags &= ~VEHICLE_SOUND2_FLAGS_LIFT_HILL;
+        sound2Flags &= ~VEHICLE_SOUND2_FLAGS_LIFT_HILL;
         _vehicleCurPosition = getLocation();
         invalidate();
 
         for (;;)
         {
             // Loc6DA7A5
-            var_35++;
-            auto loc = BoatLocation.ToTileCentre();
+            var35++;
+            auto loc = boatLocation.ToTileCentre();
             CoordsXY loc2 = loc;
             uint8_t bl;
 
@@ -201,25 +201,25 @@ void Vehicle::UpdateMotionBoatHire()
             }
 
             // Loc6DA861:
-            var_34 = bl;
+            var34 = bl;
             loc2.x += loc2.y;
             if (loc2.x <= 12)
             {
                 UpdateBoatLocation();
             }
 
-            if (!(var_35 & (1 << 0)))
+            if (!(var35 & (1 << 0)))
             {
                 uint8_t spriteDirection = orientation;
-                if (spriteDirection != var_34)
+                if (spriteDirection != var34)
                 {
-                    uint8_t dl = (var_34 + 16 - spriteDirection) & 0x1E;
+                    uint8_t dl = (var34 + 16 - spriteDirection) & 0x1E;
                     if (dl >= 16)
                     {
                         spriteDirection += 2;
                         if (dl > 24)
                         {
-                            var_35--;
+                            var35--;
                         }
                     }
                     else
@@ -227,7 +227,7 @@ void Vehicle::UpdateMotionBoatHire()
                         spriteDirection -= 2;
                         if (dl < 8)
                         {
-                            var_35--;
+                            var35--;
                         }
                     }
 
@@ -235,12 +235,12 @@ void Vehicle::UpdateMotionBoatHire()
                 }
             }
 
-            int32_t edi = (orientation | (var_35 & 1)) & 0x1F;
+            int32_t edi = (orientation | (var35 & 1)) & 0x1F;
             loc2 = { x + Geometry::getFreeroamVehicleMovementData(edi).x, y + Geometry::getFreeroamVehicleMovementData(edi).y };
             if (UpdateMotionCollisionDetection({ loc2, z }, nullptr))
             {
-                remaining_distance = 0;
-                if (orientation == var_34)
+                remainingDistance = 0;
+                if (orientation == var34)
                 {
                     orientation ^= (1 << 4);
                     UpdateBoatLocation();
@@ -250,9 +250,9 @@ void Vehicle::UpdateMotionBoatHire()
             }
 
             auto flooredLocation = loc2.ToTileStart();
-            if (flooredLocation != TrackLocation)
+            if (flooredLocation != trackLocation)
             {
-                if (!vehicle_boat_is_location_accessible({ loc2, TrackLocation.z }))
+                if (!vehicle_boat_is_location_accessible({ loc2, trackLocation.z }))
                 {
                     // Loc6DA939:
                     auto curRide = GetRide();
@@ -260,7 +260,7 @@ void Vehicle::UpdateMotionBoatHire()
                         return;
 
                     bool do_Loc6DAA97 = false;
-                    if (sub_state != BoatHireSubState::EnteringReturnPosition)
+                    if (subState != BoatHireSubState::EnteringReturnPosition)
                     {
                         do_Loc6DAA97 = true;
                     }
@@ -276,8 +276,8 @@ void Vehicle::UpdateMotionBoatHire()
                     // Loc6DAA97:
                     if (do_Loc6DAA97)
                     {
-                        remaining_distance = 0;
-                        if (orientation == var_34)
+                        remainingDistance = 0;
+                        if (orientation == var34)
                         {
                             UpdateBoatLocation();
                         }
@@ -323,7 +323,7 @@ void Vehicle::UpdateMotionBoatHire()
                     }
 
                     // Loc6DA9D1:
-                    remaining_distance = 0;
+                    remainingDistance = 0;
                     if (!UpdateMotionCollisionDetection({ loc2, z }, nullptr))
                     {
                         _vehicleCurPosition.x = loc2.x;
@@ -331,13 +331,13 @@ void Vehicle::UpdateMotionBoatHire()
                     }
                     break;
                 }
-                TrackLocation = { flooredLocation, TrackLocation.z };
+                trackLocation = { flooredLocation, trackLocation.z };
             }
 
-            remaining_distance -= Geometry::getFreeroamVehicleMovementData(edi).distance;
+            remainingDistance -= Geometry::getFreeroamVehicleMovementData(edi).distance;
             _vehicleCurPosition.x = loc2.x;
             _vehicleCurPosition.y = loc2.y;
-            if (remaining_distance < 0x368A)
+            if (remainingDistance < 0x368A)
             {
                 break;
             }
@@ -371,7 +371,7 @@ void Vehicle::UpdateMotionBoatHire()
                 eax = -eax;
             }
             eax -= velocity;
-            edx = powered_acceleration * 2;
+            edx = poweredAcceleration * 2;
             if (ebx != 0)
             {
                 newAcceleration += (eax * edx) / ebx;
@@ -400,16 +400,16 @@ void Vehicle::UpdateBoatLocation()
 
     if (location.ToTileStart() == returnPosition.ToCoordsXY())
     {
-        sub_state = BoatHireSubState::EnteringReturnPosition;
-        BoatLocation = location.ToTileStart();
+        subState = BoatHireSubState::EnteringReturnPosition;
+        boatLocation = location.ToTileStart();
         return;
     }
 
-    sub_state = BoatHireSubState::Normal;
+    subState = BoatHireSubState::Normal;
     uint8_t curDirection = ((orientation + 19) >> 3) & 3;
     uint8_t randDirection = ScenarioRand() & 3;
 
-    if (lost_time_out > 1920)
+    if (lostTimeOut > 1920)
     {
         if (ScenarioRand() & 1)
         {
@@ -437,21 +437,21 @@ void Vehicle::UpdateBoatLocation()
             continue;
         }
 
-        auto trackLocation = TrackLocation;
-        trackLocation += CoordsDirectionDelta[(randDirection + rotation) & 3];
+        auto newTrackLoc = trackLocation;
+        newTrackLoc += CoordsDirectionDelta[(randDirection + rotation) & 3];
 
-        if (!vehicle_boat_is_location_accessible(trackLocation))
+        if (!vehicle_boat_is_location_accessible(newTrackLoc))
         {
             continue;
         }
 
-        BoatLocation = trackLocation.ToTileStart();
+        boatLocation = newTrackLoc.ToTileStart();
         return;
     }
 
-    CoordsXY trackLocation = TrackLocation;
-    trackLocation += CoordsDirectionDelta[curDirection & 3];
-    BoatLocation = trackLocation.ToTileStart();
+    CoordsXY newTrackLoc = trackLocation;
+    newTrackLoc += CoordsDirectionDelta[curDirection & 3];
+    boatLocation = newTrackLoc.ToTileStart();
 }
 
 /**

@@ -76,7 +76,7 @@ namespace OpenRCT2::Audio
                 Current = getGameState().entities.GetEntity<Vehicle>(NextVehicleId);
                 if (Current != nullptr)
                 {
-                    NextVehicleId = Current->next_vehicle_on_train;
+                    NextVehicleId = Current->nextVehicleOnTrain;
                 }
                 return *this;
             }
@@ -112,7 +112,7 @@ namespace OpenRCT2::Audio
         if (gLegacyScene == LegacyScene::trackDesigner && getGameState().editorStep != EditorStep::RollercoasterDesigner)
             return false;
 
-        if (vehicle.sound1_id == SoundId::null && vehicle.sound2_id == SoundId::null)
+        if (vehicle.sound1Id == SoundId::null && vehicle.sound2Id == SoundId::null)
             return false;
 
         if (vehicle.x == kLocationNull)
@@ -204,7 +204,7 @@ namespace OpenRCT2::Audio
         const auto* rideType = vehicle.GetRideEntry();
         if (rideType != nullptr)
         {
-            if (rideType->Cars[vehicle.vehicle_type].double_sound_frequency & 1)
+            if (rideType->Cars[vehicle.vehicleType].double_sound_frequency & 1)
             {
                 frequency *= 2;
             }
@@ -608,9 +608,9 @@ namespace OpenRCT2::Audio
             if (vehicle != nullptr)
             {
                 UpdateSound<SoundType::TrackNoises>(
-                    vehicle->sound1_id, vehicle->sound1_volume, &vehicleSoundParams, vehicleSound->trackSound, panVol);
+                    vehicle->sound1Id, vehicle->sound1Volume, &vehicleSoundParams, vehicleSound->trackSound, panVol);
                 UpdateSound<SoundType::OtherNoises>(
-                    vehicle->sound2_id, vehicle->sound2_volume, &vehicleSoundParams, vehicleSound->otherSound, panVol);
+                    vehicle->sound2Id, vehicle->sound2Volume, &vehicleSoundParams, vehicleSound->otherSound, panVol);
             }
         }
     }

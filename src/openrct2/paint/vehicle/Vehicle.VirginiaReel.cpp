@@ -34,7 +34,7 @@ namespace OpenRCT2
     {
         imageDirection = Entity::Yaw::YawTo32(imageDirection);
         const uint8_t rotation = session.CurrentRotation;
-        int32_t ecx = ((vehicle->spin_sprite / 8) + (rotation * 8)) & 31;
+        int32_t ecx = ((vehicle->spinSprite / 8) + (rotation * 8)) & 31;
         int32_t baseImage_id = [&] {
             switch (vehicle->pitch)
             {
@@ -63,13 +63,13 @@ namespace OpenRCT2
         }
         PaintAddImageAsParent(session, image_id, { 0, 0, z }, bb);
 
-        if (session.rt.zoom_level < ZoomLevel{ 2 } && vehicle->num_peeps > 0 && !vehicle->isGhost())
+        if (session.rt.zoom_level < ZoomLevel{ 2 } && vehicle->numPeeps > 0 && !vehicle->isGhost())
         {
             Drawing::Colour riding_peep_sprites[4] = { Drawing::kColourNull, Drawing::kColourNull, Drawing::kColourNull,
                                                        Drawing::kColourNull };
-            for (int32_t i = 0; i < vehicle->num_peeps; i++)
+            for (int32_t i = 0; i < vehicle->numPeeps; i++)
             {
-                riding_peep_sprites[((ecx / 8) + i) & 3] = vehicle->peep_tshirt_colours[i];
+                riding_peep_sprites[((ecx / 8) + i) & 3] = vehicle->peepTshirtColours[i];
             }
             int32_t draw_order[4] = { 0, 1, 3, 2 };
             for (auto i : draw_order)

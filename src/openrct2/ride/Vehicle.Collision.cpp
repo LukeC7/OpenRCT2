@@ -37,7 +37,7 @@ static constexpr CoordsXY kSurroundingTiles[] = {
 void Vehicle::UpdateReverserCarBogies()
 {
     const auto moveInfo = GetMoveInfo();
-    moveTo({ TrackLocation.x + moveInfo->x, TrackLocation.y + moveInfo->y, z });
+    moveTo({ trackLocation.x + moveInfo->x, trackLocation.y + moveInfo->y, z });
 }
 
 /**
@@ -62,7 +62,7 @@ bool Vehicle::UpdateMotionCollisionDetection(const CoordsXYZ& loc, EntityId* oth
 
     if (!carEntry->flags.has(CarEntryFlag::useBoatHireCollisionDetection))
     {
-        CollisionDetectionTimer = 0;
+        collisionDetectionTimer = 0;
 
         // If hacking boat hire rides you can end up here
         if (otherVehicleIndex == nullptr)
@@ -87,7 +87,7 @@ bool Vehicle::UpdateMotionCollisionDetection(const CoordsXYZ& loc, EntityId* oth
         if (x_diff + y_diff + z_diff > 0xFFFF)
             return false;
 
-        uint16_t ecx = std::min(var_44 + collideVehicle->var_44, 560);
+        uint16_t ecx = std::min(var44 + collideVehicle->var44, 560);
         ecx = ((ecx >> 1) * 30) >> 8;
 
         if (x_diff + y_diff + z_diff >= ecx)
@@ -133,15 +133,15 @@ bool Vehicle::UpdateMotionCollisionDetection(const CoordsXYZ& loc, EntityId* oth
             if (y_diff > 0x7FFF)
                 continue;
 
-            VehicleTrackSubposition cl = std::min(TrackSubposition, vehicle2->TrackSubposition);
-            VehicleTrackSubposition ch = std::max(TrackSubposition, vehicle2->TrackSubposition);
+            VehicleTrackSubposition cl = std::min(trackSubposition, vehicle2->trackSubposition);
+            VehicleTrackSubposition ch = std::max(trackSubposition, vehicle2->trackSubposition);
             if (cl != ch)
             {
                 if (cl == VehicleTrackSubposition::GoKartsLeftLane && ch == VehicleTrackSubposition::GoKartsRightLane)
                     continue;
             }
 
-            uint32_t ecx = var_44 + vehicle2->var_44;
+            uint32_t ecx = var44 + vehicle2->var44;
             ecx = ((ecx >> 1) * 30) >> 8;
 
             if (x_diff + y_diff >= ecx)
@@ -191,17 +191,17 @@ bool Vehicle::UpdateMotionCollisionDetection(const CoordsXYZ& loc, EntityId* oth
 
     if (!mayCollide || collideVehicle == nullptr)
     {
-        CollisionDetectionTimer = 0;
+        collisionDetectionTimer = 0;
         return false;
     }
 
-    if (collideVehicle->status == Status::travellingBoat && sub_state == BoatHireSubState::EnteringReturnPosition)
+    if (collideVehicle->status == Status::travellingBoat && subState == BoatHireSubState::EnteringReturnPosition)
     {
         return false;
     }
 
-    CollisionDetectionTimer++;
-    if (CollisionDetectionTimer < 200)
+    collisionDetectionTimer++;
+    if (collisionDetectionTimer < 200)
     {
         flags.set(VehicleFlag::currentlyColliding);
         if (otherVehicleIndex != nullptr)
@@ -258,18 +258,18 @@ bool Vehicle::UpdateMotionCollisionDetection(const CoordsXYZ& loc, EntityId* oth
  */
 void Vehicle::ReverseReverserCar()
 {
-    Vehicle* previousVehicle = getGameState().entities.GetEntity<Vehicle>(prev_vehicle_on_ride);
-    Vehicle* nextVehicle = getGameState().entities.GetEntity<Vehicle>(next_vehicle_on_ride);
+    Vehicle* previousVehicle = getGameState().entities.GetEntity<Vehicle>(prevVehicleOnRide);
+    Vehicle* nextVehicle = getGameState().entities.GetEntity<Vehicle>(nextVehicleOnRide);
     if (previousVehicle == nullptr || nextVehicle == nullptr)
     {
         return;
     }
 
-    track_progress = 168;
-    vehicle_type ^= 1;
+    trackProgress = 168;
+    vehicleType ^= 1;
 
-    previousVehicle->track_progress = 86;
-    nextVehicle->track_progress = 158;
+    previousVehicle->trackProgress = 86;
+    nextVehicle->trackProgress = 158;
 
     nextVehicle->UpdateReverserCarBogies();
     previousVehicle->UpdateReverserCarBogies();

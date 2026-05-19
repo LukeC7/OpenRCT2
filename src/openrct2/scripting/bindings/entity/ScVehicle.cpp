@@ -113,7 +113,7 @@ namespace OpenRCT2::Scripting
     JSValue ScVehicle::rideObject_get(JSContext* ctx, JSValue thisVal)
     {
         auto vehicle = GetVehicle(thisVal);
-        return JS_NewUint32(ctx, vehicle != nullptr ? vehicle->ride_subtype : 0);
+        return JS_NewUint32(ctx, vehicle != nullptr ? vehicle->rideSubtype : 0);
     }
     JSValue ScVehicle::rideObject_set(JSContext* ctx, JSValue thisVal, JSValue jsValue)
     {
@@ -122,7 +122,7 @@ namespace OpenRCT2::Scripting
         auto vehicle = GetVehicle(thisVal);
         if (vehicle != nullptr)
         {
-            vehicle->ride_subtype = value;
+            vehicle->rideSubtype = value;
             vehicle->invalidate();
         }
         return JS_UNDEFINED;
@@ -131,7 +131,7 @@ namespace OpenRCT2::Scripting
     JSValue ScVehicle::vehicleObject_get(JSContext* ctx, JSValue thisVal)
     {
         auto vehicle = GetVehicle(thisVal);
-        return JS_NewUint32(ctx, vehicle != nullptr ? vehicle->vehicle_type : 0);
+        return JS_NewUint32(ctx, vehicle != nullptr ? vehicle->vehicleType : 0);
     }
     JSValue ScVehicle::vehicleObject_set(JSContext* ctx, JSValue thisVal, JSValue jsValue)
     {
@@ -140,7 +140,7 @@ namespace OpenRCT2::Scripting
         auto vehicle = GetVehicle(thisVal);
         if (vehicle != nullptr)
         {
-            vehicle->vehicle_type = value;
+            vehicle->vehicleType = value;
             vehicle->invalidate();
         }
         return JS_UNDEFINED;
@@ -185,7 +185,7 @@ namespace OpenRCT2::Scripting
     JSValue ScVehicle::numSeats_get(JSContext* ctx, JSValue thisVal)
     {
         auto vehicle = GetVehicle(thisVal);
-        return JS_NewUint32(ctx, vehicle != nullptr ? vehicle->num_seats & kVehicleSeatNumMask : 0);
+        return JS_NewUint32(ctx, vehicle != nullptr ? vehicle->numSeats & kVehicleSeatNumMask : 0);
     }
     JSValue ScVehicle::numSeats_set(JSContext* ctx, JSValue thisVal, JSValue jsValue)
     {
@@ -194,8 +194,8 @@ namespace OpenRCT2::Scripting
         auto vehicle = GetVehicle(thisVal);
         if (vehicle != nullptr)
         {
-            vehicle->num_seats &= ~kVehicleSeatNumMask;
-            vehicle->num_seats |= value & kVehicleSeatNumMask;
+            vehicle->numSeats &= ~kVehicleSeatNumMask;
+            vehicle->numSeats |= value & kVehicleSeatNumMask;
         }
         return JS_UNDEFINED;
     }
@@ -205,9 +205,9 @@ namespace OpenRCT2::Scripting
         auto vehicle = GetVehicle(thisVal);
         if (vehicle != nullptr)
         {
-            if (!vehicle->next_vehicle_on_train.IsNull())
+            if (!vehicle->nextVehicleOnTrain.IsNull())
             {
-                return JS_NewUint32(ctx, vehicle->next_vehicle_on_train.ToUnderlying());
+                return JS_NewUint32(ctx, vehicle->nextVehicleOnTrain.ToUnderlying());
             }
         }
         return JS_NULL;
@@ -220,12 +220,12 @@ namespace OpenRCT2::Scripting
         {
             if (JS_IsNull(jsValue))
             {
-                vehicle->next_vehicle_on_train = EntityId::GetNull();
+                vehicle->nextVehicleOnTrain = EntityId::GetNull();
             }
             else
             {
                 JS_UNPACK_UINT32(entityId, ctx, jsValue);
-                vehicle->next_vehicle_on_train = EntityId::FromUnderlying(entityId);
+                vehicle->nextVehicleOnTrain = EntityId::FromUnderlying(entityId);
             }
         }
         return JS_UNDEFINED;
@@ -237,10 +237,10 @@ namespace OpenRCT2::Scripting
         if (vehicle == nullptr)
             return JS_NULL;
 
-        if (vehicle->prev_vehicle_on_ride.IsNull())
+        if (vehicle->prevVehicleOnRide.IsNull())
             return JS_NULL;
 
-        return JS_NewUint32(ctx, vehicle->prev_vehicle_on_ride.ToUnderlying());
+        return JS_NewUint32(ctx, vehicle->prevVehicleOnRide.ToUnderlying());
     }
     JSValue ScVehicle::previousCarOnRide_set(JSContext* ctx, JSValue thisVal, JSValue jsValue)
     {
@@ -251,12 +251,12 @@ namespace OpenRCT2::Scripting
 
         if (JS_IsNull(jsValue))
         {
-            vehicle->prev_vehicle_on_ride = EntityId::GetNull();
+            vehicle->prevVehicleOnRide = EntityId::GetNull();
         }
         else
         {
             JS_UNPACK_UINT32(entityId, ctx, jsValue);
-            vehicle->prev_vehicle_on_ride = EntityId::FromUnderlying(entityId);
+            vehicle->prevVehicleOnRide = EntityId::FromUnderlying(entityId);
         }
         return JS_UNDEFINED;
     }
@@ -267,10 +267,10 @@ namespace OpenRCT2::Scripting
         if (vehicle == nullptr)
             return JS_NULL;
 
-        if (vehicle->next_vehicle_on_ride.IsNull())
+        if (vehicle->nextVehicleOnRide.IsNull())
             return JS_NULL;
 
-        return JS_NewUint32(ctx, vehicle->next_vehicle_on_ride.ToUnderlying());
+        return JS_NewUint32(ctx, vehicle->nextVehicleOnRide.ToUnderlying());
     }
     JSValue ScVehicle::nextCarOnRide_set(JSContext* ctx, JSValue thisVal, JSValue jsValue)
     {
@@ -281,12 +281,12 @@ namespace OpenRCT2::Scripting
 
         if (JS_IsNull(jsValue))
         {
-            vehicle->next_vehicle_on_ride = EntityId::GetNull();
+            vehicle->nextVehicleOnRide = EntityId::GetNull();
         }
         else
         {
             JS_UNPACK_UINT32(entityId, ctx, jsValue);
-            vehicle->next_vehicle_on_ride = EntityId::FromUnderlying(entityId);
+            vehicle->nextVehicleOnRide = EntityId::FromUnderlying(entityId);
         }
         return JS_UNDEFINED;
     }
@@ -294,7 +294,7 @@ namespace OpenRCT2::Scripting
     JSValue ScVehicle::currentStation_get(JSContext* ctx, JSValue thisVal)
     {
         auto vehicle = GetVehicle(thisVal);
-        return JS_NewUint32(ctx, vehicle != nullptr ? vehicle->current_station.ToUnderlying() : 0);
+        return JS_NewUint32(ctx, vehicle != nullptr ? vehicle->currentStation.ToUnderlying() : 0);
     }
     JSValue ScVehicle::currentStation_set(JSContext* ctx, JSValue thisVal, JSValue jsValue)
     {
@@ -303,7 +303,7 @@ namespace OpenRCT2::Scripting
         auto vehicle = GetVehicle(thisVal);
         if (vehicle != nullptr)
         {
-            vehicle->current_station = StationIndex::FromUnderlying(value);
+            vehicle->currentStation = StationIndex::FromUnderlying(value);
         }
         return JS_UNDEFINED;
     }
@@ -433,9 +433,9 @@ namespace OpenRCT2::Scripting
         if (vehicle != nullptr)
         {
             JSValue obj = JS_NewObject(ctx);
-            JS_SetPropertyStr(ctx, obj, "x", JS_NewInt32(ctx, vehicle->TrackLocation.x));
-            JS_SetPropertyStr(ctx, obj, "y", JS_NewInt32(ctx, vehicle->TrackLocation.y));
-            JS_SetPropertyStr(ctx, obj, "z", JS_NewInt32(ctx, vehicle->TrackLocation.z));
+            JS_SetPropertyStr(ctx, obj, "x", JS_NewInt32(ctx, vehicle->trackLocation.x));
+            JS_SetPropertyStr(ctx, obj, "y", JS_NewInt32(ctx, vehicle->trackLocation.y));
+            JS_SetPropertyStr(ctx, obj, "z", JS_NewInt32(ctx, vehicle->trackLocation.z));
             JS_SetPropertyStr(ctx, obj, "direction", JS_NewUint32(ctx, vehicle->GetTrackDirection()));
             JS_SetPropertyStr(ctx, obj, "trackType", JS_NewUint32(ctx, EnumValue(vehicle->GetTrackType())));
             return obj;
@@ -446,25 +446,25 @@ namespace OpenRCT2::Scripting
     JSValue ScVehicle::trackProgress_get(JSContext* ctx, JSValue thisVal)
     {
         auto vehicle = GetVehicle(thisVal);
-        return JS_NewUint32(ctx, vehicle != nullptr ? vehicle->track_progress : 0);
+        return JS_NewUint32(ctx, vehicle != nullptr ? vehicle->trackProgress : 0);
     }
 
     JSValue ScVehicle::remainingDistance_get(JSContext* ctx, JSValue thisVal)
     {
         auto vehicle = GetVehicle(thisVal);
-        return JS_NewInt32(ctx, vehicle != nullptr ? vehicle->remaining_distance : 0);
+        return JS_NewInt32(ctx, vehicle != nullptr ? vehicle->remainingDistance : 0);
     }
 
     JSValue ScVehicle::subposition_get(JSContext* ctx, JSValue thisVal)
     {
         auto vehicle = GetVehicle(thisVal);
-        return JS_NewUint32(ctx, vehicle != nullptr ? static_cast<uint8_t>(vehicle->TrackSubposition) : 0);
+        return JS_NewUint32(ctx, vehicle != nullptr ? static_cast<uint8_t>(vehicle->trackSubposition) : 0);
     }
 
     JSValue ScVehicle::poweredAcceleration_get(JSContext* ctx, JSValue thisVal)
     {
         auto vehicle = GetVehicle(thisVal);
-        return JS_NewUint32(ctx, vehicle != nullptr ? vehicle->powered_acceleration : 0);
+        return JS_NewUint32(ctx, vehicle != nullptr ? vehicle->poweredAcceleration : 0);
     }
     JSValue ScVehicle::poweredAcceleration_set(JSContext* ctx, JSValue thisVal, JSValue jsValue)
     {
@@ -473,7 +473,7 @@ namespace OpenRCT2::Scripting
         auto vehicle = GetVehicle(thisVal);
         if (vehicle != nullptr)
         {
-            vehicle->powered_acceleration = value;
+            vehicle->poweredAcceleration = value;
         }
         return JS_UNDEFINED;
     }
@@ -519,7 +519,7 @@ namespace OpenRCT2::Scripting
     JSValue ScVehicle::spin_get(JSContext* ctx, JSValue thisVal)
     {
         auto vehicle = GetVehicle(thisVal);
-        return JS_NewUint32(ctx, vehicle != nullptr ? vehicle->spin_sprite : 0);
+        return JS_NewUint32(ctx, vehicle != nullptr ? vehicle->spinSprite : 0);
     }
     JSValue ScVehicle::spin_set(JSContext* ctx, JSValue thisVal, JSValue jsValue)
     {
@@ -528,7 +528,7 @@ namespace OpenRCT2::Scripting
         auto vehicle = GetVehicle(thisVal);
         if (vehicle != nullptr)
         {
-            vehicle->spin_sprite = value;
+            vehicle->spinSprite = value;
             vehicle->invalidate();
         }
         return JS_UNDEFINED;
@@ -611,16 +611,16 @@ namespace OpenRCT2::Scripting
         const auto& seq0 = ted.sequenceData.sequences[0].clearance;
         const auto trackLoc = CoordsXYZ(origin->x + seq0.x, origin->y + seq0.y, origin->z + seq0.z);
 
-        vehicle->TrackLocation.x = trackLoc.x;
-        vehicle->TrackLocation.y = trackLoc.y;
-        vehicle->TrackLocation.z = trackLoc.z;
+        vehicle->trackLocation.x = trackLoc.x;
+        vehicle->trackLocation.y = trackLoc.y;
+        vehicle->trackLocation.z = trackLoc.z;
         vehicle->SetTrackDirection(origin->direction);
         vehicle->SetTrackType(trackType);
 
         // Clip track progress to avoid being out of bounds of current piece
         uint16_t trackTotalProgress = vehicle->GetTrackProgress();
-        if (trackTotalProgress && vehicle->track_progress >= trackTotalProgress)
-            vehicle->track_progress = trackTotalProgress - 1;
+        if (trackTotalProgress && vehicle->trackProgress >= trackTotalProgress)
+            vehicle->trackProgress = trackTotalProgress - 1;
 
         vehicle->UpdateTrackChange();
         EntityTweener::Get().RemoveEntity(vehicle);

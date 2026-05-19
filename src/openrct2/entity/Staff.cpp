@@ -2114,7 +2114,7 @@ namespace OpenRCT2
                     break;
                 }
 
-                vehicle = getGameState().entities.GetEntity<Vehicle>(vehicle->prev_vehicle_on_ride);
+                vehicle = getGameState().entities.GetEntity<Vehicle>(vehicle->prevVehicleOnRide);
                 if (vehicle == nullptr)
                 {
                     return true;

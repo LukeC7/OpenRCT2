@@ -43,16 +43,16 @@ void RideUpdateMeasurementsSpecialElements_MiniGolf(Ride& ride, const TrackElemT
 
 [[nodiscard]] Vehicle::UpdateMiniGolfSubroutineStatus Vehicle::UpdateTrackMotionMiniGolfFlagsStatus(const Ride& curRide)
 {
-    if (var_D3 != 0)
+    if (varD3 != 0)
     {
-        var_D3--;
-        remaining_distance -= 0x368A;
-        if (remaining_distance < 0)
+        varD3--;
+        remainingDistance -= 0x368A;
+        if (remainingDistance < 0)
         {
-            remaining_distance = 0;
+            remainingDistance = 0;
         }
 
-        if (remaining_distance < 0x368A)
+        if (remainingDistance < 0x368A)
         {
             Loc6DCDE4(curRide);
             return UpdateMiniGolfSubroutineStatus::stop;
@@ -64,17 +64,17 @@ void RideUpdateMeasurementsSpecialElements_MiniGolf(Ride& ride, const TrackElemT
 
     if (miniGolfFlags.has(MiniGolfFlag::flag2))
     {
-        uint8_t nextFrame = animation_frame + 1;
-        if (nextFrame < kMiniGolfPeepAnimationLengths[EnumValue(mini_golf_current_animation)])
+        uint8_t nextFrame = animationFrame + 1;
+        if (nextFrame < kMiniGolfPeepAnimationLengths[EnumValue(miniGolfCurrentAnimation)])
         {
-            animation_frame = nextFrame;
-            remaining_distance -= 0x368A;
-            if (remaining_distance < 0)
+            animationFrame = nextFrame;
+            remainingDistance -= 0x368A;
+            if (remainingDistance < 0)
             {
-                remaining_distance = 0;
+                remainingDistance = 0;
             }
 
-            if (remaining_distance < 0x368A)
+            if (remainingDistance < 0x368A)
             {
                 Loc6DCDE4(curRide);
                 return UpdateMiniGolfSubroutineStatus::stop;
@@ -88,7 +88,7 @@ void RideUpdateMeasurementsSpecialElements_MiniGolf(Ride& ride, const TrackElemT
 
     if (miniGolfFlags.has(MiniGolfFlag::flag0))
     {
-        auto vehicleIdx = IsHead() ? next_vehicle_on_ride : prev_vehicle_on_ride;
+        auto vehicleIdx = IsHead() ? nextVehicleOnRide : prevVehicleOnRide;
         Vehicle* vEDI = getGameState().entities.GetEntity<Vehicle>(vehicleIdx);
         if (vEDI == nullptr)
         {
@@ -96,13 +96,13 @@ void RideUpdateMeasurementsSpecialElements_MiniGolf(Ride& ride, const TrackElemT
         }
         if (!vEDI->miniGolfFlags.has(MiniGolfFlag::flag0) || vEDI->miniGolfFlags.has(MiniGolfFlag::flag2))
         {
-            remaining_distance -= 0x368A;
-            if (remaining_distance < 0)
+            remainingDistance -= 0x368A;
+            if (remainingDistance < 0)
             {
-                remaining_distance = 0;
+                remainingDistance = 0;
             }
 
-            if (remaining_distance < 0x368A)
+            if (remainingDistance < 0x368A)
             {
                 Loc6DCDE4(curRide);
                 return UpdateMiniGolfSubroutineStatus::stop;
@@ -111,15 +111,15 @@ void RideUpdateMeasurementsSpecialElements_MiniGolf(Ride& ride, const TrackElemT
             _vehicleUnkF64E10++;
             return UpdateMiniGolfSubroutineStatus::restart;
         }
-        if (vEDI->var_D3 != 0)
+        if (vEDI->varD3 != 0)
         {
-            remaining_distance -= 0x368A;
-            if (remaining_distance < 0)
+            remainingDistance -= 0x368A;
+            if (remainingDistance < 0)
             {
-                remaining_distance = 0;
+                remainingDistance = 0;
             }
 
-            if (remaining_distance < 0x368A)
+            if (remainingDistance < 0x368A)
             {
                 Loc6DCDE4(curRide);
                 return UpdateMiniGolfSubroutineStatus::stop;
@@ -134,7 +134,7 @@ void RideUpdateMeasurementsSpecialElements_MiniGolf(Ride& ride, const TrackElemT
 
     if (miniGolfFlags.has(MiniGolfFlag::flag1))
     {
-        auto vehicleIdx = IsHead() ? next_vehicle_on_ride : prev_vehicle_on_ride;
+        auto vehicleIdx = IsHead() ? nextVehicleOnRide : prevVehicleOnRide;
         Vehicle* vEDI = getGameState().entities.GetEntity<Vehicle>(vehicleIdx);
         if (vEDI == nullptr)
         {
@@ -142,13 +142,13 @@ void RideUpdateMeasurementsSpecialElements_MiniGolf(Ride& ride, const TrackElemT
         }
         if (!vEDI->miniGolfFlags.has(MiniGolfFlag::flag1) || vEDI->miniGolfFlags.has(MiniGolfFlag::flag2))
         {
-            remaining_distance -= 0x368A;
-            if (remaining_distance < 0)
+            remainingDistance -= 0x368A;
+            if (remainingDistance < 0)
             {
-                remaining_distance = 0;
+                remainingDistance = 0;
             }
 
-            if (remaining_distance < 0x368A)
+            if (remainingDistance < 0x368A)
             {
                 Loc6DCDE4(curRide);
                 return UpdateMiniGolfSubroutineStatus::stop;
@@ -157,15 +157,15 @@ void RideUpdateMeasurementsSpecialElements_MiniGolf(Ride& ride, const TrackElemT
             _vehicleUnkF64E10++;
             return UpdateMiniGolfSubroutineStatus::restart;
         }
-        if (vEDI->var_D3 != 0)
+        if (vEDI->varD3 != 0)
         {
-            remaining_distance -= 0x368A;
-            if (remaining_distance < 0)
+            remainingDistance -= 0x368A;
+            if (remainingDistance < 0)
             {
-                remaining_distance = 0;
+                remainingDistance = 0;
             }
 
-            if (remaining_distance < 0x368A)
+            if (remainingDistance < 0x368A)
             {
                 Loc6DCDE4(curRide);
                 return UpdateMiniGolfSubroutineStatus::stop;
@@ -184,7 +184,7 @@ void RideUpdateMeasurementsSpecialElements_MiniGolf(Ride& ride, const TrackElemT
 
         for (;;)
         {
-            vEDI = getGameState().entities.GetEntity<Vehicle>(vEDI->prev_vehicle_on_ride);
+            vEDI = getGameState().entities.GetEntity<Vehicle>(vEDI->prevVehicleOnRide);
             if (vEDI == this || vEDI == nullptr)
             {
                 break;
@@ -193,15 +193,15 @@ void RideUpdateMeasurementsSpecialElements_MiniGolf(Ride& ride, const TrackElemT
                 continue;
             if (!vEDI->miniGolfFlags.has(MiniGolfFlag::flag4))
                 continue;
-            if (vEDI->TrackLocation != TrackLocation)
+            if (vEDI->trackLocation != trackLocation)
                 continue;
-            remaining_distance -= 0x368A;
-            if (remaining_distance < 0)
+            remainingDistance -= 0x368A;
+            if (remainingDistance < 0)
             {
-                remaining_distance = 0;
+                remainingDistance = 0;
             }
 
-            if (remaining_distance < 0x368A)
+            if (remainingDistance < 0x368A)
             {
                 Loc6DCDE4(curRide);
                 return UpdateMiniGolfSubroutineStatus::stop;
@@ -231,20 +231,20 @@ void RideUpdateMeasurementsSpecialElements_MiniGolf(Ride& ride, const TrackElemT
             return UpdateMiniGolfSubroutineStatus::stop;
 
         uint16_t trackTotalProgress = GetTrackProgress();
-        if (track_progress + 1 >= trackTotalProgress)
+        if (trackProgress + 1 >= trackTotalProgress)
         {
             CoordsXYZ trackPos;
             Direction direction;
-            auto* tileElement = MapGetTrackElementAtOfTypeSeq(TrackLocation, GetTrackType(), 0);
+            auto* tileElement = MapGetTrackElementAtOfTypeSeq(trackLocation, GetTrackType(), 0);
             CoordsXYE output;
             int32_t outZ{};
             int32_t outDirection{};
-            CoordsXYE input = { TrackLocation, tileElement };
+            CoordsXYE input = { trackLocation, tileElement };
             if (!trackBlockGetNext(&input, &output, &outZ, &outDirection))
             {
                 _vehicleMotionTrackFlags |= VEHICLE_UPDATE_MOTION_TRACK_FLAG_5;
-                _vehicleVelocityF64E0C -= remaining_distance + 1;
-                remaining_distance = -1;
+                _vehicleVelocityF64E0C -= remainingDistance + 1;
+                remainingDistance = -1;
                 acceleration += Geometry::getAccelerationFromPitch(pitch);
                 _vehicleUnkF64E10++;
                 return UpdateMiniGolfSubroutineStatus::carryOn;
@@ -256,9 +256,9 @@ void RideUpdateMeasurementsSpecialElements_MiniGolf(Ride& ride, const TrackElemT
             if (PitchAndRollStart(false, tileElement) != TrackPitchAndRollEnd(GetTrackType()))
             {
                 _vehicleMotionTrackFlags |= VEHICLE_UPDATE_MOTION_TRACK_FLAG_5;
-                _vehicleVelocityF64E0C -= remaining_distance + 1;
-                remaining_distance = -1;
-                if (remaining_distance >= 0)
+                _vehicleVelocityF64E0C -= remainingDistance + 1;
+                remainingDistance = -1;
+                if (remainingDistance >= 0)
                 {
                     Loc6DCDE4(curRide);
                 }
@@ -267,39 +267,39 @@ void RideUpdateMeasurementsSpecialElements_MiniGolf(Ride& ride, const TrackElemT
                 return UpdateMiniGolfSubroutineStatus::carryOn;
             }
 
-            TrackLocation = trackPos;
+            trackLocation = trackPos;
 
             if (!IsHead())
             {
-                Vehicle* prevVehicle = getGameState().entities.GetEntity<Vehicle>(prev_vehicle_on_ride);
+                Vehicle* prevVehicle = getGameState().entities.GetEntity<Vehicle>(prevVehicleOnRide);
                 if (prevVehicle != nullptr)
                 {
-                    TrackSubposition = prevVehicle->TrackSubposition;
+                    trackSubposition = prevVehicle->trackSubposition;
                 }
-                if (TrackSubposition != VehicleTrackSubposition::MiniGolfStart9)
+                if (trackSubposition != VehicleTrackSubposition::MiniGolfStart9)
                 {
-                    TrackSubposition = VehicleTrackSubposition{ static_cast<uint8_t>(
-                        static_cast<uint8_t>(TrackSubposition) - 1u) };
+                    trackSubposition = VehicleTrackSubposition{ static_cast<uint8_t>(
+                        static_cast<uint8_t>(trackSubposition) - 1u) };
                 }
             }
 
             flags.unset(VehicleFlag::onLiftHill);
             SetTrackType(tileElement->asTrack()->GetTrackType());
             SetTrackDirection(direction);
-            brake_speed = tileElement->asTrack()->GetBrakeBoosterSpeed();
-            track_progress = 0;
+            brakeSpeed = tileElement->asTrack()->GetBrakeBoosterSpeed();
+            trackProgress = 0;
         }
         else
         {
-            track_progress += 1;
+            trackProgress += 1;
         }
 
         if (!IsHead())
         {
-            animation_frame++;
-            if (animation_frame >= 6)
+            animationFrame++;
+            if (animationFrame >= 6)
             {
-                animation_frame = 0;
+                animationFrame = 0;
             }
         }
         const VehicleInfo* moveInfo;
@@ -312,7 +312,7 @@ void RideUpdateMeasurementsSpecialElements_MiniGolf(Ride& ride, const TrackElemT
             }
             switch (MiniGolfState(moveInfo->y))
             {
-                case MiniGolfState::Unk0: // Loc6DC7B4
+                case MiniGolfState::unk0: // Loc6DC7B4
                     if (!IsHead())
                     {
                         miniGolfFlags.set(MiniGolfFlag::flag3);
@@ -329,25 +329,25 @@ void RideUpdateMeasurementsSpecialElements_MiniGolf(Ride& ride, const TrackElemT
                                 nextTrackSubposition = VehicleTrackSubposition::MiniGolfBallPathA10;
                             }
                         }
-                        TrackSubposition = nextTrackSubposition;
+                        trackSubposition = nextTrackSubposition;
                     }
-                    track_progress++;
+                    trackProgress++;
                     break;
-                case MiniGolfState::Unk1: // Loc6DC7ED
+                case MiniGolfState::unk1: // Loc6DC7ED
                     LOG_ERROR("Unused move info...");
                     assert(false);
-                    var_D3 = static_cast<uint8_t>(moveInfo->z);
-                    track_progress++;
+                    varD3 = static_cast<uint8_t>(moveInfo->z);
+                    trackProgress++;
                     break;
-                case MiniGolfState::Unk2: // Loc6DC800
+                case MiniGolfState::unk2: // Loc6DC800
                     miniGolfFlags.set(MiniGolfFlag::flag0);
-                    track_progress++;
+                    trackProgress++;
                     break;
-                case MiniGolfState::Unk3: // Loc6DC810
+                case MiniGolfState::unk3: // Loc6DC810
                     miniGolfFlags.set(MiniGolfFlag::flag1);
-                    track_progress++;
+                    trackProgress++;
                     break;
-                case MiniGolfState::Unk4: // Loc6DC820
+                case MiniGolfState::unk4: // Loc6DC820
                 {
                     auto animation = MiniGolfAnimation(moveInfo->z);
                     // When the ride is closed occasionally the peep is removed
@@ -356,34 +356,34 @@ void RideUpdateMeasurementsSpecialElements_MiniGolf(Ride& ride, const TrackElemT
                     auto* curPeep = getGameState().entities.TryGetEntity<Guest>(peep[0]);
                     if (curPeep != nullptr)
                     {
-                        if (animation == MiniGolfAnimation::SwingLeft)
+                        if (animation == MiniGolfAnimation::swingLeft)
                         {
                             if (curPeep->PeepId & 7)
                             {
-                                animation = MiniGolfAnimation::Swing;
+                                animation = MiniGolfAnimation::swing;
                             }
                         }
-                        if (animation == MiniGolfAnimation::PuttLeft)
+                        if (animation == MiniGolfAnimation::puttLeft)
                         {
                             if (curPeep->PeepId & 7)
                             {
-                                animation = MiniGolfAnimation::Putt;
+                                animation = MiniGolfAnimation::putt;
                             }
                         }
                     }
-                    mini_golf_current_animation = animation;
-                    animation_frame = 0;
-                    track_progress++;
+                    miniGolfCurrentAnimation = animation;
+                    animationFrame = 0;
+                    trackProgress++;
                     break;
                 }
-                case MiniGolfState::Unk5: // Loc6DC87A
+                case MiniGolfState::unk5: // Loc6DC87A
                     miniGolfFlags.set(MiniGolfFlag::flag2);
-                    track_progress++;
+                    trackProgress++;
                     break;
-                case MiniGolfState::Unk6: // Loc6DC88A
+                case MiniGolfState::unk6: // Loc6DC88A
                     miniGolfFlags.unset(MiniGolfFlag::flag4);
                     miniGolfFlags.set(MiniGolfFlag::flag5);
-                    track_progress++;
+                    trackProgress++;
                     break;
                 default:
                     LOG_ERROR("Invalid move info...");
@@ -393,13 +393,13 @@ void RideUpdateMeasurementsSpecialElements_MiniGolf(Ride& ride, const TrackElemT
         }
 
         // Loc6DC8A1
-        CoordsXYZ trackPos = { TrackLocation.x + moveInfo->x, TrackLocation.y + moveInfo->y,
-                               TrackLocation.z + moveInfo->z + GetRideTypeDescriptor(curRide.type).Heights.VehicleZOffset };
+        CoordsXYZ trackPos = { trackLocation.x + moveInfo->x, trackLocation.y + moveInfo->y,
+                               trackLocation.z + moveInfo->z + GetRideTypeDescriptor(curRide.type).Heights.VehicleZOffset };
 
-        remaining_distance -= 0x368A;
-        if (remaining_distance < 0)
+        remainingDistance -= 0x368A;
+        if (remainingDistance < 0)
         {
-            remaining_distance = 0;
+            remainingDistance = 0;
         }
 
         _vehicleCurPosition = trackPos;
@@ -411,11 +411,11 @@ void RideUpdateMeasurementsSpecialElements_MiniGolf(Ride& ride, const TrackElemT
         {
             if (_vehicleVelocityF64E08 >= 0)
             {
-                auto otherVehicleIndex = prev_vehicle_on_ride;
+                auto otherVehicleIndex = prevVehicleOnRide;
                 UpdateMotionCollisionDetection(trackPos, &otherVehicleIndex);
             }
         }
-        if (remaining_distance < 0x368A)
+        if (remainingDistance < 0x368A)
         {
             Loc6DCDE4(curRide);
             return UpdateMiniGolfSubroutineStatus::stop;
@@ -429,15 +429,15 @@ void RideUpdateMeasurementsSpecialElements_MiniGolf(Ride& ride, const TrackElemT
 {
     while (true)
     {
-        if (track_progress == 0)
+        if (trackProgress == 0)
         {
-            auto tileElement = MapGetTrackElementAtOfTypeSeq(TrackLocation, GetTrackType(), 0);
+            auto tileElement = MapGetTrackElementAtOfTypeSeq(trackLocation, GetTrackType(), 0);
             TrackBeginEnd trackBeginEnd;
-            if (!trackBlockGetPrevious({ TrackLocation, tileElement }, &trackBeginEnd))
+            if (!trackBlockGetPrevious({ trackLocation, tileElement }, &trackBeginEnd))
             {
                 _vehicleMotionTrackFlags |= VEHICLE_UPDATE_MOTION_TRACK_FLAG_5;
-                _vehicleVelocityF64E0C -= remaining_distance + 1;
-                remaining_distance = -1;
+                _vehicleVelocityF64E0C -= remainingDistance + 1;
+                remainingDistance = -1;
                 acceleration += Geometry::getAccelerationFromPitch(pitch);
                 _vehicleUnkF64E10++;
                 continue;
@@ -449,19 +449,19 @@ void RideUpdateMeasurementsSpecialElements_MiniGolf(Ride& ride, const TrackElemT
             if (PitchAndRollStart(false, tileElement) != TrackPitchAndRollEnd(GetTrackType()))
             {
                 _vehicleMotionTrackFlags |= VEHICLE_UPDATE_MOTION_TRACK_FLAG_5;
-                _vehicleVelocityF64E0C -= remaining_distance - 0x368A;
-                remaining_distance = 0x368A;
+                _vehicleVelocityF64E0C -= remainingDistance - 0x368A;
+                remainingDistance = 0x368A;
                 acceleration = Geometry::getAccelerationFromPitch(pitch);
                 _vehicleUnkF64E10++;
                 return UpdateMiniGolfSubroutineStatus::restart;
             }
 
-            TrackLocation = trackPos;
+            trackLocation = trackPos;
 
             if (flags.has(VehicleFlag::onLiftHill))
             {
                 flags.unset(VehicleFlag::onLiftHill);
-                if (next_vehicle_on_train.IsNull())
+                if (nextVehicleOnTrain.IsNull())
                 {
                     if (_vehicleVelocityF64E08 < 0)
                     {
@@ -472,24 +472,24 @@ void RideUpdateMeasurementsSpecialElements_MiniGolf(Ride& ride, const TrackElemT
 
             SetTrackType(tileElement->asTrack()->GetTrackType());
             SetTrackDirection(direction);
-            brake_speed = tileElement->asTrack()->GetBrakeBoosterSpeed();
+            brakeSpeed = tileElement->asTrack()->GetBrakeBoosterSpeed();
 
             // There are two bytes before the move info list
-            track_progress = GetTrackProgress();
+            trackProgress = GetTrackProgress();
         }
         else
         {
-            track_progress -= 1;
+            trackProgress -= 1;
         }
 
         auto moveInfo = GetMoveInfo();
-        CoordsXYZ trackPos = { TrackLocation.x + moveInfo->x, TrackLocation.y + moveInfo->y,
-                               TrackLocation.z + moveInfo->z + GetRideTypeDescriptor(curRide.type).Heights.VehicleZOffset };
+        CoordsXYZ trackPos = { trackLocation.x + moveInfo->x, trackLocation.y + moveInfo->y,
+                               trackLocation.z + moveInfo->z + GetRideTypeDescriptor(curRide.type).Heights.VehicleZOffset };
 
-        remaining_distance -= 0x368A;
-        if (remaining_distance < 0)
+        remainingDistance -= 0x368A;
+        if (remainingDistance < 0)
         {
-            remaining_distance = 0;
+            remainingDistance = 0;
         }
 
         _vehicleCurPosition = trackPos;
@@ -501,11 +501,11 @@ void RideUpdateMeasurementsSpecialElements_MiniGolf(Ride& ride, const TrackElemT
         {
             if (_vehicleVelocityF64E08 >= 0)
             {
-                auto otherVehicleIndex = EntityId::FromUnderlying(var_44); // Possibly wrong?.
+                auto otherVehicleIndex = EntityId::FromUnderlying(var44); // Possibly wrong?.
                 if (UpdateMotionCollisionDetection(trackPos, &otherVehicleIndex))
                 {
-                    _vehicleVelocityF64E0C -= remaining_distance - 0x368A;
-                    remaining_distance = 0x368A;
+                    _vehicleVelocityF64E0C -= remainingDistance - 0x368A;
+                    remainingDistance = 0x368A;
                     {
                         Vehicle* vEBP = getGameState().entities.GetEntity<Vehicle>(otherVehicleIndex);
                         if (vEBP == nullptr)
@@ -528,7 +528,7 @@ void RideUpdateMeasurementsSpecialElements_MiniGolf(Ride& ride, const TrackElemT
             }
         }
 
-        if (remaining_distance >= 0)
+        if (remainingDistance >= 0)
         {
             Loc6DCDE4(curRide);
             return UpdateMiniGolfSubroutineStatus::stop;
@@ -550,19 +550,19 @@ void Vehicle::UpdateTrackMotionMiniGolfVehicle(const Ride& curRide, const RideOb
     acceleration = Geometry::getAccelerationFromPitch(pitch);
     if (!flags.has(VehicleFlag::moveSingleCar))
     {
-        remaining_distance = _vehicleVelocityF64E0C + remaining_distance;
+        remainingDistance = _vehicleVelocityF64E0C + remainingDistance;
     }
-    if (remaining_distance >= 0 && remaining_distance < 0x368A)
+    if (remainingDistance >= 0 && remainingDistance < 0x368A)
     {
         Loc6DCE02(curRide);
         return;
     }
-    sound2_flags &= ~VEHICLE_SOUND2_FLAGS_LIFT_HILL;
+    sound2Flags &= ~VEHICLE_SOUND2_FLAGS_LIFT_HILL;
     _vehicleCurPosition.x = x;
     _vehicleCurPosition.y = y;
     _vehicleCurPosition.z = z;
     invalidate();
-    bool skipLoc6DC462 = (remaining_distance < 0);
+    bool skipLoc6DC462 = (remainingDistance < 0);
 
     while (true)
     {
@@ -589,7 +589,7 @@ void Vehicle::Loc6DCDE4(const Ride& curRide)
 void Vehicle::Loc6DCE02(const Ride& curRide)
 {
     acceleration /= _vehicleUnkF64E10;
-    if (TrackSubposition == VehicleTrackSubposition::ChairliftGoingBack)
+    if (trackSubposition == VehicleTrackSubposition::ChairliftGoingBack)
     {
         return;
     }
@@ -611,12 +611,12 @@ void Vehicle::Loc6DCE02(const Ride& curRide)
     }
     if (_vehicleVelocityF64E08 < 0)
     {
-        if (track_progress > 11)
+        if (trackProgress > 11)
         {
             return;
         }
     }
-    if (track_progress <= 8)
+    if (trackProgress <= 8)
     {
         return;
     }
@@ -625,11 +625,11 @@ void Vehicle::Loc6DCE02(const Ride& curRide)
 
     for (const auto& station : curRide.getStations())
     {
-        if (TrackLocation != station.Start)
+        if (trackLocation != station.Start)
         {
             continue;
         }
-        if (TrackLocation.z != station.GetBaseZ())
+        if (trackLocation.z != station.GetBaseZ())
         {
             continue;
         }
@@ -644,7 +644,7 @@ int32_t Vehicle::UpdateTrackMotionMiniGolfCalculateAcceleration(const CarEntry& 
     uint16_t totalMass = 0;
 
     for (Vehicle* vehicle = this; vehicle != nullptr;
-         vehicle = getGameState().entities.GetEntity<Vehicle>(vehicle->next_vehicle_on_train))
+         vehicle = getGameState().entities.GetEntity<Vehicle>(vehicle->nextVehicleOnTrain))
     {
         numVehicles++;
         totalMass += vehicle->mass;
@@ -656,22 +656,22 @@ int32_t Vehicle::UpdateTrackMotionMiniGolfCalculateAcceleration(const CarEntry& 
     newAcceleration -= GetAccelerationDecrease2(velocity, totalMass);
 
     {
-        int32_t poweredAcceleration = speed << 14;
+        int32_t computedAcceleration = speed << 14;
         int32_t quarterForce = (speed * totalMass) >> 2;
         if (flags.has(VehicleFlag::poweredCarInReverse))
         {
-            poweredAcceleration = -poweredAcceleration;
+            computedAcceleration = -computedAcceleration;
         }
-        poweredAcceleration -= velocity;
-        poweredAcceleration *= powered_acceleration << 1;
+        computedAcceleration -= velocity;
+        computedAcceleration *= computedAcceleration << 1;
         if (quarterForce != 0)
-            poweredAcceleration /= quarterForce;
+            computedAcceleration /= quarterForce;
 
         if (abs(velocity) > 1.0_mph)
         {
             newAcceleration = 0;
         }
-        newAcceleration += poweredAcceleration;
+        newAcceleration += computedAcceleration;
     }
 
     return newAcceleration;
@@ -711,7 +711,7 @@ int32_t Vehicle::UpdateTrackMotionMiniGolf(int32_t* outStation)
         }
         if (_vehicleVelocityF64E08 >= 0)
         {
-            vehicle = getGameState().entities.GetEntity<Vehicle>(vehicle->next_vehicle_on_train);
+            vehicle = getGameState().entities.GetEntity<Vehicle>(vehicle->nextVehicleOnTrain);
         }
         else
         {
@@ -719,7 +719,7 @@ int32_t Vehicle::UpdateTrackMotionMiniGolf(int32_t* outStation)
             {
                 break;
             }
-            vehicle = getGameState().entities.GetEntity<Vehicle>(vehicle->prev_vehicle_on_ride);
+            vehicle = getGameState().entities.GetEntity<Vehicle>(vehicle->prevVehicleOnRide);
         }
     }
 

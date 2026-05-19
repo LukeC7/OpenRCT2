@@ -40,7 +40,7 @@ static void PaintRiders(
 
     for (int32_t peep = 0; peep <= 14; peep += 2)
     {
-        if (vehicle.num_peeps <= peep)
+        if (vehicle.numPeeps <= peep)
             break;
 
         auto imageOffset = (kMerryGoRoundRiderOffsets[peep / 2] + rotationOffset) % 128;
@@ -49,7 +49,7 @@ static void PaintRiders(
             continue;
 
         auto imageIndex = rideEntry.Cars[0].base_image_id + 32 + imageOffset;
-        auto imageId = ImageId(imageIndex, vehicle.peep_tshirt_colours[peep], vehicle.peep_tshirt_colours[peep + 1]);
+        auto imageId = ImageId(imageIndex, vehicle.peepTshirtColours[peep], vehicle.peepTshirtColours[peep + 1]);
         PaintAddImageAsChild(session, imageId, offset, bb);
     }
 }
@@ -73,7 +73,7 @@ static void PaintCarousel(
         if (ride.flags.hasAny(RideFlag::breakdownPending, RideFlag::brokenDown)
             && ride.breakdownReasonPending == Breakdown::controlFailure && ride.breakdownSoundModifier >= 128)
         {
-            height += kMerryGoRoundBreakdownVibration[(vehicle->current_time >> 1) & 7];
+            height += kMerryGoRoundBreakdownVibration[(vehicle->currentTime >> 1) & 7];
         }
     }
 
@@ -96,7 +96,7 @@ static void PaintCarousel(
     auto imageId = imageTemplate.WithIndex(rideEntry->Cars[0].base_image_id + imageOffset);
     PaintAddImageAsParent(session, imageId, offset, bb);
 
-    if (vehicle != nullptr && vehicle->num_peeps > 0)
+    if (vehicle != nullptr && vehicle->numPeeps > 0)
     {
         PaintRiders(session, ride, *rideEntry, *vehicle, rotationOffset, offset, bb);
     }

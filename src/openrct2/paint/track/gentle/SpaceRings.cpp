@@ -73,7 +73,7 @@ static void PaintSpaceRingsStructure(
     auto imageId = stationColour.WithIndex(baseImageId + frameNum);
     PaintAddImageAsParent(session, imageId, { 0, 0, height }, { { -10, -10, height }, { 20, 20, 23 } });
 
-    if (vehicle != nullptr && vehicle->num_peeps > 0)
+    if (vehicle != nullptr && vehicle->numPeeps > 0)
     {
         auto* rider = getGameState().entities.GetEntity<Guest>(vehicle->peep[0]);
         if (rider != nullptr)

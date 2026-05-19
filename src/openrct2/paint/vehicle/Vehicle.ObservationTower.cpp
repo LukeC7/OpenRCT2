@@ -20,8 +20,8 @@ namespace OpenRCT2
     static uint32_t GetObservationTowerVehicleBaseImageId(
         const Vehicle* vehicle, const CarEntry* carEntry, int32_t imageDirection)
     {
-        uint32_t result = (vehicle->restraints_position / 64);
-        if (vehicle->restraints_position >= 64)
+        uint32_t result = (vehicle->restraintsPosition / 64);
+        if (vehicle->restraintsPosition >= 64)
         {
             auto directionOffset = imageDirection / 8;
             if ((directionOffset == 0) || (directionOffset == 3))
@@ -44,7 +44,7 @@ namespace OpenRCT2
         }
         else
         {
-            result = (vehicle->animation_frame * 2) + carEntry->base_image_id + 8;
+            result = (vehicle->animationFrame * 2) + carEntry->base_image_id + 8;
         }
         return result;
     }

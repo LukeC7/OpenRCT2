@@ -100,7 +100,7 @@ namespace OpenRCT2
     void VehicleVisualMiniGolfPlayer(
         PaintSession& session, int32_t x, int32_t imageDirection, int32_t y, int32_t z, const Vehicle* vehicle)
     {
-        if (vehicle->num_peeps == 0)
+        if (vehicle->numPeeps == 0)
         {
             return;
         }
@@ -122,7 +122,7 @@ namespace OpenRCT2
         if (peep == nullptr)
             return;
 
-        uint8_t frame = MiniGolfPeepAnimationFrames[EnumValue(vehicle->mini_golf_current_animation)][vehicle->animation_frame];
+        uint8_t frame = MiniGolfPeepAnimationFrames[EnumValue(vehicle->miniGolfCurrentAnimation)][vehicle->animationFrame];
         uint32_t ebx = (frame << 2) + Entity::Yaw::YawTo4(imageDirection);
 
         ImageIndex index = rideEntry->Cars[0].base_image_id + 1 + ebx;
@@ -136,7 +136,7 @@ namespace OpenRCT2
     void VehicleVisualMiniGolfBall(
         PaintSession& session, int32_t x, int32_t imageDirection, int32_t y, int32_t z, const Vehicle* vehicle)
     {
-        if (vehicle->mini_golf_current_animation != MiniGolfAnimation::PlaceBallDown)
+        if (vehicle->miniGolfCurrentAnimation != MiniGolfAnimation::placeBallDown)
         {
             return;
         }

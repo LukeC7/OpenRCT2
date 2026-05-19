@@ -35,10 +35,10 @@ struct SynchronisedVehicle
     EntityId vehicle_id;
 };
 
-constexpr int32_t SYNCHRONISED_VEHICLE_COUNT = 16;
+constexpr int32_t kSynchronisedVehicleCount = 16;
 
 // Synchronised vehicle info
-static SynchronisedVehicle _synchronisedVehicles[SYNCHRONISED_VEHICLE_COUNT] = {};
+static SynchronisedVehicle _synchronisedVehicles[kSynchronisedVehicleCount] = {};
 
 static SynchronisedVehicle* _lastSynchronisedVehicle = nullptr;
 
@@ -112,7 +112,7 @@ static bool try_add_synchronised_station(const CoordsXYZ& coords)
         {
             continue;
         }
-        if (vehicle->sub_state != 0)
+        if (vehicle->subState != 0)
         {
             continue;
         }
@@ -120,7 +120,7 @@ static bool try_add_synchronised_station(const CoordsXYZ& coords)
         {
             continue;
         }
-        if (vehicle->current_station != stationIndex)
+        if (vehicle->currentStation != stationIndex)
         {
             continue;
         }
@@ -169,7 +169,7 @@ static bool ride_station_can_depart_synchronised(const Ride& ride, StationIndex 
     constexpr uint8_t maxCheckDistance = kRideAdjacencyCheckDistance;
     uint8_t spaceBetween = maxCheckDistance;
 
-    while (_lastSynchronisedVehicle < &_synchronisedVehicles[SYNCHRONISED_VEHICLE_COUNT - 1])
+    while (_lastSynchronisedVehicle < &_synchronisedVehicles[kSynchronisedVehicleCount - 1])
     {
         location += CoordsXYZ{ CoordsDirectionDelta[direction], 0 };
         if (try_add_synchronised_station(location))
@@ -187,7 +187,7 @@ static bool ride_station_can_depart_synchronised(const Ride& ride, StationIndex 
     location = station.GetStart();
     direction = DirectionReverse(direction) & 3;
     spaceBetween = maxCheckDistance;
-    while (_lastSynchronisedVehicle < &_synchronisedVehicles[SYNCHRONISED_VEHICLE_COUNT - 1])
+    while (_lastSynchronisedVehicle < &_synchronisedVehicles[kSynchronisedVehicleCount - 1])
     {
         location += CoordsXYZ{ CoordsDirectionDelta[direction], 0 };
         if (try_add_synchronised_station(location))
@@ -285,7 +285,7 @@ static bool ride_station_can_depart_synchronised(const Ride& ride, StationIndex 
                         }
                         if (otherVehicle->status != Vehicle::Status::travelling)
                         {
-                            if (currentStation == otherVehicle->current_station)
+                            if (currentStation == otherVehicle->currentStation)
                             {
                                 if (otherVehicle->status == Vehicle::Status::waitingToDepart
                                     || otherVehicle->status == Vehicle::Status::movingToEndOfStation)
@@ -337,7 +337,7 @@ bool Vehicle::CanDepartSynchronised() const
     auto curRide = GetRide();
     if (curRide == nullptr)
         return false;
-    return ride_station_can_depart_synchronised(*curRide, current_station);
+    return ride_station_can_depart_synchronised(*curRide, currentStation);
 }
 
 /**
@@ -389,7 +389,7 @@ void Vehicle::UpdateMovingToEndOfStation()
         case RideMode::hauntedHouse:
         case RideMode::crookedHouse:
         case RideMode::circus:
-            current_station = StationIndex::FromUnderlying(0);
+            currentStation = StationIndex::FromUnderlying(0);
             velocity = 0;
             acceleration = 0;
             SetState(Status::waitingForPassengers);
@@ -402,7 +402,7 @@ void Vehicle::UpdateMovingToEndOfStation()
                 return;
             }
 
-            const auto& carEntry = rideEntry->Cars[vehicle_type];
+            const auto& carEntry = rideEntry->Cars[vehicleType];
 
             if (!carEntry.flags.has(CarEntryFlag::isPowered))
             {
@@ -423,9 +423,9 @@ void Vehicle::UpdateMovingToEndOfStation()
             {
                 velocity = 0;
                 acceleration = 0;
-                sub_state++;
+                subState++;
 
-                if (curRide->mode == RideMode::race && sub_state >= 40)
+                if (curRide->mode == RideMode::race && subState >= 40)
                 {
                     SetState(Status::waitingForPassengers);
                     break;
@@ -435,14 +435,14 @@ void Vehicle::UpdateMovingToEndOfStation()
             {
                 if (velocity > 98955)
                 {
-                    sub_state = 0;
+                    subState = 0;
                 }
             }
 
             if (!(curFlags & VEHICLE_UPDATE_MOTION_TRACK_FLAG_VEHICLE_AT_STATION))
                 break;
 
-            current_station = StationIndex::FromUnderlying(station);
+            currentStation = StationIndex::FromUnderlying(station);
             velocity = 0;
             acceleration = 0;
             SetState(Status::waitingForPassengers);
@@ -477,8 +477,8 @@ void Vehicle::TrainReadyToDepart(uint8_t num_peeps_on_train, uint8_t num_used_se
         // Boat Hire with passengers on it.
         if (curRide->status != RideStatus::closed || (curRide->numRiders != 0 && rtd.specialType != RtdSpecialType::boatHire))
         {
-            curRide->getStation(current_station).TrainAtStation = RideStation::kNoTrain;
-            sub_state = 2;
+            curRide->getStation(currentStation).TrainAtStation = RideStation::kNoTrain;
+            subState = 2;
             return;
         }
     }
@@ -488,23 +488,23 @@ void Vehicle::TrainReadyToDepart(uint8_t num_peeps_on_train, uint8_t num_used_se
         uint8_t seat = ((-flatRideAnimationFrame) / 8) & 0xF;
         if (!peep[seat].IsNull())
         {
-            curRide->getStation(current_station).TrainAtStation = RideStation::kNoTrain;
+            curRide->getStation(currentStation).TrainAtStation = RideStation::kNoTrain;
             SetState(Status::unloadingPassengers);
             return;
         }
 
-        if (num_peeps == 0)
+        if (numPeeps == 0)
             return;
 
-        curRide->getStation(current_station).TrainAtStation = RideStation::kNoTrain;
-        sub_state = 2;
+        curRide->getStation(currentStation).TrainAtStation = RideStation::kNoTrain;
+        subState = 2;
         return;
     }
 
     if (num_peeps_on_train == 0)
         return;
 
-    curRide->getStation(current_station).TrainAtStation = RideStation::kNoTrain;
+    curRide->getStation(currentStation).TrainAtStation = RideStation::kNoTrain;
     SetState(Status::waitingForPassengers);
 }
 
@@ -520,16 +520,16 @@ void Vehicle::UpdateWaitingForPassengers()
     if (curRide == nullptr)
         return;
 
-    if (sub_state == 0)
+    if (subState == 0)
     {
         if (!OpenRestraints())
             return;
 
-        auto& station = curRide->getStation(current_station);
+        auto& station = curRide->getStation(currentStation);
         if (station.Entrance.IsNull())
         {
             station.TrainAtStation = RideStation::kNoTrain;
-            sub_state = 2;
+            subState = 2;
             return;
         }
 
@@ -543,16 +543,16 @@ void Vehicle::UpdateWaitingForPassengers()
             return;
 
         station.TrainAtStation = trainIndex.value();
-        sub_state = 1;
-        time_waiting = 0;
+        subState = 1;
+        timeWaiting = 0;
 
         invalidate();
         return;
     }
-    if (sub_state == 1)
+    if (subState == 1)
     {
-        if (time_waiting != 0xFFFF)
-            time_waiting++;
+        if (timeWaiting != 0xFFFF)
+            timeWaiting++;
 
         flags.unset(VehicleFlag::readyToDepart);
 
@@ -560,18 +560,18 @@ void Vehicle::UpdateWaitingForPassengers()
         uint8_t num_peeps_on_train = 0, num_used_seats_on_train = 0, num_seats_on_train = 0;
 
         for (const Vehicle* trainCar = getGameState().entities.GetEntity<Vehicle>(id); trainCar != nullptr;
-             trainCar = getGameState().entities.GetEntity<Vehicle>(trainCar->next_vehicle_on_train))
+             trainCar = getGameState().entities.GetEntity<Vehicle>(trainCar->nextVehicleOnTrain))
         {
-            num_peeps_on_train += trainCar->num_peeps;
-            num_used_seats_on_train += trainCar->next_free_seat;
-            num_seats_on_train += trainCar->num_seats;
+            num_peeps_on_train += trainCar->numPeeps;
+            num_used_seats_on_train += trainCar->nextFreeSeat;
+            num_seats_on_train += trainCar->numSeats;
         }
 
         num_seats_on_train &= 0x7F;
 
         if (curRide->supportsStatus(RideStatus::testing))
         {
-            if (time_waiting < 20)
+            if (timeWaiting < 20)
             {
                 TrainReadyToDepart(num_peeps_on_train, num_used_seats_on_train);
                 return;
@@ -590,7 +590,7 @@ void Vehicle::UpdateWaitingForPassengers()
         {
             if (curRide->departFlags & RIDE_DEPART_WAIT_FOR_MINIMUM_LENGTH)
             {
-                if (curRide->minWaitingTime * 32 > time_waiting)
+                if (curRide->minWaitingTime * 32 > timeWaiting)
                 {
                     TrainReadyToDepart(num_peeps_on_train, num_used_seats_on_train);
                     return;
@@ -598,7 +598,7 @@ void Vehicle::UpdateWaitingForPassengers()
             }
             if (curRide->departFlags & RIDE_DEPART_WAIT_FOR_MAXIMUM_LENGTH)
             {
-                if (curRide->maxWaitingTime * 32 < time_waiting)
+                if (curRide->maxWaitingTime * 32 < timeWaiting)
                 {
                     flags.set(VehicleFlag::readyToDepart);
                     TrainReadyToDepart(num_peeps_on_train, num_used_seats_on_train);
@@ -620,7 +620,7 @@ void Vehicle::UpdateWaitingForPassengers()
 
                 if (train->status == Status::unloadingPassengers || train->status == Status::movingToEndOfStation)
                 {
-                    if (train->current_station == current_station)
+                    if (train->currentStation == currentStation)
                     {
                         flags.set(VehicleFlag::readyToDepart);
                         TrainReadyToDepart(num_peeps_on_train, num_used_seats_on_train);
@@ -687,7 +687,7 @@ void Vehicle::UpdateWaitingToDepart()
     if (curRide == nullptr)
         return;
 
-    const auto& currentStation = curRide->getStation(current_station);
+    const auto& station = curRide->getStation(currentStation);
 
     bool shouldBreak = false;
     if (curRide->flags.has(RideFlag::brokenDown))
@@ -713,14 +713,14 @@ void Vehicle::UpdateWaitingToDepart()
             uint8_t seat = ((-flatRideAnimationFrame) >> 3) & 0xF;
             if (peep[seat * 2].IsNull())
             {
-                if (num_peeps == 0)
+                if (numPeeps == 0)
                 {
                     skipCheck = true;
                 }
             }
             else
             {
-                if (!currentStation.Exit.IsNull())
+                if (!station.Exit.IsNull())
                 {
                     SetState(Status::unloadingPassengers);
                     return;
@@ -730,11 +730,11 @@ void Vehicle::UpdateWaitingToDepart()
         else
         {
             for (const Vehicle* trainCar = getGameState().entities.GetEntity<Vehicle>(id); trainCar != nullptr;
-                 trainCar = getGameState().entities.GetEntity<Vehicle>(trainCar->next_vehicle_on_train))
+                 trainCar = getGameState().entities.GetEntity<Vehicle>(trainCar->nextVehicleOnTrain))
             {
-                if (trainCar->num_peeps != 0)
+                if (trainCar->numPeeps != 0)
                 {
-                    if (!currentStation.Exit.IsNull())
+                    if (!station.Exit.IsNull())
                     {
                         SetState(Status::unloadingPassengers);
                         return;
@@ -747,7 +747,7 @@ void Vehicle::UpdateWaitingToDepart()
 
     if (!skipCheck)
     {
-        if (!(currentStation.Depart & kStationDepartFlag))
+        if (!(station.Depart & kStationDepartFlag))
             return;
     }
 
@@ -774,11 +774,11 @@ void Vehicle::UpdateWaitingToDepart()
         int32_t direction;
 
         uint8_t trackDirection = GetTrackDirection();
-        if (trackBlockGetNextFromZero(TrackLocation, *curRide, trackDirection, &track, &zUnused, &direction, false))
+        if (trackBlockGetNextFromZero(trackLocation, *curRide, trackDirection, &track, &zUnused, &direction, false))
         {
             if (track.element->asTrack()->HasCableLift())
             {
-                SetState(Status::waitingForCableLift, sub_state);
+                SetState(Status::waitingForCableLift, subState);
             }
         }
     }
@@ -786,48 +786,48 @@ void Vehicle::UpdateWaitingToDepart()
     switch (curRide->mode)
     {
         case RideMode::dodgems:
-            // Dodgems mode uses sub_state and TimeActive to tell how long
+            // Dodgems mode uses subState and timeActive to tell how long
             // the vehicle has been ridden.
             SetState(Status::travellingDodgems);
-            TimeActive = 0;
+            timeActive = 0;
             UpdateDodgemsMode();
             break;
         case RideMode::swing:
             SetState(Status::swinging);
-            NumSwings = 0;
-            current_time = -1;
+            numSwings = 0;
+            currentTime = -1;
             UpdateSwinging();
             break;
         case RideMode::rotation:
             SetState(Status::rotating);
-            NumRotations = 0;
-            current_time = -1;
+            numRotations = 0;
+            currentTime = -1;
             UpdateRotating();
             break;
         case RideMode::filmAvengingAviators:
             SetState(Status::simulatorOperating);
-            current_time = -1;
+            currentTime = -1;
             UpdateSimulatorOperating();
             break;
         case RideMode::filmThrillRiders:
             SetState(Status::simulatorOperating, 1);
-            current_time = -1;
+            currentTime = -1;
             UpdateSimulatorOperating();
             break;
         case RideMode::beginners:
         case RideMode::intense:
         case RideMode::berserk:
-            SetState(Status::topSpinOperating, sub_state);
+            SetState(Status::topSpinOperating, subState);
             switch (curRide->mode)
             {
                 case RideMode::beginners:
-                    sub_state = 0;
+                    subState = 0;
                     break;
                 case RideMode::intense:
-                    sub_state = 1;
+                    subState = 1;
                     break;
                 case RideMode::berserk:
-                    sub_state = 2;
+                    subState = 2;
                     break;
                 default:
                 {
@@ -835,7 +835,7 @@ void Vehicle::UpdateWaitingToDepart()
                     // in switch [-Werror=switch]"
                 }
             }
-            current_time = -1;
+            currentTime = -1;
             flatRideAnimationFrame = 0;
             flatRideSecondaryAnimationFrame = 0;
             UpdateTopSpinOperating();
@@ -843,25 +843,25 @@ void Vehicle::UpdateWaitingToDepart()
         case RideMode::forwardRotation:
         case RideMode::backwardRotation:
             SetState(Status::ferrisWheelRotating, flatRideAnimationFrame);
-            NumRotations = 0;
-            ferris_wheel_var_0 = 8;
-            ferris_wheel_var_1 = 8;
+            numRotations = 0;
+            ferrisWheelVar0 = 8;
+            ferrisWheelVar1 = 8;
             UpdateFerrisWheelRotating();
             break;
         case RideMode::mouseTails3DFilm:
         case RideMode::stormChasers3DFilm:
         case RideMode::spaceRaiders3DFilm:
-            SetState(Status::showingFilm, sub_state);
+            SetState(Status::showingFilm, subState);
             switch (curRide->mode)
             {
                 case RideMode::mouseTails3DFilm:
-                    sub_state = 0;
+                    subState = 0;
                     break;
                 case RideMode::stormChasers3DFilm:
-                    sub_state = 1;
+                    subState = 1;
                     break;
                 case RideMode::spaceRaiders3DFilm:
-                    sub_state = 2;
+                    subState = 2;
                     break;
                 default:
                 {
@@ -869,35 +869,35 @@ void Vehicle::UpdateWaitingToDepart()
                     // in switch [-Werror=switch]"
                 }
             }
-            current_time = -1;
+            currentTime = -1;
             UpdateShowingFilm();
             break;
         case RideMode::circus:
             SetState(Status::doingCircusShow);
-            current_time = -1;
+            currentTime = -1;
             UpdateDoingCircusShow();
             break;
         case RideMode::spaceRings:
             SetState(Status::spaceRingsOperating);
             flatRideAnimationFrame = 0;
-            current_time = -1;
+            currentTime = -1;
             UpdateSpaceRingsOperating();
             break;
         case RideMode::hauntedHouse:
             SetState(Status::hauntedHouseOperating);
             flatRideAnimationFrame = 0;
-            current_time = -1;
+            currentTime = -1;
             UpdateHauntedHouseOperating();
             break;
         case RideMode::crookedHouse:
             SetState(Status::crookedHouseOperating);
             flatRideAnimationFrame = 0;
-            current_time = -1;
+            currentTime = -1;
             UpdateCrookedHouseOperating();
             break;
         default:
             SetState(status);
-            NumLaps = 0;
+            numLaps = 0;
             break;
     }
 }
@@ -908,11 +908,11 @@ void Vehicle::UpdateWaitingToDepart()
  */
 void Vehicle::UpdateUnloadingPassengers()
 {
-    if (sub_state == 0)
+    if (subState == 0)
     {
         if (OpenRestraints())
         {
-            sub_state = 1;
+            subState = 1;
         }
     }
 
@@ -920,14 +920,14 @@ void Vehicle::UpdateUnloadingPassengers()
     if (curRide == nullptr)
         return;
 
-    const auto& currentStation = curRide->getStation(current_station);
+    const auto& station = curRide->getStation(currentStation);
 
     if (curRide->mode == RideMode::forwardRotation || curRide->mode == RideMode::backwardRotation)
     {
         uint8_t seat = ((-flatRideAnimationFrame) >> 3) & 0xF;
-        if (restraints_position == 255 && !peep[seat * 2].IsNull())
+        if (restraintsPosition == 255 && !peep[seat * 2].IsNull())
         {
-            next_free_seat -= 2;
+            nextFreeSeat -= 2;
 
             auto firstGuest = getGameState().entities.GetEntity<Guest>(peep[seat * 2]);
             peep[seat * 2] = EntityId::GetNull();
@@ -950,9 +950,9 @@ void Vehicle::UpdateUnloadingPassengers()
     }
     else
     {
-        if (currentStation.Exit.IsNull())
+        if (station.Exit.IsNull())
         {
-            if (sub_state != 1)
+            if (subState != 1)
                 return;
 
             if (!curRide->flags.has(RideFlag::tested) && flags.has(VehicleFlag::testing)
@@ -965,16 +965,16 @@ void Vehicle::UpdateUnloadingPassengers()
         }
 
         for (Vehicle* train = getGameState().entities.GetEntity<Vehicle>(id); train != nullptr;
-             train = getGameState().entities.GetEntity<Vehicle>(train->next_vehicle_on_train))
+             train = getGameState().entities.GetEntity<Vehicle>(train->nextVehicleOnTrain))
         {
-            if (train->restraints_position != 255)
+            if (train->restraintsPosition != 255)
                 continue;
 
-            if (train->next_free_seat == 0)
+            if (train->nextFreeSeat == 0)
                 continue;
 
-            train->next_free_seat = 0;
-            for (uint8_t peepIndex = 0; peepIndex < train->num_peeps; peepIndex++)
+            train->nextFreeSeat = 0;
+            for (uint8_t peepIndex = 0; peepIndex < train->numPeeps; peepIndex++)
             {
                 Peep* curPeep = getGameState().entities.GetEntity<Guest>(train->peep[peepIndex]);
                 if (curPeep != nullptr)
@@ -986,13 +986,13 @@ void Vehicle::UpdateUnloadingPassengers()
         }
     }
 
-    if (sub_state != 1)
+    if (subState != 1)
         return;
 
     for (Vehicle* train = getGameState().entities.GetEntity<Vehicle>(id); train != nullptr;
-         train = getGameState().entities.GetEntity<Vehicle>(train->next_vehicle_on_train))
+         train = getGameState().entities.GetEntity<Vehicle>(train->nextVehicleOnTrain))
     {
-        if (train->num_peeps != train->next_free_seat)
+        if (train->numPeeps != train->nextFreeSeat)
             return;
     }
 
@@ -1018,7 +1018,7 @@ void Vehicle::UpdateDeparting()
     if (rideEntry == nullptr)
         return;
 
-    if (sub_state == 0)
+    if (subState == 0)
     {
         if (flags.has(VehicleFlag::trainIsBroken))
         {
@@ -1031,13 +1031,13 @@ void Vehicle::UpdateDeparting()
             curRide->windowInvalidateFlags.set(
                 RideInvalidateFlag::main, RideInvalidateFlag::list, RideInvalidateFlag::maintenance);
             curRide->mechanicStatus = MechanicStatus::calling;
-            curRide->inspectionStation = current_station;
+            curRide->inspectionStation = currentStation;
             curRide->breakdownReason = curRide->breakdownReasonPending;
             velocity = 0;
             return;
         }
 
-        sub_state = 1;
+        subState = 1;
         PeepEasterEggHereWeAre();
 
         if (rideEntry->flags.has(RideEntryFlag::playDepartSound))
@@ -1046,7 +1046,7 @@ void Vehicle::UpdateDeparting()
             Play3D(soundId, getLocation());
         }
 
-        if (curRide->mode == RideMode::upwardLaunch || (curRide->mode == RideMode::downwardLaunch && NumLaunches > 1))
+        if (curRide->mode == RideMode::upwardLaunch || (curRide->mode == RideMode::downwardLaunch && numLaunches > 1))
         {
             Play3D(SoundId::rideLaunch2, getLocation());
         }
@@ -1058,7 +1058,7 @@ void Vehicle::UpdateDeparting()
                 if (curRide->currentTestSegment + 1 < curRide->numStations)
                 {
                     curRide->currentTestSegment++;
-                    curRide->currentTestStation = current_station;
+                    curRide->currentTestStation = currentStation;
                 }
                 else
                 {
@@ -1072,7 +1072,7 @@ void Vehicle::UpdateDeparting()
         }
     }
 
-    const auto& carEntry = rideEntry->Cars[vehicle_type];
+    const auto& carEntry = rideEntry->Cars[vehicleType];
     const auto& rtd = curRide->getRideTypeDescriptor();
     switch (curRide->mode)
     {
@@ -1091,7 +1091,7 @@ void Vehicle::UpdateDeparting()
             }
             break;
         case RideMode::downwardLaunch:
-            if (NumLaunches >= 1)
+            if (numLaunches >= 1)
             {
                 if ((14 << 16) > velocity)
                     acceleration = 14 << 12;
@@ -1153,7 +1153,7 @@ void Vehicle::UpdateDeparting()
 
     if (curFlags & VEHICLE_UPDATE_MOTION_TRACK_FLAG_VEHICLE_ON_LIFT_HILL)
     {
-        sound2_flags |= VEHICLE_SOUND2_FLAGS_LIFT_HILL;
+        sound2Flags |= VEHICLE_SOUND2_FLAGS_LIFT_HILL;
         if (curRide->mode != RideMode::reverseInclineLaunchedShuttle)
         {
             int32_t curSpeed = curRide->liftHillSpeed * 31079;
@@ -1194,20 +1194,20 @@ void Vehicle::UpdateDeparting()
 
     if (curRide->mode == RideMode::freefallDrop)
     {
-        animation_frame++;
+        animationFrame++;
     }
     else
     {
         bool shouldLaunch = true;
         if (curRide->mode == RideMode::downwardLaunch)
         {
-            if (NumLaunches < 1)
+            if (numLaunches < 1)
                 shouldLaunch = false;
         }
 
         if (shouldLaunch)
         {
-            if (!(curFlags & VEHICLE_UPDATE_MOTION_TRACK_FLAG_3) || _vehicleStationIndex != current_station)
+            if (!(curFlags & VEHICLE_UPDATE_MOTION_TRACK_FLAG_3) || _vehicleStationIndex != currentStation)
             {
                 FinishDeparting();
                 return;
@@ -1251,7 +1251,7 @@ void Vehicle::FinishDeparting()
 
     if (curRide->mode == RideMode::downwardLaunch)
     {
-        if (NumLaunches >= 1 && (14 << 16) > velocity)
+        if (numLaunches >= 1 && (14 << 16) > velocity)
             return;
 
         Play3D(SoundId::rideLaunch1, getLocation());
@@ -1267,8 +1267,8 @@ void Vehicle::FinishDeparting()
 
     if (curRide->mode != RideMode::race && !curRide->isBlockSectioned())
     {
-        auto& currentStation = curRide->getStation(current_station);
-        currentStation.Depart &= kStationDepartFlag;
+        auto& station = curRide->getStation(currentStation);
+        station.Depart &= kStationDepartFlag;
         uint8_t waitingTime = 3;
         if (curRide->departFlags & RIDE_DEPART_WAIT_FOR_MINIMUM_LENGTH)
         {
@@ -1276,12 +1276,12 @@ void Vehicle::FinishDeparting()
             waitingTime = std::min(waitingTime, static_cast<uint8_t>(127));
         }
 
-        currentStation.Depart |= waitingTime;
+        station.Depart |= waitingTime;
     }
-    lost_time_out = 0;
+    lostTimeOut = 0;
     SetState(Status::travelling, 1);
     if (velocity < 0)
-        sub_state = 0;
+        subState = 0;
 }
 
 /**
@@ -1303,13 +1303,13 @@ void Vehicle::CheckIfMissing()
     if (!curRide->getRideTypeDescriptor().flags.has(RtdFlag::checkForStalling))
         return;
 
-    lost_time_out++;
+    lostTimeOut++;
     if (curRide->flags.has(RideFlag::hasStalledVehicle))
         return;
 
     uint16_t limit = curRide->type == RIDE_TYPE_BOAT_HIRE ? 15360 : 9600;
 
-    if (lost_time_out <= limit)
+    if (lostTimeOut <= limit)
         return;
 
     curRide->flags.set(RideFlag::hasStalledVehicle);
@@ -1345,18 +1345,18 @@ void Vehicle::UpdateTravelling()
     if (curRide == nullptr || (_vehicleBreakdown == Breakdown::safetyCutOut && curRide->mode == RideMode::rotatingLift))
         return;
 
-    if (sub_state == 2)
+    if (subState == 2)
     {
         velocity = 0;
         acceleration = 0;
-        var_C0--;
-        if (var_C0 == 0)
-            sub_state = 0;
+        varC0--;
+        if (varC0 == 0)
+            subState = 0;
     }
 
-    if (curRide->mode == RideMode::freefallDrop && animation_frame != 0)
+    if (curRide->mode == RideMode::freefallDrop && animationFrame != 0)
     {
-        animation_frame++;
+        animationFrame++;
         velocity = 0;
         acceleration = 0;
         invalidate();
@@ -1367,9 +1367,9 @@ void Vehicle::UpdateTravelling()
 
     bool skipCheck = false;
     if (curFlags & (VEHICLE_UPDATE_MOTION_TRACK_FLAG_8 | VEHICLE_UPDATE_MOTION_TRACK_FLAG_9)
-        && curRide->mode == RideMode::reverseInclineLaunchedShuttle && sub_state == 0)
+        && curRide->mode == RideMode::reverseInclineLaunchedShuttle && subState == 0)
     {
-        sub_state = 1;
+        subState = 1;
         velocity = 0;
         skipCheck = true;
     }
@@ -1392,10 +1392,10 @@ void Vehicle::UpdateTravelling()
         {
             if (curRide->mode == RideMode::rotatingLift)
             {
-                if (sub_state <= 1)
+                if (subState <= 1)
                 {
                     SetState(Status::arriving, 1);
-                    var_C0 = 0;
+                    varC0 = 0;
                     return;
                 }
             }
@@ -1411,20 +1411,20 @@ void Vehicle::UpdateTravelling()
             }
             else
             {
-                if (sub_state != 0)
+                if (subState != 0)
                 {
                     UpdateCrashSetup();
                     return;
                 }
-                sub_state = 1;
+                subState = 1;
                 velocity = 0;
             }
         }
     }
 
-    if (curRide->mode == RideMode::rotatingLift && sub_state <= 1)
+    if (curRide->mode == RideMode::rotatingLift && subState <= 1)
     {
-        if (sub_state == 0)
+        if (subState == 0)
         {
             if (velocity >= -131940)
                 acceleration = -3298;
@@ -1435,8 +1435,8 @@ void Vehicle::UpdateTravelling()
             if (CurrentTowerElementIsTop())
             {
                 velocity = 0;
-                sub_state = 2;
-                var_C0 = 150;
+                subState = 2;
+                varC0 = 150;
             }
             else
             {
@@ -1450,10 +1450,10 @@ void Vehicle::UpdateTravelling()
     {
         if (curRide->mode == RideMode::reverseInclineLaunchedShuttle)
         {
-            if (sub_state == 0)
+            if (subState == 0)
             {
                 if (velocity != 0)
-                    sound2_flags |= VEHICLE_SOUND2_FLAGS_LIFT_HILL;
+                    sound2Flags |= VEHICLE_SOUND2_FLAGS_LIFT_HILL;
 
                 if (!flags.has(VehicleFlag::reverseInclineCompletedLap))
                 {
@@ -1463,7 +1463,7 @@ void Vehicle::UpdateTravelling()
 
                         if (_vehicleBreakdown == Breakdown::safetyCutOut)
                         {
-                            sound2_flags &= ~VEHICLE_SOUND2_FLAGS_LIFT_HILL;
+                            sound2Flags &= ~VEHICLE_SOUND2_FLAGS_LIFT_HILL;
                             flags.set(VehicleFlag::stoppedBySafetyCutout);
                         }
                     }
@@ -1472,7 +1472,7 @@ void Vehicle::UpdateTravelling()
         }
         else
         {
-            sound2_flags |= VEHICLE_SOUND2_FLAGS_LIFT_HILL;
+            sound2Flags |= VEHICLE_SOUND2_FLAGS_LIFT_HILL;
             if (velocity <= curRide->liftHillSpeed * 31079)
             {
                 acceleration = 15539;
@@ -1481,12 +1481,12 @@ void Vehicle::UpdateTravelling()
                     if (_vehicleBreakdown == Breakdown::safetyCutOut)
                     {
                         flags.set(VehicleFlag::stoppedBySafetyCutout);
-                        sound2_flags &= ~VEHICLE_SOUND2_FLAGS_LIFT_HILL;
+                        sound2Flags &= ~VEHICLE_SOUND2_FLAGS_LIFT_HILL;
                     }
                 }
                 else
                 {
-                    sound2_flags &= ~VEHICLE_SOUND2_FLAGS_LIFT_HILL;
+                    sound2Flags &= ~VEHICLE_SOUND2_FLAGS_LIFT_HILL;
                 }
             }
         }
@@ -1505,15 +1505,15 @@ void Vehicle::UpdateTravelling()
         return;
 
     SetState(Status::arriving);
-    current_station = _vehicleStationIndex;
-    var_C0 = 0;
+    currentStation = _vehicleStationIndex;
+    varC0 = 0;
     if (velocity < 0)
-        sub_state = 1;
+        subState = 1;
 }
 
 void Vehicle::UpdateArrivingPassThroughStation(const Ride& curRide, const CarEntry& carEntry, bool stationBrakesWork)
 {
-    if (sub_state == 0)
+    if (subState == 0)
     {
         if (curRide.mode == RideMode::race && curRide.flags.has(RideFlag::passStationNoStopping))
         {
@@ -1539,7 +1539,7 @@ void Vehicle::UpdateArrivingPassThroughStation(const Ride& curRide, const CarEnt
 
         if (curRide.numCircuits != 1)
         {
-            if (NumLaps + 1 < curRide.numCircuits)
+            if (numLaps + 1 < curRide.numCircuits)
             {
                 return;
             }
@@ -1570,12 +1570,12 @@ void Vehicle::UpdateArrivingPassThroughStation(const Ride& curRide, const CarEnt
             return;
         }
 
-        if (NumLaps + 1 < curRide.numCircuits)
+        if (numLaps + 1 < curRide.numCircuits)
         {
             return;
         }
 
-        if (NumLaps + 1 != curRide.numCircuits)
+        if (numLaps + 1 != curRide.numCircuits)
         {
             velocity -= velocity_diff;
             acceleration = 0;
@@ -1640,7 +1640,7 @@ void Vehicle::UpdateArriving()
     auto stationBrakesWork = !curRide->hasFailingBrakes();
 
     const auto* rideEntry = GetRideEntry();
-    const auto& carEntry = rideEntry->Cars[vehicle_type];
+    const auto& carEntry = rideEntry->Cars[vehicleType];
 
     UpdateArrivingPassThroughStation(*curRide, carEntry, stationBrakesWork);
 
@@ -1662,48 +1662,48 @@ void Vehicle::UpdateArriving()
              | VEHICLE_UPDATE_MOTION_TRACK_FLAG_5)))
     {
         if (velocity > 98955)
-            var_C0 = 0;
+            varC0 = 0;
         return;
     }
 
-    var_C0++;
-    if ((curFlags & VEHICLE_UPDATE_MOTION_TRACK_FLAG_1) && carEntry.flags.has(CarEntryFlag::isGoKart) && (var_C0 < 40))
+    varC0++;
+    if ((curFlags & VEHICLE_UPDATE_MOTION_TRACK_FLAG_1) && carEntry.flags.has(CarEntryFlag::isGoKart) && (varC0 < 40))
     {
         return;
     }
 
-    auto trackElement = MapGetTrackElementAt(TrackLocation);
+    auto trackElement = MapGetTrackElementAt(trackLocation);
 
     if (trackElement == nullptr)
     {
         return;
     }
 
-    current_station = trackElement->GetStationIndex();
-    NumLaps++;
+    currentStation = trackElement->GetStationIndex();
+    numLaps++;
 
-    if (sub_state != 0)
+    if (subState != 0)
     {
-        if (NumLaps < curRide->numCircuits)
+        if (numLaps < curRide->numCircuits)
         {
             SetState(Status::departing, 1);
             return;
         }
 
-        if (NumLaps == curRide->numCircuits && flags.has(VehicleFlag::reverseInclineCompletedLap))
+        if (numLaps == curRide->numCircuits && flags.has(VehicleFlag::reverseInclineCompletedLap))
         {
             SetState(Status::departing, 1);
             return;
         }
     }
 
-    if (curRide->numCircuits != 1 && NumLaps < curRide->numCircuits)
+    if (curRide->numCircuits != 1 && numLaps < curRide->numCircuits)
     {
         SetState(Status::departing, 1);
         return;
     }
 
-    if ((curRide->mode == RideMode::upwardLaunch || curRide->mode == RideMode::downwardLaunch) && NumLaunches < 2)
+    if ((curRide->mode == RideMode::upwardLaunch || curRide->mode == RideMode::downwardLaunch) && numLaunches < 2)
     {
         Play3D(SoundId::rideLaunch2, getLocation());
         velocity = 0;

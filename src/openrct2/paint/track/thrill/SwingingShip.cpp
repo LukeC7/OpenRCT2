@@ -74,12 +74,12 @@ static void PaintSwingingShipRiders(
     {
         for (int32_t col = 0; col < 2; col++)
         {
-            if (vehicle.num_peeps <= peep)
+            if (vehicle.numPeeps <= peep)
                 break;
 
             auto frameNum = 1 + (row * 2) + ((direction >> 1) ^ col);
             auto imageIndex = baseImageIndex + frameNum;
-            auto imageId = ImageId(imageIndex, vehicle.peep_tshirt_colours[peep], vehicle.peep_tshirt_colours[peep + 1]);
+            auto imageId = ImageId(imageIndex, vehicle.peepTshirtColours[peep], vehicle.peepTshirtColours[peep + 1]);
             PaintAddImageAsChild(session, imageId, offset, bb);
 
             peep += 2;

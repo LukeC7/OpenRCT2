@@ -30,62 +30,62 @@ using namespace OpenRCT2::RideVehicle;
 using namespace OpenRCT2::TrackMetadata;
 
 Vehicle* CableLiftSegmentCreate(
-    Ride& ride, int32_t x, int32_t y, int32_t z, int32_t direction, uint16_t var_44, int32_t remaining_distance, bool head)
+    Ride& ride, int32_t x, int32_t y, int32_t z, int32_t direction, uint16_t var44, int32_t remainingDistance, bool head)
 {
     Vehicle* current = getGameState().entities.CreateEntity<Vehicle>();
     current->ride = ride.id;
-    current->ride_subtype = kObjectEntryIndexNull;
+    current->rideSubtype = kObjectEntryIndexNull;
     if (head)
     {
         ride.cableLift = current->id;
     }
-    current->SubType = head ? Vehicle::Type::head : Vehicle::Type::tail;
-    current->var_44 = var_44;
-    current->remaining_distance = remaining_distance;
+    current->subType = head ? Vehicle::Type::head : Vehicle::Type::tail;
+    current->var44 = var44;
+    current->remainingDistance = remainingDistance;
     current->spriteData.width = 10;
     current->spriteData.heightMin = 10;
     current->spriteData.heightMax = 10;
     current->mass = 100;
-    current->num_seats = 0;
+    current->numSeats = 0;
     current->speed = 20;
-    current->powered_acceleration = 80;
+    current->poweredAcceleration = 80;
     current->velocity = 0;
     current->acceleration = 0;
-    current->SwingSprite = 0;
-    current->SwingPosition = 0;
-    current->SwingSpeed = 0;
-    current->restraints_position = 0;
-    current->spin_sprite = 0;
-    current->spin_speed = 0;
-    current->sound2_flags = 0;
-    current->sound1_id = Audio::SoundId::null;
-    current->sound2_id = Audio::SoundId::null;
-    current->CollisionDetectionTimer = 0;
-    current->animation_frame = 0;
+    current->swingSprite = 0;
+    current->swingPosition = 0;
+    current->swingSpeed = 0;
+    current->restraintsPosition = 0;
+    current->spinSprite = 0;
+    current->spinSpeed = 0;
+    current->sound2Flags = 0;
+    current->sound1Id = Audio::SoundId::null;
+    current->sound2Id = Audio::SoundId::null;
+    current->collisionDetectionTimer = 0;
+    current->animationFrame = 0;
     current->animationState = 0;
-    current->scream_sound_id = Audio::SoundId::null;
+    current->screamSoundId = Audio::SoundId::null;
     current->pitch = VehiclePitch::flat;
     current->roll = VehicleRoll::unbanked;
     for (auto& peep : current->peep)
     {
         peep = EntityId::GetNull();
     }
-    current->TrackSubposition = VehicleTrackSubposition::Default;
+    current->trackSubposition = VehicleTrackSubposition::Default;
     current->orientation = direction << 3;
 
     z = z * kCoordsZStep;
-    current->TrackLocation = { x, y, z };
+    current->trackLocation = { x, y, z };
     z += ride.getRideTypeDescriptor().Heights.VehicleZOffset;
 
     current->moveTo({ 16, 16, z });
     current->SetTrackType(TrackElemType::cableLiftHill);
     current->SetTrackDirection(current->orientation >> 3);
-    current->track_progress = 164;
+    current->trackProgress = 164;
     current->flags = { VehicleFlag::collisionDisabled };
     current->SetState(Vehicle::Status::movingToEndOfStation, 0);
-    current->num_peeps = 0;
-    current->next_free_seat = 0;
-    current->BoatLocation.SetNull();
+    current->numPeeps = 0;
+    current->nextFreeSeat = 0;
+    current->boatLocation.SetNull();
     return current;
 }
 
@@ -138,7 +138,7 @@ void Vehicle::CableLiftUpdateMovingToEndOfStation()
 
     velocity = 0;
     acceleration = 0;
-    SetState(Status::waitingForPassengers, sub_state);
+    SetState(Status::waitingForPassengers, subState);
 }
 
 /**
@@ -163,8 +163,8 @@ void Vehicle::CableLiftUpdateWaitingToDepart()
     // Next check to see if the second part of the cable lift
     // is at the front of the passenger vehicle to simulate the
     // cable being attached underneath the train.
-    Vehicle* passengerVehicle = getGameState().entities.GetEntity<Vehicle>(cable_lift_target);
-    Vehicle* cableLiftSecondPart = getGameState().entities.GetEntity<Vehicle>(prev_vehicle_on_ride);
+    Vehicle* passengerVehicle = getGameState().entities.GetEntity<Vehicle>(cableLiftTarget);
+    Vehicle* cableLiftSecondPart = getGameState().entities.GetEntity<Vehicle>(prevVehicleOnRide);
     if (passengerVehicle == nullptr || cableLiftSecondPart == nullptr)
     {
         return;
@@ -187,17 +187,17 @@ void Vehicle::CableLiftUpdateWaitingToDepart()
  */
 void Vehicle::CableLiftUpdateDeparting()
 {
-    sub_state++;
-    if (sub_state < 16)
+    subState++;
+    if (subState < 16)
         return;
 
-    Vehicle* passengerVehicle = getGameState().entities.GetEntity<Vehicle>(cable_lift_target);
+    Vehicle* passengerVehicle = getGameState().entities.GetEntity<Vehicle>(cableLiftTarget);
     if (passengerVehicle == nullptr)
     {
         return;
     }
-    SetState(Status::travelling, sub_state);
-    passengerVehicle->SetState(Status::travellingCableLift, passengerVehicle->sub_state);
+    SetState(Status::travelling, subState);
+    passengerVehicle->SetState(Status::travellingCableLift, passengerVehicle->subState);
 }
 
 /**
@@ -206,7 +206,7 @@ void Vehicle::CableLiftUpdateDeparting()
  */
 void Vehicle::CableLiftUpdateTravelling()
 {
-    Vehicle* passengerVehicle = getGameState().entities.GetEntity<Vehicle>(cable_lift_target);
+    Vehicle* passengerVehicle = getGameState().entities.GetEntity<Vehicle>(cableLiftTarget);
     if (passengerVehicle == nullptr)
     {
         return;
@@ -231,9 +231,9 @@ void Vehicle::CableLiftUpdateTravelling()
  */
 void Vehicle::CableLiftUpdateArriving()
 {
-    sub_state++;
-    if (sub_state >= 64)
-        SetState(Status::movingToEndOfStation, sub_state);
+    subState++;
+    if (subState >= 64)
+        SetState(Status::movingToEndOfStation, subState);
 }
 
 bool Vehicle::CableLiftUpdateTrackMotionForwards()
@@ -242,26 +242,26 @@ bool Vehicle::CableLiftUpdateTrackMotionForwards()
     if (curRide == nullptr)
         return false;
 
-    for (; remaining_distance >= 13962; _vehicleUnkF64E10++)
+    for (; remainingDistance >= 13962; _vehicleUnkF64E10++)
     {
         auto trackType = GetTrackType();
-        if (trackType == TrackElemType::cableLiftHill && track_progress == 160)
+        if (trackType == TrackElemType::cableLiftHill && trackProgress == 160)
         {
             _vehicleMotionTrackFlags |= VEHICLE_UPDATE_MOTION_TRACK_FLAG_1;
         }
 
-        uint16_t trackProgress = track_progress + 1;
+        uint16_t progress = trackProgress + 1;
 
         uint16_t trackTotalProgress = GetTrackProgress();
-        if (trackProgress >= trackTotalProgress)
+        if (progress >= trackTotalProgress)
         {
-            TileElement* trackElement = MapGetTrackElementAtOfTypeSeq(TrackLocation, trackType, 0);
+            TileElement* trackElement = MapGetTrackElementAtOfTypeSeq(trackLocation, trackType, 0);
 
             CoordsXYE output;
             int32_t outputZ;
             int32_t outputDirection;
 
-            auto input = CoordsXYE{ TrackLocation, trackElement };
+            auto input = CoordsXYE{ trackLocation, trackElement };
 
             if (!trackBlockGetNext(&input, &output, &outputZ, &outputDirection))
                 return false;
@@ -269,26 +269,26 @@ bool Vehicle::CableLiftUpdateTrackMotionForwards()
             if (TrackPitchAndRollEnd(trackType) != TrackPitchAndRollStart(output.element->asTrack()->GetTrackType()))
                 return false;
 
-            TrackLocation = { output, outputZ };
+            trackLocation = { output, outputZ };
             SetTrackDirection(outputDirection);
             SetTrackType(output.element->asTrack()->GetTrackType());
-            trackProgress = 0;
+            progress = 0;
         }
 
-        track_progress = trackProgress;
+        trackProgress = progress;
         const auto moveInfo = GetMoveInfo();
-        auto nextVehiclePosition = CoordsXYZ{ moveInfo->x, moveInfo->y, moveInfo->z } + TrackLocation;
+        auto nextVehiclePosition = CoordsXYZ{ moveInfo->x, moveInfo->y, moveInfo->z } + trackLocation;
 
         nextVehiclePosition.z += GetRideTypeDescriptor(curRide->type).Heights.VehicleZOffset;
 
-        remaining_distance -= Geometry::getTranslationDistance(nextVehiclePosition - _vehicleCurPosition, false);
+        remainingDistance -= Geometry::getTranslationDistance(nextVehiclePosition - _vehicleCurPosition, false);
         _vehicleCurPosition = nextVehiclePosition;
 
         orientation = moveInfo->yaw;
         roll = moveInfo->roll;
         pitch = moveInfo->pitch;
 
-        if (remaining_distance >= 13962)
+        if (remainingDistance >= 13962)
         {
             acceleration += Geometry::getAccelerationFromPitch(pitch);
         }
@@ -302,16 +302,16 @@ bool Vehicle::CableLiftUpdateTrackMotionBackwards()
     if (curRide == nullptr)
         return false;
 
-    for (; remaining_distance < 0; _vehicleUnkF64E10++)
+    for (; remainingDistance < 0; _vehicleUnkF64E10++)
     {
-        uint16_t trackProgress = track_progress - 1;
+        uint16_t progress = trackProgress - 1;
 
-        if (static_cast<int16_t>(trackProgress) == -1)
+        if (static_cast<int16_t>(progress) == -1)
         {
             auto trackType = GetTrackType();
-            TileElement* trackElement = MapGetTrackElementAtOfTypeSeq(TrackLocation, trackType, 0);
+            TileElement* trackElement = MapGetTrackElementAtOfTypeSeq(trackLocation, trackType, 0);
 
-            auto input = CoordsXYE{ TrackLocation, trackElement };
+            auto input = CoordsXYE{ trackLocation, trackElement };
             TrackBeginEnd output;
 
             if (!trackBlockGetPrevious(input, &output))
@@ -320,7 +320,7 @@ bool Vehicle::CableLiftUpdateTrackMotionBackwards()
             if (TrackPitchAndRollStart(trackType) != TrackPitchAndRollEnd(output.begin_element->asTrack()->GetTrackType()))
                 return false;
 
-            TrackLocation = { output.begin_x, output.begin_y, output.begin_z };
+            trackLocation = { output.begin_x, output.begin_y, output.begin_z };
             SetTrackDirection(output.begin_direction);
             SetTrackType(output.begin_element->asTrack()->GetTrackType());
 
@@ -333,22 +333,22 @@ bool Vehicle::CableLiftUpdateTrackMotionBackwards()
             }
 
             uint16_t trackTotalProgress = GetTrackProgress();
-            trackProgress = trackTotalProgress - 1;
+            progress = trackTotalProgress - 1;
         }
-        track_progress = trackProgress;
+        trackProgress = progress;
         const auto moveInfo = GetMoveInfo();
-        auto nextVehiclePosition = CoordsXYZ{ moveInfo->x, moveInfo->y, moveInfo->z } + TrackLocation;
+        auto nextVehiclePosition = CoordsXYZ{ moveInfo->x, moveInfo->y, moveInfo->z } + trackLocation;
 
         nextVehiclePosition.z += GetRideTypeDescriptor(curRide->type).Heights.VehicleZOffset;
 
-        remaining_distance += Geometry::getTranslationDistance(nextVehiclePosition - _vehicleCurPosition, false);
+        remainingDistance += Geometry::getTranslationDistance(nextVehiclePosition - _vehicleCurPosition, false);
 
         _vehicleCurPosition = nextVehiclePosition;
         orientation = moveInfo->yaw;
         roll = moveInfo->roll;
         pitch = moveInfo->pitch;
 
-        if (remaining_distance < 0)
+        if (remainingDistance < 0)
         {
             acceleration += Geometry::getAccelerationFromPitch(pitch);
         }
@@ -383,16 +383,16 @@ int32_t Vehicle::CableLiftUpdateTrackMotion()
     {
         vehicle->acceleration = Geometry::getAccelerationFromPitch(vehicle->pitch);
         _vehicleUnkF64E10 = 1;
-        vehicle->remaining_distance += _vehicleVelocityF64E0C;
+        vehicle->remainingDistance += _vehicleVelocityF64E0C;
 
-        if (vehicle->remaining_distance < 0 || vehicle->remaining_distance >= 13962)
+        if (vehicle->remainingDistance < 0 || vehicle->remainingDistance >= 13962)
         {
             _vehicleCurPosition = vehicle->getLocation();
             vehicle->invalidate();
 
             while (true)
             {
-                if (vehicle->remaining_distance < 0)
+                if (vehicle->remainingDistance < 0)
                 {
                     if (vehicle->CableLiftUpdateTrackMotionBackwards())
                     {
@@ -400,8 +400,8 @@ int32_t Vehicle::CableLiftUpdateTrackMotion()
                     }
 
                     _vehicleMotionTrackFlags |= VEHICLE_UPDATE_MOTION_TRACK_FLAG_5;
-                    _vehicleVelocityF64E0C -= vehicle->remaining_distance - 13962;
-                    vehicle->remaining_distance = 13962;
+                    _vehicleVelocityF64E0C -= vehicle->remainingDistance - 13962;
+                    vehicle->remainingDistance = 13962;
                     vehicle->acceleration += Geometry::getAccelerationFromPitch(vehicle->pitch);
                     _vehicleUnkF64E10++;
                     continue;
@@ -413,8 +413,8 @@ int32_t Vehicle::CableLiftUpdateTrackMotion()
                 }
 
                 _vehicleMotionTrackFlags |= VEHICLE_UPDATE_MOTION_TRACK_FLAG_5;
-                _vehicleVelocityF64E0C -= vehicle->remaining_distance + 1;
-                vehicle->remaining_distance = -1;
+                _vehicleVelocityF64E0C -= vehicle->remainingDistance + 1;
+                vehicle->remainingDistance = -1;
                 vehicle->acceleration += Geometry::getAccelerationFromPitch(vehicle->pitch);
                 _vehicleUnkF64E10++;
             }
@@ -423,13 +423,13 @@ int32_t Vehicle::CableLiftUpdateTrackMotion()
         vehicle->acceleration /= _vehicleUnkF64E10;
         if (_vehicleVelocityF64E08 >= 0)
         {
-            vehicle = getGameState().entities.GetEntity<Vehicle>(vehicle->next_vehicle_on_train);
+            vehicle = getGameState().entities.GetEntity<Vehicle>(vehicle->nextVehicleOnTrain);
         }
         else
         {
             if (vehicle == this)
                 break;
-            vehicle = getGameState().entities.GetEntity<Vehicle>(vehicle->prev_vehicle_on_ride);
+            vehicle = getGameState().entities.GetEntity<Vehicle>(vehicle->prevVehicleOnRide);
         }
     }
 
@@ -438,7 +438,7 @@ int32_t Vehicle::CableLiftUpdateTrackMotion()
     int32_t accelerationTotal = 0;
 
     for (Vehicle* vehicle = getGameState().entities.GetEntity<Vehicle>(id); vehicle != nullptr;
-         vehicle = getGameState().entities.GetEntity<Vehicle>(vehicle->next_vehicle_on_train))
+         vehicle = getGameState().entities.GetEntity<Vehicle>(vehicle->nextVehicleOnTrain))
     {
         vehicleCount++;
 

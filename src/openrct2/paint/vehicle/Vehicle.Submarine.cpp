@@ -20,11 +20,11 @@ namespace OpenRCT2
     static uint32_t SubmarineVehicleGetBaseImageId(const Vehicle* vehicle, const CarEntry* carEntry, int32_t imageDirection)
     {
         uint32_t result = imageDirection;
-        if (vehicle->restraints_position >= 64)
+        if (vehicle->restraintsPosition >= 64)
         {
             if ((carEntry->GroupEnabled(SpriteGroupType::RestraintAnimation)) && !(imageDirection & 3))
             {
-                auto restraintFrame = ((vehicle->restraints_position - 64) / 64) * 4;
+                auto restraintFrame = ((vehicle->restraintsPosition - 64) / 64) * 4;
                 result = (carEntry->SpriteByYaw(imageDirection, SpriteGroupType::RestraintAnimation) + restraintFrame)
                         * carEntry->base_num_frames
                     + carEntry->GroupImageId(SpriteGroupType::RestraintAnimation);
@@ -33,7 +33,7 @@ namespace OpenRCT2
         else
         {
             result = (carEntry->SpriteByYaw(imageDirection, SpriteGroupType::SlopeFlat) * carEntry->base_num_frames)
-                + carEntry->GroupImageId(SpriteGroupType::SlopeFlat) + vehicle->SwingSprite;
+                + carEntry->GroupImageId(SpriteGroupType::SlopeFlat) + vehicle->swingSprite;
         }
         return result;
     }

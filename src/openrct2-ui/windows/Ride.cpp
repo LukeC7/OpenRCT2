@@ -1516,9 +1516,9 @@ namespace OpenRCT2::Ui::Windows
                     {
                         vehId = EntityId::GetNull();
                     }
-                    else if (!vehicle->next_vehicle_on_train.IsNull())
+                    else if (!vehicle->nextVehicleOnTrain.IsNull())
                     {
-                        vehId = vehicle->next_vehicle_on_train;
+                        vehId = vehicle->nextVehicleOnTrain;
                     }
                 }
                 if (!vehId.IsNull())
@@ -1726,8 +1726,8 @@ namespace OpenRCT2::Ui::Windows
             const auto* vehicle = TryGetVehicle(ride.vehicles[trainIndex]);
             while (vehicle != nullptr)
             {
-                numPeepsInTrain += vehicle->num_peeps;
-                vehicle = TryGetVehicle(vehicle->next_vehicle_on_train);
+                numPeepsInTrain += vehicle->numPeeps;
+                vehicle = TryGetVehicle(vehicle->nextVehicleOnTrain);
             }
             return numPeepsInTrain;
         }
@@ -2565,7 +2565,7 @@ namespace OpenRCT2::Ui::Windows
             ft.Add<uint16_t>(speedInMph);
             const RideComponentName stationName = GetRideComponentName(ride->getRideTypeDescriptor().NameConvention.station);
             ft.Add<StringId>(ride->numStations > 1 ? stationName.number : stationName.singular);
-            ft.Add<uint16_t>(vehicle->current_station.ToUnderlying() + 1);
+            ft.Add<uint16_t>(vehicle->currentStation.ToUnderlying() + 1);
 
             if (stringId != STR_CRASHING && stringId != STR_CRASHED_0)
                 return STR_BLACK_STRING;
@@ -3922,7 +3922,7 @@ namespace OpenRCT2::Ui::Windows
                                 {
                                     for (vehicle = getGameState().entities.GetEntity<Vehicle>(ride->vehicles[i]);
                                          vehicle != nullptr;
-                                         vehicle = getGameState().entities.GetEntity<Vehicle>(vehicle->next_vehicle_on_train))
+                                         vehicle = getGameState().entities.GetEntity<Vehicle>(vehicle->nextVehicleOnTrain))
                                     {
                                         vehicle->flags.unset(
                                             VehicleFlag::carIsBroken, VehicleFlag::stoppedBySafetyCutout,
@@ -7228,7 +7228,7 @@ namespace OpenRCT2::Ui::Windows
             int32_t openedPeepWindow = 0;
             if (w->getViewIndex() == view)
             {
-                int32_t numPeepsLeft = vehicle->num_peeps;
+                int32_t numPeepsLeft = vehicle->numPeeps;
                 for (int32_t i = 0; i < 32 && numPeepsLeft > 0; i++)
                 {
                     Peep* peep = getGameState().entities.GetEntity<Guest>(vehicle->peep[i]);

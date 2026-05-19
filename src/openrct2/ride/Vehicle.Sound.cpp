@@ -72,13 +72,13 @@ static SoundIdVolume VehicleSoundFadeInOut(
 
 void Vehicle::GetLiftHillSound(const Ride& curRide, SoundIdVolume& curSound)
 {
-    scream_sound_id = SoundId::null;
+    screamSoundId = SoundId::null;
     if (curRide.type < std::size(kRideTypeDescriptors))
     {
         // Get lift hill sound
         curSound.id = GetRideTypeDescriptor(curRide.type).LiftData.sound_id;
         curSound.volume = 243;
-        if (!(sound2_flags & VEHICLE_SOUND2_FLAGS_LIFT_HILL))
+        if (!(sound2Flags & VEHICLE_SOUND2_FLAGS_LIFT_HILL))
             curSound.id = SoundId::null;
     }
 }
@@ -118,10 +118,10 @@ void Vehicle::UpdateSound()
     switch (carEntry.soundRange)
     {
         case SoundRange::steamWhistle:
-            screamSound.id = scream_sound_id;
+            screamSound.id = screamSoundId;
             if (!(currentTicks & 0x7F))
             {
-                if (velocity < 4.0_mph || scream_sound_id != SoundId::null)
+                if (velocity < 4.0_mph || screamSoundId != SoundId::null)
                 {
                     GetLiftHillSound(*curRide, screamSound);
                     break;
@@ -129,7 +129,7 @@ void Vehicle::UpdateSound()
 
                 if ((ScenarioRand() & 0xFFFF) <= 0x5555)
                 {
-                    scream_sound_id = SoundId::trainWhistle;
+                    screamSoundId = SoundId::trainWhistle;
                     screamSound.volume = 255;
                     break;
                 }
@@ -140,10 +140,10 @@ void Vehicle::UpdateSound()
             break;
 
         case SoundRange::tramBell:
-            screamSound.id = scream_sound_id;
+            screamSound.id = screamSoundId;
             if (!(currentTicks & 0x7F))
             {
-                if (velocity < 4.0_mph || scream_sound_id != SoundId::null)
+                if (velocity < 4.0_mph || screamSoundId != SoundId::null)
                 {
                     GetLiftHillSound(*curRide, screamSound);
                     break;
@@ -151,7 +151,7 @@ void Vehicle::UpdateSound()
 
                 if ((ScenarioRand() & 0xFFFF) <= 0x5555)
                 {
-                    scream_sound_id = SoundId::tram;
+                    screamSoundId = SoundId::tram;
                     screamSound.volume = 255;
                     break;
                 }
@@ -179,14 +179,14 @@ void Vehicle::UpdateSound()
     }
 
     // Friction sound
-    auto soundIdVolume = VehicleSoundFadeInOut(sound1_id, sound1_volume, frictionSound.id, frictionSound.volume);
-    sound1_id = soundIdVolume.id;
-    sound1_volume = soundIdVolume.volume;
+    auto soundIdVolume = VehicleSoundFadeInOut(sound1Id, sound1Volume, frictionSound.id, frictionSound.volume);
+    sound1Id = soundIdVolume.id;
+    sound1Volume = soundIdVolume.volume;
 
     // Scream sound
-    soundIdVolume = VehicleSoundFadeInOut(sound2_id, sound2_volume, screamSound.id, screamSound.volume);
-    sound2_id = soundIdVolume.id;
-    sound2_volume = soundIdVolume.volume;
+    soundIdVolume = VehicleSoundFadeInOut(sound2Id, sound2Volume, screamSound.id, screamSound.volume);
+    sound2Id = soundIdVolume.id;
+    sound2Volume = soundIdVolume.volume;
 
     // Calculate Sound Vector (used for sound frequency calcs)
     int32_t soundDirection = Geometry::getSoundDirectionFromOrientation(orientation);
@@ -212,7 +212,7 @@ SoundId Vehicle::UpdateScreamSound()
             return SoundId::null;
 
         for (Vehicle* vehicle2 = getGameState().entities.GetEntity<Vehicle>(id); vehicle2 != nullptr;
-             vehicle2 = getGameState().entities.GetEntity<Vehicle>(vehicle2->next_vehicle_on_train))
+             vehicle2 = getGameState().entities.GetEntity<Vehicle>(vehicle2->nextVehicleOnTrain))
         {
             if (vehicle2->pitch < VehiclePitch::up12)
                 continue;
@@ -234,7 +234,7 @@ SoundId Vehicle::UpdateScreamSound()
         return SoundId::null;
 
     for (Vehicle* vehicle2 = getGameState().entities.GetEntity<Vehicle>(id); vehicle2 != nullptr;
-         vehicle2 = getGameState().entities.GetEntity<Vehicle>(vehicle2->next_vehicle_on_train))
+         vehicle2 = getGameState().entities.GetEntity<Vehicle>(vehicle2->nextVehicleOnTrain))
     {
         if (vehicle2->pitch < VehiclePitch::down12)
             continue;
@@ -256,9 +256,9 @@ SoundId Vehicle::ProduceScreamSound(const int32_t totalNumPeeps)
 {
     const auto* rideEntry = GetRideEntry();
 
-    const auto& carEntry = rideEntry->Cars[vehicle_type];
+    const auto& carEntry = rideEntry->Cars[vehicleType];
 
-    if (scream_sound_id == SoundId::null)
+    if (screamSoundId == SoundId::null)
     {
         auto r = ScenarioRand();
         if (totalNumPeeps >= static_cast<int32_t>(r % 16))
@@ -266,31 +266,31 @@ SoundId Vehicle::ProduceScreamSound(const int32_t totalNumPeeps)
             switch (carEntry.soundRange)
             {
                 case SoundRange::screamsMisc:
-                    scream_sound_id = _screamSetMisc[r % std::size(_screamSetMisc)];
+                    screamSoundId = _screamSetMisc[r % std::size(_screamSetMisc)];
                     break;
                 case SoundRange::screamsWoodenRollerCoaster:
-                    scream_sound_id = _screamSetWooden[r % std::size(_screamSetWooden)];
+                    screamSoundId = _screamSetWooden[r % std::size(_screamSetWooden)];
                     break;
                 case SoundRange::screamSteelRollerCoaster:
-                    scream_sound_id = _screamSetSteel[r % std::size(_screamSetSteel)];
+                    screamSoundId = _screamSetSteel[r % std::size(_screamSetSteel)];
                     break;
                 default:
-                    scream_sound_id = SoundId::noScream;
+                    screamSoundId = SoundId::noScream;
                     break;
             }
         }
         else
         {
-            scream_sound_id = SoundId::noScream;
+            screamSoundId = SoundId::noScream;
         }
     }
-    return scream_sound_id;
+    return screamSoundId;
 }
 
 void Vehicle::Claxon() const
 {
     const auto* rideEntry = GetRideEntry();
-    switch (rideEntry->Cars[vehicle_type].soundRange)
+    switch (rideEntry->Cars[vehicleType].soundRange)
     {
         case SoundRange::steamWhistle:
             Play3D(SoundId::trainWhistle, { x, y, z });

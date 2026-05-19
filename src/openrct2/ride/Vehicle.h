@@ -155,7 +155,7 @@ struct Vehicle : OpenRCT2::EntityBase
         stoppedByBlockBrakes,
     };
 
-    Type SubType;
+    Type subType;
     union
     {
         VehiclePitch pitch;
@@ -166,114 +166,114 @@ struct Vehicle : OpenRCT2::EntityBase
         VehicleRoll roll;
         uint8_t flatRideSecondaryAnimationFrame;
     };
-    int32_t remaining_distance;
+    int32_t remainingDistance;
     int32_t velocity;
     int32_t acceleration;
     RideId ride;
-    uint8_t vehicle_type;
+    uint8_t vehicleType;
     VehicleColour colours;
     union
     {
-        uint16_t track_progress;
+        uint16_t trackProgress;
         struct
         {
-            int8_t var_34;
-            uint8_t var_35;
+            int8_t var34;
+            uint8_t var35;
         };
     };
-    uint16_t TrackTypeAndDirection;
-    CoordsXYZ TrackLocation;
-    EntityId next_vehicle_on_train;
+    uint16_t trackTypeAndDirection;
+    CoordsXYZ trackLocation;
+    EntityId nextVehicleOnTrain;
 
     // The previous vehicle on the same train or the last vehicle on the previous or only train.
-    EntityId prev_vehicle_on_ride;
+    EntityId prevVehicleOnRide;
 
     // The next vehicle on the same train or the first vehicle on the next or only train
-    EntityId next_vehicle_on_ride;
+    EntityId nextVehicleOnRide;
 
-    uint16_t var_44;
+    uint16_t var44;
     uint16_t mass;
     VehicleFlags flags;
-    uint8_t SwingSprite;
-    StationIndex current_station;
+    uint8_t swingSprite;
+    StationIndex currentStation;
     union
     {
-        int16_t SwingPosition;
-        int16_t current_time;
+        int16_t swingPosition;
+        int16_t currentTime;
         struct
         {
-            int8_t ferris_wheel_var_0;
-            int8_t ferris_wheel_var_1;
+            int8_t ferrisWheelVar0;
+            int8_t ferrisWheelVar1;
         };
-        int16_t rider_speed_preference;
+        int16_t riderSpeedPreference;
     };
     union
     {
-        int16_t SwingSpeed;
-        int16_t crash_z;
+        int16_t swingSpeed;
+        int16_t crashZ;
     };
     Status status;
-    uint8_t sub_state;
+    uint8_t subState;
     EntityId peep[32];
-    OpenRCT2::Drawing::Colour peep_tshirt_colours[32];
-    uint8_t num_seats;
-    uint8_t num_peeps;
-    uint8_t next_free_seat;
-    uint8_t restraints_position; // 0 == Close, 255 == Open
+    OpenRCT2::Drawing::Colour peepTshirtColours[32];
+    uint8_t numSeats;
+    uint8_t numPeeps;
+    uint8_t nextFreeSeat;
+    uint8_t restraintsPosition; // 0 == Close, 255 == Open
     union
     {
-        int16_t spin_speed;
-        int16_t crash_x;
+        int16_t spinSpeed;
+        int16_t crashX;
     };
-    uint16_t sound2_flags;
-    uint8_t spin_sprite; // lowest 3 bits not used for sprite selection (divide by 8 to use)
-    OpenRCT2::Audio::SoundId sound1_id;
-    uint8_t sound1_volume;
-    OpenRCT2::Audio::SoundId sound2_id;
-    uint8_t sound2_volume;
+    uint16_t sound2Flags;
+    uint8_t spinSprite; // lowest 3 bits not used for sprite selection (divide by 8 to use)
+    OpenRCT2::Audio::SoundId sound1Id;
+    uint8_t sound1Volume;
+    OpenRCT2::Audio::SoundId sound2Id;
+    uint8_t sound2Volume;
     int8_t dopplerShift;
     union
     {
-        uint16_t var_C0;
-        int16_t crash_y;
-        uint16_t time_waiting;
-        EntityId cable_lift_target;
+        uint16_t varC0;
+        int16_t crashY;
+        uint16_t timeWaiting;
+        EntityId cableLiftTarget;
     };
     uint8_t speed;
-    uint8_t powered_acceleration;
+    uint8_t poweredAcceleration;
     union
     {
-        uint8_t DodgemsCollisionDirection;
-        uint8_t CollisionDetectionTimer;
+        uint8_t dodgemsCollisionDirection;
+        uint8_t collisionDetectionTimer;
     };
-    uint8_t animation_frame;
-    uint8_t PadC6[0x2];
+    uint8_t animationFrame;
+    uint8_t padC6[0x2];
     uint32_t animationState;
-    OpenRCT2::Audio::SoundId scream_sound_id;
-    VehicleTrackSubposition TrackSubposition;
+    OpenRCT2::Audio::SoundId screamSoundId;
+    VehicleTrackSubposition trackSubposition;
     union
     {
-        uint8_t NumLaps;
-        uint8_t NumSwings;
-        uint8_t NumLaunches;
-        uint8_t NumRotations;
-        uint8_t TimeActive;
+        uint8_t numLaps;
+        uint8_t numSwings;
+        uint8_t numLaunches;
+        uint8_t numRotations;
+        uint8_t timeActive;
     };
-    uint8_t brake_speed;
-    uint16_t lost_time_out;
-    int8_t vertical_drop_countdown;
-    uint8_t var_D3;
-    MiniGolfAnimation mini_golf_current_animation;
+    uint8_t brakeSpeed;
+    uint16_t lostTimeOut;
+    int8_t verticalDropCountdown;
+    uint8_t varD3;
+    MiniGolfAnimation miniGolfCurrentAnimation;
     MiniGolfFlags miniGolfFlags;
-    OpenRCT2::ObjectEntryIndex ride_subtype;
-    uint8_t seat_rotation;
-    uint8_t target_seat_rotation;
-    CoordsXY BoatLocation;
-    uint8_t BlockBrakeSpeed;
+    OpenRCT2::ObjectEntryIndex rideSubtype;
+    uint8_t seatRotation;
+    uint8_t targetSeatRotation;
+    CoordsXY boatLocation;
+    uint8_t blockBrakeSpeed;
 
     constexpr bool IsHead() const
     {
-        return SubType == Type::head;
+        return subType == Type::head;
     }
     void Update();
     Vehicle* GetHead();
@@ -302,24 +302,24 @@ struct Vehicle : OpenRCT2::EntityBase
     void UpdateTrackChange();
     OpenRCT2::TrackElemType GetTrackType() const
     {
-        return static_cast<OpenRCT2::TrackElemType>(TrackTypeAndDirection >> 2);
+        return static_cast<OpenRCT2::TrackElemType>(trackTypeAndDirection >> 2);
     }
     bool IsOnCoveredTrack() const;
     uint8_t GetTrackDirection() const
     {
-        return TrackTypeAndDirection & kVehicleTrackDirectionMask;
+        return trackTypeAndDirection & kVehicleTrackDirectionMask;
     }
     void SetTrackType(OpenRCT2::TrackElemType trackType)
     {
         // set the upper 14 bits to 0, then set track type
-        TrackTypeAndDirection &= ~kVehicleTrackTypeMask;
-        TrackTypeAndDirection |= EnumValue(trackType) << 2;
+        trackTypeAndDirection &= ~kVehicleTrackTypeMask;
+        trackTypeAndDirection |= EnumValue(trackType) << 2;
     }
     void SetTrackDirection(uint8_t trackDirection)
     {
         // set the lower 2 bits only
-        TrackTypeAndDirection &= ~kVehicleTrackDirectionMask;
-        TrackTypeAndDirection |= trackDirection & kVehicleTrackDirectionMask;
+        trackTypeAndDirection &= ~kVehicleTrackDirectionMask;
+        trackTypeAndDirection |= trackDirection & kVehicleTrackDirectionMask;
     }
     void ApplyMass(int16_t appliedMass);
     void Serialise(OpenRCT2::DataSerialiser& stream);
@@ -460,26 +460,26 @@ struct TrainReference
 
 enum class MiniGolfState : int16_t
 {
-    Unk0,
-    Unk1, // Unused
-    Unk2,
-    Unk3,
-    Unk4,
-    Unk5,
-    Unk6,
+    unk0,
+    unk1, // Unused
+    unk2,
+    unk3,
+    unk4,
+    unk5,
+    unk6,
 };
 
 enum class MiniGolfAnimation : uint8_t
 {
-    Walk,
-    PlaceBallDown,
-    SwingLeft,
-    PickupBall,
-    Jump,
-    PlaceBallUp,
-    PuttLeft,
-    Swing,
-    Putt,
+    walk,
+    placeBallDown,
+    swingLeft,
+    pickupBall,
+    jump,
+    placeBallUp,
+    puttLeft,
+    swing,
+    putt,
 };
 
 enum BoatHireSubState : uint8_t

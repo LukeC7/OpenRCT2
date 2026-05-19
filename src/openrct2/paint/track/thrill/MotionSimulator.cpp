@@ -58,9 +58,9 @@ static void PaintMotionSimulatorVehicle(
     auto imageIndex = rideEntry->Cars[0].base_image_id + direction;
     if (vehicle != nullptr)
     {
-        if (vehicle->restraints_position >= 64)
+        if (vehicle->restraintsPosition >= 64)
         {
-            imageIndex += (vehicle->restraints_position >> 6) << 2;
+            imageIndex += (vehicle->restraintsPosition >> 6) << 2;
         }
         else
         {

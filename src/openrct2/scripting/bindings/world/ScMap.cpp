@@ -135,8 +135,8 @@ namespace OpenRCT2::Scripting
 
                     JS_SetPropertyInt64(ctx, result, idx++, ScVehicle::New(ctx, carId));
 
-                    // Prevent infinite loops: Ensure next_vehicle_on_train is valid and not self-referencing
-                    auto nextCarId = car->next_vehicle_on_train;
+                    // Prevent infinite loops: Ensure nextVehicleOnTrain is valid and not self-referencing
+                    auto nextCarId = car->nextVehicleOnTrain;
                     if (nextCarId == carId)
                     {
                         break;
@@ -370,15 +370,15 @@ namespace OpenRCT2::Scripting
                 entity->moveTo(entityPos);
 
                 // Reset some important vehicle vars to their null values
-                entity->sound1_id = Audio::SoundId::null;
-                entity->sound2_id = Audio::SoundId::null;
-                entity->next_vehicle_on_train = EntityId::GetNull();
-                entity->scream_sound_id = Audio::SoundId::null;
+                entity->sound1Id = Audio::SoundId::null;
+                entity->sound2Id = Audio::SoundId::null;
+                entity->nextVehicleOnTrain = EntityId::GetNull();
+                entity->screamSoundId = Audio::SoundId::null;
                 for (size_t i = 0; i < std::size(entity->peep); i++)
                 {
                     entity->peep[i] = EntityId::GetNull();
                 }
-                entity->BoatLocation.SetNull();
+                entity->boatLocation.SetNull();
 
                 res = ScVehicle::New(ctx, entity->id);
             }

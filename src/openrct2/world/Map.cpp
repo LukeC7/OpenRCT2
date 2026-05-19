@@ -2281,8 +2281,8 @@ namespace OpenRCT2
                         auto vehicle = entity->as<Vehicle>();
                         if (vehicle != nullptr)
                         {
-                            shiftIfNotNull(vehicle->TrackLocation, amountToMove);
-                            shiftIfNotNull(vehicle->BoatLocation, amountToMove);
+                            shiftIfNotNull(vehicle->trackLocation, amountToMove);
+                            shiftIfNotNull(vehicle->boatLocation, amountToMove);
                         }
                         break;
                     }

@@ -113,7 +113,7 @@ static void RideUpdateStationDodgems(Ride& ride, StationIndex stationIndex)
             if (vehicle == nullptr)
                 continue;
 
-            if (vehicle->NumLaps < dh)
+            if (vehicle->numLaps < dh)
                 continue;
 
             // End match
@@ -211,10 +211,10 @@ static void RideUpdateStationRace(Ride& ride, StationIndex stationIndex)
             if (vehicle == nullptr)
                 continue;
 
-            if (vehicle->status != Vehicle::Status::waitingToDepart && vehicle->NumLaps >= numLaps)
+            if (vehicle->status != Vehicle::Status::waitingToDepart && vehicle->numLaps >= numLaps)
             {
                 // Found a winner
-                if (vehicle->num_peeps != 0)
+                if (vehicle->numPeeps != 0)
                 {
                     auto* peep = getGameState().entities.GetEntity<Guest>(vehicle->peep[0]);
                     if (peep != nullptr)
@@ -288,9 +288,9 @@ static void RideRaceInitVehicleSpeeds(const Ride& ride)
 
         const auto* rideEntry = vehicle->GetRideEntry();
 
-        vehicle->speed = (ScenarioRand() & 15) - 8 + rideEntry->Cars[vehicle->vehicle_type].powered_max_speed;
+        vehicle->speed = (ScenarioRand() & 15) - 8 + rideEntry->Cars[vehicle->vehicleType].powered_max_speed;
 
-        if (vehicle->num_peeps != 0)
+        if (vehicle->numPeeps != 0)
         {
             auto* guest = getGameState().entities.GetEntity<Guest>(vehicle->peep[0]);
 

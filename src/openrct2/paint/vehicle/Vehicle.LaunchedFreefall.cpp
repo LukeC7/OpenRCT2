@@ -32,7 +32,7 @@ namespace OpenRCT2
         }
 
         // Draw back:
-        int32_t baseImage_id = carEntry->base_image_id + ((vehicle->restraints_position / 64) * 2);
+        int32_t baseImage_id = carEntry->base_image_id + ((vehicle->restraintsPosition / 64) * 2);
         auto image_id = imageFlags.WithIndex(baseImage_id + 2);
         PaintAddImageAsParent(session, image_id, { 0, 0, z }, { { -11, -11, z + 1 }, { 2, 2, 41 } });
 
@@ -41,37 +41,37 @@ namespace OpenRCT2
         PaintAddImageAsParent(session, image_id, { 0, 0, z }, { { -5, -5, z + 1 }, { 16, 16, 41 } });
 
         // Draw peeps:
-        if (session.rt.zoom_level < ZoomLevel{ 2 } && vehicle->num_peeps > 0 && !vehicle->isGhost())
+        if (session.rt.zoom_level < ZoomLevel{ 2 } && vehicle->numPeeps > 0 && !vehicle->isGhost())
         {
             baseImage_id = carEntry->base_image_id + 9;
-            if ((vehicle->restraints_position / 64) == 3)
+            if ((vehicle->restraintsPosition / 64) == 3)
             {
                 baseImage_id += 2; // Draw peeps sitting without transparent area between them for restraints
             }
             auto directionOffset = Entity::Yaw::YawTo4(imageDirection);
             image_id = ImageId(
-                baseImage_id + (((directionOffset + 0) & 3) * 3), vehicle->peep_tshirt_colours[0],
-                vehicle->peep_tshirt_colours[1]);
+                baseImage_id + (((directionOffset + 0) & 3) * 3), vehicle->peepTshirtColours[0],
+                vehicle->peepTshirtColours[1]);
             PaintAddImageAsChild(session, image_id, { 0, 0, z }, { { -5, -5, z + 1 }, { 16, 16, 41 } });
-            if (vehicle->num_peeps > 2)
+            if (vehicle->numPeeps > 2)
             {
                 image_id = ImageId(
-                    baseImage_id + (((directionOffset + 1) & 3) * 3), vehicle->peep_tshirt_colours[2],
-                    vehicle->peep_tshirt_colours[3]);
+                    baseImage_id + (((directionOffset + 1) & 3) * 3), vehicle->peepTshirtColours[2],
+                    vehicle->peepTshirtColours[3]);
                 PaintAddImageAsChild(session, image_id, { 0, 0, z }, { { -5, -5, z + 1 }, { 16, 16, 41 } });
             }
-            if (vehicle->num_peeps > 4)
+            if (vehicle->numPeeps > 4)
             {
                 image_id = ImageId(
-                    baseImage_id + (((directionOffset + 2) & 3) * 3), vehicle->peep_tshirt_colours[4],
-                    vehicle->peep_tshirt_colours[5]);
+                    baseImage_id + (((directionOffset + 2) & 3) * 3), vehicle->peepTshirtColours[4],
+                    vehicle->peepTshirtColours[5]);
                 PaintAddImageAsChild(session, image_id, { 0, 0, z }, { { -5, -5, z + 1 }, { 16, 16, 41 } });
             }
-            if (vehicle->num_peeps > 6)
+            if (vehicle->numPeeps > 6)
             {
                 image_id = ImageId(
-                    baseImage_id + (((directionOffset + 3) & 3) * 3), vehicle->peep_tshirt_colours[6],
-                    vehicle->peep_tshirt_colours[7]);
+                    baseImage_id + (((directionOffset + 3) & 3) * 3), vehicle->peepTshirtColours[6],
+                    vehicle->peepTshirtColours[7]);
                 PaintAddImageAsChild(session, image_id, { 0, 0, z }, { { -5, -5, z + 1 }, { 16, 16, 41 } });
             }
         }

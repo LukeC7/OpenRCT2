@@ -279,7 +279,7 @@ void SetupInUseSelectionFlags()
     // Apply selected object status for hacked vehicles that may not have an associated ride
     for (auto* vehicle : TrainManager::View())
     {
-        ObjectEntryIndex type = vehicle->ride_subtype;
+        ObjectEntryIndex type = vehicle->rideSubtype;
         if (type != kObjectEntryIndexNull) // cable lifts use index null. Ignore them
         {
             Editor::SetSelectedObject(ObjectType::ride, type, ObjectSelectionFlags::InUse);
@@ -287,7 +287,7 @@ void SetupInUseSelectionFlags()
     }
     for (auto vehicle : EntityList<Vehicle>())
     {
-        ObjectEntryIndex type = vehicle->ride_subtype;
+        ObjectEntryIndex type = vehicle->rideSubtype;
         if (type != kObjectEntryIndexNull) // cable lifts use index null. Ignore them
         {
             Editor::SetSelectedObject(ObjectType::ride, type, ObjectSelectionFlags::InUse);

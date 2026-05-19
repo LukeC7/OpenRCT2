@@ -76,28 +76,28 @@ void Vehicle::UpdateDodgemsMode()
     {
         return;
     }
-    const auto& carEntry = rideEntry->Cars[vehicle_type];
+    const auto& carEntry = rideEntry->Cars[vehicleType];
 
     // Mark the dodgem as in use.
-    if (carEntry.flags.has(CarEntryFlag::hasDodgemInUseLights) && animation_frame != 1)
+    if (carEntry.flags.has(CarEntryFlag::hasDodgemInUseLights) && animationFrame != 1)
     {
-        animation_frame = 1;
+        animationFrame = 1;
         invalidate();
     }
 
     UpdateMotionDodgems();
 
     // Update the length of time vehicle has been in dodgems mode
-    if (sub_state++ == 0xFF)
+    if (subState++ == 0xFF)
     {
-        TimeActive++;
+        timeActive++;
     }
 
     if (curRide->flags.has(RideFlag::passStationNoStopping))
         return;
 
     // Mark the dodgem as not in use.
-    animation_frame = 0;
+    animationFrame = 0;
     invalidate();
     velocity = 0;
     acceleration = 0;
@@ -132,16 +132,16 @@ int32_t Vehicle::UpdateMotionDodgems()
     if (!curRide->flags.hasAny(RideFlag::breakdownPending, RideFlag::brokenDown)
         || curRide->breakdownReasonPending != Breakdown::safetyCutOut)
     {
-        if ((getGameState().currentTicks & 1) && var_34 != 0)
+        if ((getGameState().currentTicks & 1) && var34 != 0)
         {
-            if (var_34 > 0)
+            if (var34 > 0)
             {
-                var_34--;
+                var34--;
                 orientation += 2;
             }
             else
             {
-                var_34++;
+                var34++;
                 orientation -= 2;
             }
             orientation &= 0x1E;
@@ -149,7 +149,7 @@ int32_t Vehicle::UpdateMotionDodgems()
         }
         else if ((ScenarioRand() & 0xFFFF) <= 2849)
         {
-            if (var_35 & (1 << 6))
+            if (var35 & (1 << 6))
                 orientation -= 2;
             else
                 orientation += 2;
@@ -159,10 +159,10 @@ int32_t Vehicle::UpdateMotionDodgems()
     }
 
     std::optional<EntityId> collideSprite;
-    if (DodgemsCollisionDirection != 0)
+    if (dodgemsCollisionDirection != 0)
     {
-        uint8_t oldCollisionDirection = DodgemsCollisionDirection & 0x1E;
-        DodgemsCollisionDirection = 0;
+        uint8_t oldCollisionDirection = dodgemsCollisionDirection & 0x1E;
+        dodgemsCollisionDirection = 0;
 
         CoordsXYZ location = { x, y, z };
 
@@ -177,20 +177,20 @@ int32_t Vehicle::UpdateMotionDodgems()
         }
     }
 
-    remaining_distance += _vehicleVelocityF64E0C;
+    remainingDistance += _vehicleVelocityF64E0C;
 
-    if (remaining_distance >= 13962)
+    if (remainingDistance >= 13962)
     {
-        sound2_flags &= ~VEHICLE_SOUND2_FLAGS_LIFT_HILL;
+        sound2Flags &= ~VEHICLE_SOUND2_FLAGS_LIFT_HILL;
         _vehicleCurPosition.x = x;
         _vehicleCurPosition.y = y;
         _vehicleCurPosition.z = z;
 
         while (true)
         {
-            var_35++;
+            var35++;
             uint8_t direction = orientation;
-            direction |= var_35 & 1;
+            direction |= var35 & 1;
 
             CoordsXY location = _vehicleCurPosition;
             location.x += Geometry::getFreeroamVehicleMovementData(direction).x;
@@ -201,41 +201,41 @@ int32_t Vehicle::UpdateMotionDodgems()
                 break;
             }
 
-            remaining_distance -= Geometry::getFreeroamVehicleMovementData(direction).distance;
+            remainingDistance -= Geometry::getFreeroamVehicleMovementData(direction).distance;
             _vehicleCurPosition.x = location.x;
             _vehicleCurPosition.y = location.y;
-            if (remaining_distance < 13962)
+            if (remainingDistance < 13962)
             {
                 break;
             }
             _vehicleUnkF64E10++;
         }
 
-        if (remaining_distance >= 13962)
+        if (remainingDistance >= 13962)
         {
             int32_t oldVelocity = velocity;
-            remaining_distance = 0;
+            remainingDistance = 0;
             velocity = 0;
             uint8_t direction = orientation | 1;
 
             Vehicle* collideVehicle = getGameState().entities.GetEntity<Vehicle>(collideSprite.value());
             if (collideVehicle != nullptr)
             {
-                var_34 = (ScenarioRand() & 1) ? 1 : -1;
+                var34 = (ScenarioRand() & 1) ? 1 : -1;
 
                 if (oldVelocity >= 2.0_mph)
                 {
-                    collideVehicle->DodgemsCollisionDirection = direction;
-                    DodgemsCollisionDirection = direction ^ (1 << 4);
+                    collideVehicle->dodgemsCollisionDirection = direction;
+                    dodgemsCollisionDirection = direction ^ (1 << 4);
                 }
             }
             else
             {
-                var_34 = (ScenarioRand() & 1) ? 6 : -6;
+                var34 = (ScenarioRand() & 1) ? 6 : -6;
 
                 if (oldVelocity >= 2.0_mph)
                 {
-                    DodgemsCollisionDirection = direction ^ (1 << 4);
+                    dodgemsCollisionDirection = direction ^ (1 << 4);
                 }
             }
         }
@@ -255,7 +255,7 @@ int32_t Vehicle::UpdateMotionDodgems()
         eax /= mass;
     }
     const auto* rideEntry = GetRideEntry();
-    const auto& carEntry = rideEntry->Cars[vehicle_type];
+    const auto& carEntry = rideEntry->Cars[vehicleType];
 
     if (!carEntry.flags.has(CarEntryFlag::isPowered))
     {
@@ -270,7 +270,7 @@ int32_t Vehicle::UpdateMotionDodgems()
         _eax = -_eax;
     }
     _eax -= velocity;
-    _eax *= powered_acceleration * 2;
+    _eax *= poweredAcceleration * 2;
     if (momentum != 0)
         _eax /= momentum;
 
@@ -298,7 +298,7 @@ std::optional<EntityId> Vehicle::DodgemsCarWouldCollideAt(const CoordsXY& coords
 {
     auto trackType = GetTrackType();
 
-    if (wouldCollideWithDodgemsTrackEdge(coords, TrackLocation, trackType, (var_44 * 30) >> 9))
+    if (wouldCollideWithDodgemsTrackEdge(coords, trackLocation, trackType, (var44 * 30) >> 9))
     {
         return EntityId::GetNull();
     }
@@ -325,7 +325,7 @@ std::optional<EntityId> Vehicle::DodgemsCarWouldCollideAt(const CoordsXY& coords
             if (distY > 32768)
                 continue;
 
-            int32_t ecx = (var_44 + vehicle2->var_44) / 2;
+            int32_t ecx = (var44 + vehicle2->var44) / 2;
             ecx *= 30;
             ecx >>= 8;
             if (std::max(distX, distY) < ecx)

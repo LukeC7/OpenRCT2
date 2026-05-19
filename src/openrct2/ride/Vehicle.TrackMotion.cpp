@@ -139,7 +139,7 @@ void Vehicle::ApplyNonStopBlockBrake()
             velocity = kBlockBrakeBaseSpeed;
             acceleration = 0;
         }
-        else if (velocity > (brake_speed << kTrackSpeedShiftAmount) + kBlockBrakeSpeedOffset)
+        else if (velocity > (brakeSpeed << kTrackSpeedShiftAmount) + kBlockBrakeSpeedOffset)
         {
             velocity -= velocity >> 4;
             acceleration = 0;
@@ -180,18 +180,18 @@ void Vehicle::ApplyCableLiftBlockBrake(bool brakeClosed)
         acceleration = 0;
     }
     // Once moving slow enough, keep moving forward until lined up with the catch car
-    else if (track_progress <= 18)
+    else if (trackProgress <= 18)
     {
         velocity = kBlockBrakeBaseSpeed;
         acceleration = 0;
     }
     // Once in position, stop, and wait for the catch car
-    if (velocity > 0 && track_progress >= 18)
+    if (velocity > 0 && trackProgress >= 18)
     {
         velocity = 0;
         acceleration = 0;
         if (!brakeClosed)
-            SetState(Status::waitingForCableLift, sub_state);
+            SetState(Status::waitingForCableLift, subState);
         else
             _vehicleMotionTrackFlags |= VEHICLE_UPDATE_MOTION_TRACK_FLAG_VEHICLE_AT_BLOCK_BRAKE;
     }
@@ -220,7 +220,7 @@ void Vehicle::CheckAndApplyBlockSectionStopSite()
 
     auto trackType = GetTrackType();
 
-    TileElement* trackElement = MapGetTrackElementAtOfType(TrackLocation, trackType);
+    TileElement* trackElement = MapGetTrackElementAtOfType(trackLocation, trackType);
 
     if (trackElement == nullptr)
     {
@@ -236,7 +236,7 @@ void Vehicle::CheckAndApplyBlockSectionStopSite()
                 CoordsXYE track;
                 int32_t zUnused;
                 int32_t direction;
-                if (trackBlockGetNextFromZero(TrackLocation, *curRide, GetTrackDirection(), &track, &zUnused, &direction, false)
+                if (trackBlockGetNextFromZero(trackLocation, *curRide, GetTrackDirection(), &track, &zUnused, &direction, false)
                     && track.element != nullptr && track.element->asTrack()->HasCableLift())
                 {
                     ApplyCableLiftBlockBrake(curRide->isBlockSectioned() && trackElement->asTrack()->IsBrakeClosed());
@@ -290,11 +290,11 @@ void Vehicle::UpdateVelocity()
     }
     if (flags.has(VehicleFlag::stoppedOnHoldingBrake))
     {
-        if (vertical_drop_countdown > 0)
+        if (verticalDropCountdown > 0)
         {
             nextVelocity = 0;
             acceleration = 0;
-            vertical_drop_countdown--;
+            verticalDropCountdown--;
         }
     }
     velocity = nextVelocity;
@@ -339,7 +339,7 @@ void Vehicle::UpdateGoKartAttemptSwitchLanes()
     if ((ScenarioRand() & 0xFFFF) <= probability)
     {
         // This changes "riding left" to "moving to right lane" and "riding right" to "moving to left lane".
-        TrackSubposition = VehicleTrackSubposition{ static_cast<uint8_t>(static_cast<uint8_t>(TrackSubposition) + 2u) };
+        trackSubposition = VehicleTrackSubposition{ static_cast<uint8_t>(static_cast<uint8_t>(trackSubposition) + 2u) };
     }
 }
 
@@ -370,16 +370,16 @@ void Vehicle::UpdateHandleWaterSplash() const
             {
                 if (IsOnCoveredTrack())
                 {
-                    Vehicle* nextVehicle = getGameState().entities.GetEntity<Vehicle>(next_vehicle_on_ride);
+                    Vehicle* nextVehicle = getGameState().entities.GetEntity<Vehicle>(nextVehicleOnRide);
                     if (nextVehicle == nullptr)
                         return;
 
-                    Vehicle* nextNextVehicle = getGameState().entities.GetEntity<Vehicle>(nextVehicle->next_vehicle_on_ride);
+                    Vehicle* nextNextVehicle = getGameState().entities.GetEntity<Vehicle>(nextVehicle->nextVehicleOnRide);
                     if (nextNextVehicle == nullptr)
                         return;
                     if (!nextNextVehicle->IsOnCoveredTrack())
                     {
-                        if (track_progress == 4)
+                        if (trackProgress == 4)
                         {
                             vehicle_update_play_water_splash_sound();
                         }
@@ -392,7 +392,7 @@ void Vehicle::UpdateHandleWaterSplash() const
     {
         if (trackType == TrackElemType::down25ToFlat)
         {
-            if (track_progress == 12)
+            if (trackProgress == 12)
             {
                 vehicle_update_play_water_splash_sound();
             }
@@ -402,7 +402,7 @@ void Vehicle::UpdateHandleWaterSplash() const
     {
         if (trackType == TrackElemType::waterSplash)
         {
-            if (track_progress == 48)
+            if (trackProgress == 48)
             {
                 vehicle_update_play_water_splash_sound();
             }
@@ -419,7 +419,7 @@ void Vehicle::Sub6DBF3E()
     const auto* carEntry = Entry();
 
     acceleration /= _vehicleUnkF64E10;
-    if (TrackSubposition == VehicleTrackSubposition::ChairliftGoingBack)
+    if (trackSubposition == VehicleTrackSubposition::ChairliftGoingBack)
     {
         return;
     }
@@ -434,9 +434,9 @@ void Vehicle::Sub6DBF3E()
     _vehicleMotionTrackFlags |= VEHICLE_UPDATE_MOTION_TRACK_FLAG_3;
 
     TileElement* tileElement = nullptr;
-    if (MapIsLocationValid(TrackLocation))
+    if (MapIsLocationValid(trackLocation))
     {
-        tileElement = MapGetTrackElementAtOfTypeSeq(TrackLocation, trackType, 0);
+        tileElement = MapGetTrackElementAtOfTypeSeq(trackLocation, trackType, 0);
     }
 
     if (tileElement == nullptr)
@@ -451,19 +451,19 @@ void Vehicle::Sub6DBF3E()
 
     if (trackType == TrackElemType::towerBase && this == gCurrentVehicle)
     {
-        if (track_progress > 3 && !flags.has(VehicleFlag::poweredCarInReverse))
+        if (trackProgress > 3 && !flags.has(VehicleFlag::poweredCarInReverse))
         {
             CoordsXYE output;
             int32_t outputZ, outputDirection;
 
-            CoordsXYE input = { TrackLocation, tileElement };
+            CoordsXYE input = { trackLocation, tileElement };
             if (!trackBlockGetNext(&input, &output, &outputZ, &outputDirection))
             {
                 _vehicleMotionTrackFlags |= VEHICLE_UPDATE_MOTION_TRACK_FLAG_12;
             }
         }
 
-        if (track_progress <= 3)
+        if (trackProgress <= 3)
         {
             _vehicleMotionTrackFlags |= VEHICLE_UPDATE_MOTION_TRACK_FLAG_VEHICLE_AT_STATION;
         }
@@ -474,7 +474,7 @@ void Vehicle::Sub6DBF3E()
         return;
     }
 
-    uint16_t ax = track_progress;
+    uint16_t ax = trackProgress;
     if (_vehicleVelocityF64E08 < 0)
     {
         if (ax <= 22)
@@ -494,7 +494,7 @@ void Vehicle::Sub6DBF3E()
             // Determine the stop positions for the karts. If in left lane it's further along the track than the right lane.
             // Since it's not possible to overtake when the race has ended, this does not check for overtake states (7 and
             // 8).
-            cx = TrackSubposition == VehicleTrackSubposition::GoKartsRightLane ? 18 : 20;
+            cx = trackSubposition == VehicleTrackSubposition::GoKartsRightLane ? 18 : 20;
         }
 
         if (ax > cx)
@@ -511,28 +511,28 @@ void Vehicle::Sub6DBF3E()
 uint8_t Vehicle::ChooseBrakeSpeed() const
 {
     if (!trackTypeIsBrakes(GetTrackType()))
-        return brake_speed;
-    auto trackElement = MapGetTrackElementAtOfTypeSeq(TrackLocation, GetTrackType(), 0);
+        return brakeSpeed;
+    auto trackElement = MapGetTrackElementAtOfTypeSeq(trackLocation, GetTrackType(), 0);
     if (trackElement != nullptr)
     {
         if (trackElement->asTrack()->IsBrakeClosed())
-            return brake_speed;
+            return brakeSpeed;
         else
-            return std::max<uint8_t>(brake_speed, BlockBrakeSpeed);
+            return std::max<uint8_t>(brakeSpeed, blockBrakeSpeed);
     }
-    return brake_speed;
+    return brakeSpeed;
 }
 
 /**
- * Populate the vehicle's brake_speed and BlockBrakeSpeed values.
+ * Populate the vehicle's brakeSpeed and blockBrakeSpeed values.
  */
 void Vehicle::PopulateBrakeSpeed(const CoordsXYZ& vehicleTrackLocation, TrackElement& brake)
 {
     auto trackSpeed = brake.GetBrakeBoosterSpeed();
-    brake_speed = trackSpeed;
+    brakeSpeed = trackSpeed;
     if (!trackTypeIsBrakes(brake.GetTrackType()))
     {
-        BlockBrakeSpeed = trackSpeed;
+        blockBrakeSpeed = trackSpeed;
         return;
     }
     // As soon as feasible, encode block brake speed into track element so the lookforward can be skipped here.
@@ -544,7 +544,7 @@ void Vehicle::PopulateBrakeSpeed(const CoordsXYZ& vehicleTrackLocation, TrackEle
     {
         if (trackTypeIsBlockBrakes(output.element->asTrack()->GetTrackType()))
         {
-            BlockBrakeSpeed = output.element->asTrack()->GetBrakeBoosterSpeed();
+            blockBrakeSpeed = output.element->asTrack()->GetBrakeBoosterSpeed();
             return;
         }
         if (!trackTypeIsBrakes(output.element->asTrack()->GetTrackType()))
@@ -555,7 +555,7 @@ void Vehicle::PopulateBrakeSpeed(const CoordsXYZ& vehicleTrackLocation, TrackEle
     } while (trackBlockGetNext(&output, &output, &outputZ, nullptr) && timeoutCount);
 
     // If block brake is not found, use the track's speed
-    BlockBrakeSpeed = trackSpeed;
+    blockBrakeSpeed = trackSpeed;
 }
 
 /**
@@ -568,7 +568,7 @@ bool Vehicle::UpdateTrackMotionForwardsGetNewTrack(
     CoordsXYZD location = {};
 
     auto pitchAndRollEnd = TrackPitchAndRollEnd(trackType);
-    TileElement* tileElement = MapGetTrackElementAtOfTypeSeq(TrackLocation, trackType, 0);
+    TileElement* tileElement = MapGetTrackElementAtOfTypeSeq(trackLocation, trackType, 0);
 
     if (tileElement == nullptr)
     {
@@ -582,21 +582,21 @@ bool Vehicle::UpdateTrackMotionForwardsGetNewTrack(
 
     if (tileElement->asTrack()->IsBlockStart())
     {
-        if (next_vehicle_on_train.IsNull())
+        if (nextVehicleOnTrain.IsNull())
         {
-            SetBrakeClosedMultiTile(*tileElement->asTrack(), TrackLocation, true);
+            SetBrakeClosedMultiTile(*tileElement->asTrack(), trackLocation, true);
             if (trackTypeIsBlockBrakes(trackType) || trackType == TrackElemType::endStation)
             {
                 if (!rideEntry.Cars[0].flags.has(CarEntryFlag::isPowered))
                 {
-                    Play3D(SoundId::blockBrakeRelease, TrackLocation);
+                    Play3D(SoundId::blockBrakeRelease, trackLocation);
                 }
             }
-            MapInvalidateElement(TrackLocation, tileElement);
-            BlockBrakesOpenPreviousSection(curRide, TrackLocation, tileElement);
+            MapInvalidateElement(trackLocation, tileElement);
+            BlockBrakesOpenPreviousSection(curRide, trackLocation, tileElement);
             if (trackTypeIsBlockBrakes(trackType))
             {
-                BlockBrakeSetLinkedBrakesClosed(TrackLocation, *tileElement->asTrack(), true);
+                BlockBrakeSetLinkedBrakesClosed(trackLocation, *tileElement->asTrack(), true);
             }
         }
     }
@@ -605,21 +605,21 @@ bool Vehicle::UpdateTrackMotionForwardsGetNewTrack(
     UpdateSceneryDoor();
 
     bool isGoingBack = false;
-    switch (TrackSubposition)
+    switch (trackSubposition)
     {
         case VehicleTrackSubposition::ChairliftGoingBack:
         case VehicleTrackSubposition::ChairliftEndBullwheel:
-            TrackSubposition = VehicleTrackSubposition::ChairliftGoingBack;
+            trackSubposition = VehicleTrackSubposition::ChairliftGoingBack;
             isGoingBack = true;
             break;
         case VehicleTrackSubposition::ChairliftStartBullwheel:
-            TrackSubposition = VehicleTrackSubposition::ChairliftGoingOut;
+            trackSubposition = VehicleTrackSubposition::ChairliftGoingOut;
             break;
         case VehicleTrackSubposition::GoKartsMovingToRightLane:
-            TrackSubposition = VehicleTrackSubposition::GoKartsRightLane;
+            trackSubposition = VehicleTrackSubposition::GoKartsRightLane;
             break;
         case VehicleTrackSubposition::GoKartsMovingToLeftLane:
-            TrackSubposition = VehicleTrackSubposition::GoKartsLeftLane;
+            trackSubposition = VehicleTrackSubposition::GoKartsLeftLane;
             break;
         default:
             break;
@@ -628,7 +628,7 @@ bool Vehicle::UpdateTrackMotionForwardsGetNewTrack(
     if (isGoingBack)
     {
         TrackBeginEnd trackBeginEnd;
-        if (!trackBlockGetPrevious({ TrackLocation, tileElement }, &trackBeginEnd))
+        if (!trackBlockGetPrevious({ trackLocation, tileElement }, &trackBeginEnd))
         {
             return false;
         }
@@ -642,7 +642,7 @@ bool Vehicle::UpdateTrackMotionForwardsGetNewTrack(
     {
         {
             int32_t curZ, direction;
-            CoordsXYE xyElement = { TrackLocation, tileElement };
+            CoordsXYE xyElement = { trackLocation, tileElement };
             if (!trackBlockGetNext(&xyElement, &xyElement, &curZ, &direction))
             {
                 return false;
@@ -683,8 +683,8 @@ bool Vehicle::UpdateTrackMotionForwardsGetNewTrack(
         }
     }
 
-    const int32_t previousTrackHeight = TrackLocation.z;
-    TrackLocation = location;
+    const int32_t previousTrackHeight = trackLocation.z;
+    trackLocation = location;
 
     // TODO check if getting the vehicle entry again is necessary
     const auto* carEntry = Entry();
@@ -692,7 +692,7 @@ bool Vehicle::UpdateTrackMotionForwardsGetNewTrack(
     {
         return false;
     }
-    if (carEntry->flags.has(CarEntryFlag::isGoKart) && TrackSubposition < VehicleTrackSubposition::GoKartsMovingToRightLane)
+    if (carEntry->flags.has(CarEntryFlag::isGoKart) && trackSubposition < VehicleTrackSubposition::GoKartsMovingToRightLane)
     {
         trackType = tileElement->asTrack()->GetTrackType();
         if (trackType == TrackElemType::flat || trackType == TrackElemType::leftQuarterTurn3Tiles
@@ -707,18 +707,18 @@ bool Vehicle::UpdateTrackMotionForwardsGetNewTrack(
         }
     }
 
-    if (TrackSubposition >= VehicleTrackSubposition::ChairliftGoingOut
-        && TrackSubposition <= VehicleTrackSubposition::ChairliftStartBullwheel)
+    if (trackSubposition >= VehicleTrackSubposition::ChairliftGoingOut
+        && trackSubposition <= VehicleTrackSubposition::ChairliftStartBullwheel)
     {
-        TileCoordsXYZ curLocation{ TrackLocation };
+        TileCoordsXYZ curLocation{ trackLocation };
 
         if (curLocation == curRide.chairliftBullwheelLocation[1])
         {
-            TrackSubposition = VehicleTrackSubposition::ChairliftEndBullwheel;
+            trackSubposition = VehicleTrackSubposition::ChairliftEndBullwheel;
         }
         else if (curLocation == curRide.chairliftBullwheelLocation[0])
         {
-            TrackSubposition = VehicleTrackSubposition::ChairliftStartBullwheel;
+            trackSubposition = VehicleTrackSubposition::ChairliftStartBullwheel;
         }
     }
 
@@ -733,19 +733,19 @@ bool Vehicle::UpdateTrackMotionForwardsGetNewTrack(
     trackType = tileElement->asTrack()->GetTrackType();
     if (trackType != TrackElemType::brakes)
     {
-        target_seat_rotation = tileElement->asTrack()->GetSeatRotation();
+        targetSeatRotation = tileElement->asTrack()->GetSeatRotation();
     }
     SetTrackDirection(location.direction);
     SetTrackType(trackType);
-    PopulateBrakeSpeed(TrackLocation, *tileElement->asTrack());
-    if (flags.has(VehicleFlag::stoppedOnHoldingBrake) && vertical_drop_countdown <= 0)
+    PopulateBrakeSpeed(trackLocation, *tileElement->asTrack());
+    if (flags.has(VehicleFlag::stoppedOnHoldingBrake) && verticalDropCountdown <= 0)
     {
         flags.unset(VehicleFlag::stoppedOnHoldingBrake);
     }
     if (trackType == TrackElemType::onRidePhoto)
     {
         tileElement->asTrack()->SetPhotoTimeout();
-        MapAnimations::CreateTemporary(TrackLocation, MapAnimations::TemporaryType::onRidePhoto);
+        MapAnimations::CreateTemporary(trackLocation, MapAnimations::TemporaryType::onRidePhoto);
     }
     if (trackType == TrackElemType::rotationControlToggle)
     {
@@ -770,9 +770,9 @@ bool Vehicle::UpdateTrackMotionForwards(const CarEntry* carEntry, const Ride& cu
         auto trackType = GetTrackType();
         if (trackType == TrackElemType::heartLineTransferUp || trackType == TrackElemType::heartLineTransferDown)
         {
-            if (track_progress == 80)
+            if (trackProgress == 80)
             {
-                vehicle_type ^= 1;
+                vehicleType ^= 1;
                 carEntry = Entry();
             }
             if (_vehicleVelocityF64E08 >= 0x40000)
@@ -788,9 +788,9 @@ bool Vehicle::UpdateTrackMotionForwards(const CarEntry* carEntry, const Ride& cu
         {
             if (!curRide.hasFailingBrakes())
             {
-                auto brakeSpeed = ChooseBrakeSpeed() << kTrackSpeedShiftAmount;
+                auto chosenBrakeSpeed = ChooseBrakeSpeed() << kTrackSpeedShiftAmount;
 
-                if ((brakeSpeed) < _vehicleVelocityF64E08)
+                if (chosenBrakeSpeed < _vehicleVelocityF64E08)
                 {
                     acceleration = -_vehicleVelocityF64E08 * 16;
                 }
@@ -806,14 +806,14 @@ bool Vehicle::UpdateTrackMotionForwards(const CarEntry* carEntry, const Ride& cu
         }
         else if (trackTypeIsBooster(trackType))
         {
-            auto boosterSpeed = GetUnifiedBoosterSpeed(curRide.type, brake_speed) << kTrackSpeedShiftAmount;
+            auto boosterSpeed = GetUnifiedBoosterSpeed(curRide.type, brakeSpeed) << kTrackSpeedShiftAmount;
             if (boosterSpeed > _vehicleVelocityF64E08)
             {
                 acceleration = GetRideTypeDescriptor(curRide.type).LegacyBoosterSettings.BoosterAcceleration
                     << kBoosterAccelerationShiftAmount;
             }
         }
-        else if (rideEntry.flags.has(RideEntryFlag::riderControlsSpeed) && num_peeps > 0)
+        else if (rideEntry.flags.has(RideEntryFlag::riderControlsSpeed) && numPeeps > 0)
         {
             acceleration += CalculateRiderBraking();
         }
@@ -830,13 +830,13 @@ bool Vehicle::UpdateTrackMotionForwards(const CarEntry* carEntry, const Ride& cu
             {
                 if (!flags.has(VehicleFlag::stoppedOnHoldingBrake))
                 {
-                    if (track_progress >= 8)
+                    if (trackProgress >= 8)
                     {
                         acceleration = -_vehicleVelocityF64E08 * 16;
-                        if (track_progress >= 24)
+                        if (trackProgress >= 24)
                         {
                             flags.set(VehicleFlag::stoppedOnHoldingBrake);
-                            vertical_drop_countdown = 90;
+                            verticalDropCountdown = 90;
                         }
                     }
                 }
@@ -844,21 +844,21 @@ bool Vehicle::UpdateTrackMotionForwards(const CarEntry* carEntry, const Ride& cu
         }
         if (trackType == TrackElemType::logFlumeReverser)
         {
-            if (track_progress != 16 || velocity < 4.0_mph)
+            if (trackProgress != 16 || velocity < 4.0_mph)
             {
-                if (track_progress == 32)
+                if (trackProgress == 32)
                 {
-                    vehicle_type = carEntry->ReversedCarIndex;
+                    vehicleType = carEntry->ReversedCarIndex;
                     carEntry = Entry();
                 }
             }
             else
             {
-                track_progress += 17;
+                trackProgress += 17;
             }
         }
 
-        uint16_t newTrackProgress = track_progress + 1;
+        uint16_t newTrackProgress = trackProgress + 1;
 
         // Track Total Progress is in the two bytes before the move info list
         uint16_t trackTotalProgress = GetTrackProgress();
@@ -869,35 +869,35 @@ bool Vehicle::UpdateTrackMotionForwards(const CarEntry* carEntry, const Ride& cu
             if (!UpdateTrackMotionForwardsGetNewTrack(trackType, curRide, rideEntry))
             {
                 _vehicleMotionTrackFlags |= VEHICLE_UPDATE_MOTION_TRACK_FLAG_5;
-                _vehicleVelocityF64E0C -= remaining_distance + 1;
-                remaining_distance = -1;
+                _vehicleVelocityF64E0C -= remainingDistance + 1;
+                remainingDistance = -1;
                 return false;
             }
             newTrackProgress = 0;
         }
 
-        track_progress = newTrackProgress;
+        trackProgress = newTrackProgress;
         UpdateHandleWaterSplash();
 
         // Loc6DB706
         const auto moveInfo = GetMoveInfo();
         trackType = GetTrackType();
         {
-            auto nextVehiclePosition = TrackLocation
+            auto nextVehiclePosition = trackLocation
                 + CoordsXYZ{ moveInfo->x, moveInfo->y,
                              moveInfo->z + GetRideTypeDescriptor(curRide.type).Heights.VehicleZOffset };
 
-            bool useReverserDistance = TrackSubposition == VehicleTrackSubposition::ReverserRCFrontBogie
+            bool useReverserDistance = trackSubposition == VehicleTrackSubposition::ReverserRCFrontBogie
                 && (trackType == TrackElemType::leftReverser || trackType == TrackElemType::rightReverser)
-                && track_progress >= 30 && track_progress <= 66;
+                && trackProgress >= 30 && trackProgress <= 66;
 
             // Loc6DB8A5
-            remaining_distance -= Geometry::getTranslationDistance(
+            remainingDistance -= Geometry::getTranslationDistance(
                 nextVehiclePosition - _vehicleCurPosition, useReverserDistance);
 
-            if (TrackSubposition == VehicleTrackSubposition::ReverserRCRearBogie
+            if (trackSubposition == VehicleTrackSubposition::ReverserRCRearBogie
                 && (trackType == TrackElemType::leftReverser || trackType == TrackElemType::rightReverser)
-                && track_progress == 96)
+                && trackProgress == 96)
             {
                 ReverseReverserCar();
 
@@ -913,9 +913,9 @@ bool Vehicle::UpdateTrackMotionForwards(const CarEntry* carEntry, const Ride& cu
 
             if (carEntry->flags.has(CarEntryFlag::useWoodenWildMouseSwing) && moveInfo->pitch != VehiclePitch::flat)
             {
-                SwingSprite = 0;
-                SwingPosition = 0;
-                SwingSpeed = 0;
+                swingSprite = 0;
+                swingPosition = 0;
+                swingSpeed = 0;
             }
 
             // this == frontVehicle
@@ -923,17 +923,17 @@ bool Vehicle::UpdateTrackMotionForwards(const CarEntry* carEntry, const Ride& cu
             {
                 if (_vehicleVelocityF64E08 >= 0)
                 {
-                    otherVehicleIndex = prev_vehicle_on_ride;
+                    otherVehicleIndex = prevVehicleOnRide;
                     if (UpdateMotionCollisionDetection(nextVehiclePosition, &otherVehicleIndex))
                     {
-                        _vehicleVelocityF64E0C -= remaining_distance + 1;
-                        remaining_distance = -1;
+                        _vehicleVelocityF64E0C -= remainingDistance + 1;
+                        remainingDistance = -1;
 
                         // Might need to be bp rather than this, but hopefully not
                         auto otherVeh = getGameState().entities.GetEntity<Vehicle>(otherVehicleIndex);
                         if (otherVeh == nullptr)
                         {
-                            // This can never happen as prev_vehicle_on_ride will always be set to a vehicle
+                            // This can never happen as prevVehicleOnRide will always be set to a vehicle
                             LOG_ERROR("Failed to get next vehicle during update!");
                             return true;
                         }
@@ -969,7 +969,7 @@ bool Vehicle::UpdateTrackMotionForwards(const CarEntry* carEntry, const Ride& cu
         }
 
         // Loc6DB928
-        if (remaining_distance < 0x368A)
+        if (remainingDistance < 0x368A)
         {
             return true;
         }
@@ -994,7 +994,7 @@ static PitchAndRoll PitchAndRollEnd(
 bool Vehicle::UpdateTrackMotionBackwardsGetNewTrack(TrackElemType trackType, const Ride& curRide, uint16_t* progress)
 {
     auto pitchAndRollStart = TrackPitchAndRollStart(trackType);
-    TileElement* tileElement = MapGetTrackElementAtOfTypeSeq(TrackLocation, trackType, 0);
+    TileElement* tileElement = MapGetTrackElementAtOfTypeSeq(trackLocation, trackType, 0);
 
     if (tileElement == nullptr)
         return false;
@@ -1002,22 +1002,22 @@ bool Vehicle::UpdateTrackMotionBackwardsGetNewTrack(TrackElemType trackType, con
     bool nextTileBackwards = true;
     int32_t direction = 0;
     // Loc6DBB08:;
-    auto trackPos = CoordsXYZ{ TrackLocation.x, TrackLocation.y, 0 };
+    auto trackPos = CoordsXYZ{ trackLocation.x, trackLocation.y, 0 };
 
-    switch (TrackSubposition)
+    switch (trackSubposition)
     {
         case VehicleTrackSubposition::ChairliftEndBullwheel:
-            TrackSubposition = VehicleTrackSubposition::ChairliftGoingOut;
+            trackSubposition = VehicleTrackSubposition::ChairliftGoingOut;
             break;
         case VehicleTrackSubposition::GoKartsMovingToRightLane:
-            TrackSubposition = VehicleTrackSubposition::GoKartsLeftLane;
+            trackSubposition = VehicleTrackSubposition::GoKartsLeftLane;
             break;
         case VehicleTrackSubposition::GoKartsMovingToLeftLane:
-            TrackSubposition = VehicleTrackSubposition::GoKartsRightLane;
+            trackSubposition = VehicleTrackSubposition::GoKartsRightLane;
             break;
         case VehicleTrackSubposition::ChairliftGoingBack:
         case VehicleTrackSubposition::ChairliftStartBullwheel:
-            TrackSubposition = VehicleTrackSubposition::ChairliftGoingBack;
+            trackSubposition = VehicleTrackSubposition::ChairliftGoingBack;
             nextTileBackwards = false;
             break;
         default:
@@ -1082,20 +1082,20 @@ bool Vehicle::UpdateTrackMotionBackwardsGetNewTrack(TrackElemType trackType, con
     }
 
     // Loc6DBC3B:
-    TrackLocation = trackPos;
+    trackLocation = trackPos;
 
-    if (TrackSubposition >= VehicleTrackSubposition::ChairliftGoingOut
-        && TrackSubposition <= VehicleTrackSubposition::ChairliftStartBullwheel)
+    if (trackSubposition >= VehicleTrackSubposition::ChairliftGoingOut
+        && trackSubposition <= VehicleTrackSubposition::ChairliftStartBullwheel)
     {
-        TileCoordsXYZ curLocation{ TrackLocation };
+        TileCoordsXYZ curLocation{ trackLocation };
 
         if (curLocation == curRide.chairliftBullwheelLocation[1])
         {
-            TrackSubposition = VehicleTrackSubposition::ChairliftEndBullwheel;
+            trackSubposition = VehicleTrackSubposition::ChairliftEndBullwheel;
         }
         else if (curLocation == curRide.chairliftBullwheelLocation[0])
         {
-            TrackSubposition = VehicleTrackSubposition::ChairliftStartBullwheel;
+            trackSubposition = VehicleTrackSubposition::ChairliftStartBullwheel;
         }
     }
 
@@ -1103,7 +1103,7 @@ bool Vehicle::UpdateTrackMotionBackwardsGetNewTrack(TrackElemType trackType, con
     {
         if (_vehicleVelocityF64E08 < 0)
         {
-            if (next_vehicle_on_train.IsNull())
+            if (nextVehicleOnTrain.IsNull())
             {
                 trackType = tileElement->asTrack()->GetTrackType();
                 const auto& ted = GetTrackElementDescriptor(trackType);
@@ -1120,7 +1120,7 @@ bool Vehicle::UpdateTrackMotionBackwardsGetNewTrack(TrackElemType trackType, con
         if (flags.has(VehicleFlag::onLiftHill))
         {
             flags.unset(VehicleFlag::onLiftHill);
-            if (next_vehicle_on_train.IsNull())
+            if (nextVehicleOnTrain.IsNull())
             {
                 if (_vehicleVelocityF64E08 < 0)
                 {
@@ -1133,13 +1133,13 @@ bool Vehicle::UpdateTrackMotionBackwardsGetNewTrack(TrackElemType trackType, con
     trackType = tileElement->asTrack()->GetTrackType();
     if (trackType != TrackElemType::brakes)
     {
-        target_seat_rotation = tileElement->asTrack()->GetSeatRotation();
+        targetSeatRotation = tileElement->asTrack()->GetSeatRotation();
     }
     direction &= 3;
     SetTrackType(trackType);
     SetTrackDirection(direction);
-    PopulateBrakeSpeed(TrackLocation, *tileElement->asTrack());
-    if (flags.has(VehicleFlag::stoppedOnHoldingBrake) && vertical_drop_countdown <= 0)
+    PopulateBrakeSpeed(trackLocation, *tileElement->asTrack());
+    if (flags.has(VehicleFlag::stoppedOnHoldingBrake) && verticalDropCountdown <= 0)
     {
         flags.unset(VehicleFlag::stoppedOnHoldingBrake);
     }
@@ -1172,15 +1172,15 @@ bool Vehicle::UpdateTrackMotionBackwards(const CarEntry* carEntry, const Ride& c
 
         if (trackTypeIsBrakes(trackType))
         {
-            auto brakeSpeed = ChooseBrakeSpeed();
+            auto chosenBrakeSpeed = ChooseBrakeSpeed();
 
-            if (-(brakeSpeed << kTrackSpeedShiftAmount) > _vehicleVelocityF64E08)
+            if (-(chosenBrakeSpeed << kTrackSpeedShiftAmount) > _vehicleVelocityF64E08)
             {
                 acceleration = _vehicleVelocityF64E08 * -16;
             }
         }
 
-        uint16_t newTrackProgress = track_progress - 1;
+        uint16_t newTrackProgress = trackProgress - 1;
         if (newTrackProgress == 0xFFFF)
         {
             UpdateCrossings();
@@ -1188,21 +1188,21 @@ bool Vehicle::UpdateTrackMotionBackwards(const CarEntry* carEntry, const Ride& c
             if (!UpdateTrackMotionBackwardsGetNewTrack(trackType, curRide, &newTrackProgress))
             {
                 _vehicleMotionTrackFlags |= VEHICLE_UPDATE_MOTION_TRACK_FLAG_5;
-                _vehicleVelocityF64E0C -= remaining_distance - 0x368A;
-                remaining_distance = 0x368A;
+                _vehicleVelocityF64E0C -= remainingDistance - 0x368A;
+                remainingDistance = 0x368A;
                 return false;
             }
         }
 
         // Loc6DBD42
-        track_progress = newTrackProgress;
+        trackProgress = newTrackProgress;
         {
             const VehicleInfo* moveInfo = GetMoveInfo();
-            auto nextVehiclePosition = TrackLocation
+            auto nextVehiclePosition = trackLocation
                 + CoordsXYZ{ moveInfo->x, moveInfo->y,
                              moveInfo->z + GetRideTypeDescriptor(curRide.type).Heights.VehicleZOffset };
 
-            remaining_distance += Geometry::getTranslationDistance(nextVehiclePosition - _vehicleCurPosition, false);
+            remainingDistance += Geometry::getTranslationDistance(nextVehiclePosition - _vehicleCurPosition, false);
 
             _vehicleCurPosition = nextVehiclePosition;
             orientation = moveInfo->yaw;
@@ -1211,20 +1211,20 @@ bool Vehicle::UpdateTrackMotionBackwards(const CarEntry* carEntry, const Ride& c
 
             if (carEntry->flags.has(CarEntryFlag::useWoodenWildMouseSwing) && pitch != VehiclePitch::flat)
             {
-                SwingSprite = 0;
-                SwingPosition = 0;
-                SwingSpeed = 0;
+                swingSprite = 0;
+                swingPosition = 0;
+                swingSpeed = 0;
             }
 
             if (this == _vehicleFrontVehicle)
             {
                 if (_vehicleVelocityF64E08 < 0)
                 {
-                    otherVehicleIndex = next_vehicle_on_ride;
+                    otherVehicleIndex = nextVehicleOnRide;
                     if (UpdateMotionCollisionDetection(nextVehiclePosition, &otherVehicleIndex))
                     {
-                        _vehicleVelocityF64E0C -= remaining_distance - 0x368A;
-                        remaining_distance = 0x368A;
+                        _vehicleVelocityF64E0C -= remainingDistance - 0x368A;
+                        remainingDistance = 0x368A;
 
                         Vehicle* v3 = getGameState().entities.GetEntity<Vehicle>(otherVehicleIndex);
                         Vehicle* v4 = gCurrentVehicle;
@@ -1264,7 +1264,7 @@ bool Vehicle::UpdateTrackMotionBackwards(const CarEntry* carEntry, const Ride& c
         }
 
         // Loc6DBE3F
-        if (remaining_distance >= 0)
+        if (remainingDistance >= 0)
         {
             return true;
         }
@@ -1322,42 +1322,42 @@ int32_t Vehicle::UpdateTrackMotionPoweredRideAcceleration(
             return curAcceleration;
         }
     }
-    uint8_t modifiedSpeed = modified_speed(GetTrackType(), TrackSubposition, speed);
-    int32_t poweredAcceleration = modifiedSpeed << 14;
+    uint8_t modifiedSpeed = modified_speed(GetTrackType(), trackSubposition, speed);
+    int32_t computedAcceleration = modifiedSpeed << 14;
     int32_t quarterForce = (modifiedSpeed * totalMass) >> 2;
     if (flags.has(VehicleFlag::poweredCarInReverse))
     {
-        poweredAcceleration = -poweredAcceleration;
+        computedAcceleration = -computedAcceleration;
     }
-    poweredAcceleration -= velocity;
-    poweredAcceleration *= powered_acceleration << 1;
+    computedAcceleration -= velocity;
+    computedAcceleration *= computedAcceleration << 1;
     if (quarterForce != 0)
     {
-        poweredAcceleration /= quarterForce;
+        computedAcceleration /= quarterForce;
     }
 
     if (carEntry->flags.has(CarEntryFlag::isLift))
     {
-        poweredAcceleration *= 4;
+        computedAcceleration *= 4;
     }
 
     if (carEntry->flags.has(CarEntryFlag::isWaterRide))
     {
-        if (poweredAcceleration < 0)
+        if (computedAcceleration < 0)
         {
-            poweredAcceleration >>= 4;
+            computedAcceleration >>= 4;
         }
 
         if (carEntry->flags.has(CarEntryFlag::hasSpinning))
         {
-            spin_speed = std::clamp(spin_speed, kVehicleMinSpinSpeedWaterRide, kVehicleMaxSpinSpeedWaterRide);
+            spinSpeed = std::clamp(spinSpeed, kVehicleMinSpinSpeedWaterRide, kVehicleMaxSpinSpeedWaterRide);
         }
 
         if (pitch != VehiclePitch::flat)
         {
-            if (poweredAcceleration < 0)
+            if (computedAcceleration < 0)
             {
-                poweredAcceleration = 0;
+                computedAcceleration = 0;
             }
 
             if (carEntry->flags.has(CarEntryFlag::hasSpinning))
@@ -1365,19 +1365,19 @@ int32_t Vehicle::UpdateTrackMotionPoweredRideAcceleration(
                 // If the vehicle is on the up slope kill the spin speedModifier
                 if (pitch == VehiclePitch::up25)
                 {
-                    spin_speed = 0;
+                    spinSpeed = 0;
                 }
             }
-            return curAcceleration + poweredAcceleration;
+            return curAcceleration + computedAcceleration;
         }
     }
 
     if (std::abs(velocity) <= 1.0_mph)
     {
-        return poweredAcceleration;
+        return computedAcceleration;
     }
 
-    return curAcceleration + poweredAcceleration;
+    return curAcceleration + computedAcceleration;
 }
 
 void Vehicle::UpdateTrackMotionPreUpdate(
@@ -1400,10 +1400,10 @@ void Vehicle::UpdateTrackMotionPreUpdate(
 
     if (!car.flags.has(VehicleFlag::moveSingleCar))
     {
-        car.remaining_distance += _vehicleVelocityF64E0C;
+        car.remainingDistance += _vehicleVelocityF64E0C;
     }
 
-    car.sound2_flags &= ~VEHICLE_SOUND2_FLAGS_LIFT_HILL;
+    car.sound2Flags &= ~VEHICLE_SOUND2_FLAGS_LIFT_HILL;
     _vehicleCurPosition.x = car.x;
     _vehicleCurPosition.y = car.y;
     _vehicleCurPosition.z = car.z;
@@ -1411,7 +1411,7 @@ void Vehicle::UpdateTrackMotionPreUpdate(
 
     while (true)
     {
-        if (car.remaining_distance < 0)
+        if (car.remainingDistance < 0)
         {
             // Backward loop
             if (car.UpdateTrackMotionBackwards(carEntry, curRide, rideEntry))
@@ -1419,7 +1419,7 @@ void Vehicle::UpdateTrackMotionPreUpdate(
                 break;
             }
 
-            if (car.remaining_distance < 0x368A)
+            if (car.remainingDistance < 0x368A)
             {
                 break;
             }
@@ -1427,7 +1427,7 @@ void Vehicle::UpdateTrackMotionPreUpdate(
             _vehicleUnkF64E10++;
             continue;
         }
-        if (car.remaining_distance < 0x368A)
+        if (car.remainingDistance < 0x368A)
         {
             // Location found
             return;
@@ -1437,7 +1437,7 @@ void Vehicle::UpdateTrackMotionPreUpdate(
             break;
         }
 
-        if (car.remaining_distance >= 0)
+        if (car.remainingDistance >= 0)
         {
             break;
         }
@@ -1518,7 +1518,7 @@ int32_t Vehicle::UpdateTrackMotion(int32_t* outStation)
         }
         if (_vehicleVelocityF64E08 >= 0)
         {
-            spriteId = car->next_vehicle_on_train;
+            spriteId = car->nextVehicleOnTrain;
         }
         else
         {
@@ -1526,7 +1526,7 @@ int32_t Vehicle::UpdateTrackMotion(int32_t* outStation)
             {
                 break;
             }
-            spriteId = car->prev_vehicle_on_ride;
+            spriteId = car->prevVehicleOnRide;
         }
     }
     // Loc6DC144
@@ -1540,7 +1540,7 @@ int32_t Vehicle::UpdateTrackMotion(int32_t* outStation)
     // ebx
     int32_t numVehicles = 0;
 
-    for (; vehicle != nullptr; vehicle = getGameState().entities.GetEntity<Vehicle>(vehicle->next_vehicle_on_train))
+    for (; vehicle != nullptr; vehicle = getGameState().entities.GetEntity<Vehicle>(vehicle->nextVehicleOnTrain))
     {
         numVehicles++;
         totalMass += vehicle->mass;
@@ -1576,7 +1576,7 @@ int32_t Vehicle::UpdateTrackMotion(int32_t* outStation)
 
     if (vehicle->GetTrackType() == TrackElemType::waterSplash)
     {
-        if (vehicle->track_progress >= 48 && vehicle->track_progress <= 128)
+        if (vehicle->trackProgress >= 48 && vehicle->trackProgress <= 128)
         {
             curAcceleration -= vehicle->velocity >> 6;
         }

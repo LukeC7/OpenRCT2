@@ -132,13 +132,13 @@ static RiderControlSettings riderTable[256] = {
 
 int32_t Vehicle::CalculateRiderBraking() const
 {
-    if (num_peeps == 0)
+    if (numPeeps == 0)
         return 0;
 
     RiderControlSettings riderSettings = riderTable[peep[0].ToUnderlying() & 0xFF];
 
     // Brake if close to the vehicle in front
-    Vehicle* prevVehicle = getGameState().entities.GetEntity<Vehicle>(prev_vehicle_on_ride);
+    Vehicle* prevVehicle = getGameState().entities.GetEntity<Vehicle>(prevVehicleOnRide);
     if (prevVehicle != nullptr && this != prevVehicle && _vehicleVelocityF64E08 > minFollowVelocity)
     {
         int32_t followDistance = std::max(minFollowDistance, (riderSettings.followDistance * _vehicleVelocityF64E08) >> 15);

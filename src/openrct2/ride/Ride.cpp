@@ -1741,7 +1741,7 @@ static void RideMeasurementUpdate(Ride& ride, RideMeasurement& measurement)
             return;
 
         measurement.flags.unset(RideMeasurementFlag::unloading);
-        if (measurement.current_station == vehicle->current_station)
+        if (measurement.current_station == vehicle->currentStation)
             measurement.current_item = 0;
     }
 
@@ -1835,7 +1835,7 @@ void RideMeasurementsUpdate()
                             || vehicle->status == Vehicle::Status::travellingCableLift)
                         {
                             measurement->vehicle_index = j;
-                            measurement->current_station = vehicle->current_station;
+                            measurement->current_station = vehicle->currentStation;
                             measurement->flags.set(RideMeasurementFlag::running);
                             measurement->flags.unset(RideMeasurementFlag::unloading);
                             RideMeasurementUpdate(ride, *measurement);
@@ -2978,15 +2978,15 @@ static Vehicle* VehicleCreateCar(
         return nullptr;
 
     vehicle->ride = ride.id;
-    vehicle->ride_subtype = ride.subtype;
+    vehicle->rideSubtype = ride.subtype;
 
-    vehicle->vehicle_type = carEntryIndex;
-    vehicle->SubType = carIndex == 0 ? Vehicle::Type::head : Vehicle::Type::tail;
-    vehicle->var_44 = Numerics::ror32(carEntry.spacing, 10) & 0xFFFF;
+    vehicle->vehicleType = carEntryIndex;
+    vehicle->subType = carIndex == 0 ? Vehicle::Type::head : Vehicle::Type::tail;
+    vehicle->var44 = Numerics::ror32(carEntry.spacing, 10) & 0xFFFF;
 
     const auto halfSpacing = carEntry.spacing >> 1;
     *remainingDistance -= halfSpacing;
-    vehicle->remaining_distance = *remainingDistance;
+    vehicle->remainingDistance = *remainingDistance;
 
     if (!carEntry.flags.has(CarEntryFlag::isGoKart))
     {
@@ -2998,29 +2998,29 @@ static Vehicle* VehicleCreateCar(
     vehicle->spriteData.heightMin = carEntry.spriteHeightNegative;
     vehicle->spriteData.heightMax = carEntry.spriteHeightPositive;
     vehicle->mass = carEntry.car_mass;
-    vehicle->num_seats = carEntry.num_seats;
+    vehicle->numSeats = carEntry.num_seats;
     vehicle->speed = carEntry.powered_max_speed;
-    vehicle->powered_acceleration = carEntry.powered_acceleration;
+    vehicle->poweredAcceleration = carEntry.powered_acceleration;
     vehicle->velocity = 0;
     vehicle->acceleration = 0;
-    vehicle->SwingSprite = 0;
-    vehicle->SwingPosition = 0;
-    vehicle->SwingSpeed = 0;
-    vehicle->restraints_position = 0;
-    vehicle->spin_sprite = 0;
-    vehicle->spin_speed = 0;
-    vehicle->sound2_flags = 0;
-    vehicle->sound1_id = Audio::SoundId::null;
-    vehicle->sound2_id = Audio::SoundId::null;
-    vehicle->next_vehicle_on_train = EntityId::GetNull();
-    vehicle->CollisionDetectionTimer = 0;
-    vehicle->animation_frame = 0;
+    vehicle->swingSprite = 0;
+    vehicle->swingPosition = 0;
+    vehicle->swingSpeed = 0;
+    vehicle->restraintsPosition = 0;
+    vehicle->spinSprite = 0;
+    vehicle->spinSpeed = 0;
+    vehicle->sound2Flags = 0;
+    vehicle->sound1Id = Audio::SoundId::null;
+    vehicle->sound2Id = Audio::SoundId::null;
+    vehicle->nextVehicleOnTrain = EntityId::GetNull();
+    vehicle->collisionDetectionTimer = 0;
+    vehicle->animationFrame = 0;
     vehicle->animationState = 0;
-    vehicle->scream_sound_id = Audio::SoundId::null;
+    vehicle->screamSoundId = Audio::SoundId::null;
     vehicle->pitch = VehiclePitch::flat;
     vehicle->roll = VehicleRoll::unbanked;
-    vehicle->target_seat_rotation = 4;
-    vehicle->seat_rotation = 4;
+    vehicle->targetSeatRotation = 4;
+    vehicle->seatRotation = 4;
     for (size_t i = 0; i < std::size(vehicle->peep); i++)
     {
         vehicle->peep[i] = EntityId::GetNull();
@@ -3030,17 +3030,17 @@ static Vehicle* VehicleCreateCar(
     if (carEntry.flags.has(CarEntryFlag::useDodgemCarPlacement))
     {
         // Loc6DDCA4:
-        vehicle->TrackSubposition = VehicleTrackSubposition::Default;
+        vehicle->trackSubposition = VehicleTrackSubposition::Default;
         int32_t direction = trackElement->getDirection();
         auto dodgemPos = carPosition + CoordsXYZ{ word_9A3AB4[direction], 0 };
-        vehicle->TrackLocation = dodgemPos;
-        vehicle->current_station = trackElement->GetStationIndex();
+        vehicle->trackLocation = dodgemPos;
+        vehicle->currentStation = trackElement->GetStationIndex();
 
         dodgemPos.z += rtd.Heights.VehicleZOffset;
 
         vehicle->SetTrackDirection(0);
         vehicle->SetTrackType(trackElement->GetTrackType());
-        vehicle->track_progress = 0;
+        vehicle->trackProgress = 0;
         vehicle->SetState(Vehicle::Status::movingToEndOfStation);
         vehicle->flags.clearAll();
 
@@ -3081,8 +3081,8 @@ static Vehicle* VehicleCreateCar(
         if (carEntry.flags.has(CarEntryFlag::isMiniGolf))
         {
             subposition = VehicleTrackSubposition::MiniGolfStart9;
-            vehicle->var_D3 = 0;
-            vehicle->mini_golf_current_animation = MiniGolfAnimation::Walk;
+            vehicle->varD3 = 0;
+            vehicle->miniGolfCurrentAnimation = MiniGolfAnimation::walk;
             vehicle->miniGolfFlags.clearAll();
         }
         if (carEntry.flags.has(CarEntryFlag::isReverserCoasterBogie))
@@ -3096,10 +3096,10 @@ static Vehicle* VehicleCreateCar(
         {
             subposition = VehicleTrackSubposition::ReverserRCRearBogie;
         }
-        vehicle->TrackSubposition = subposition;
+        vehicle->trackSubposition = subposition;
 
         auto chosenLoc = carPosition;
-        vehicle->TrackLocation = chosenLoc;
+        vehicle->trackLocation = chosenLoc;
 
         int32_t direction = trackElement->getDirection();
         vehicle->orientation = direction << 3;
@@ -3131,15 +3131,15 @@ static Vehicle* VehicleCreateCar(
 
         chosenLoc += CoordsXYZ{ word_9A2A60[direction], rtd.Heights.VehicleZOffset };
 
-        vehicle->current_station = trackElement->GetStationIndex();
+        vehicle->currentStation = trackElement->GetStationIndex();
 
         vehicle->moveTo(chosenLoc);
         vehicle->SetTrackType(trackElement->GetTrackType());
         vehicle->SetTrackDirection(vehicle->orientation >> 3);
-        vehicle->track_progress = 31;
+        vehicle->trackProgress = 31;
         if (carEntry.flags.has(CarEntryFlag::isMiniGolf))
         {
-            vehicle->track_progress = 15;
+            vehicle->trackProgress = 15;
         }
         vehicle->flags = { VehicleFlag::collisionDisabled };
         if (carEntry.flags.has(CarEntryFlag::hasInvertedSpriteSet))
@@ -3153,15 +3153,15 @@ static Vehicle* VehicleCreateCar(
 
         if (ride.flags.has(RideFlag::reversedTrains))
         {
-            vehicle->SubType = carIndex == (ride.numCarsPerTrain - 1) ? Vehicle::Type::head : Vehicle::Type::tail;
+            vehicle->subType = carIndex == (ride.numCarsPerTrain - 1) ? Vehicle::Type::head : Vehicle::Type::tail;
             vehicle->flags.set(VehicleFlag::carIsReversed);
         }
     }
 
     // Loc6DDD5E:
-    vehicle->num_peeps = 0;
-    vehicle->next_free_seat = 0;
-    vehicle->BoatLocation.SetNull();
+    vehicle->numPeeps = 0;
+    vehicle->nextFreeSeat = 0;
+    vehicle->boatLocation.SetNull();
     return vehicle;
 }
 
@@ -3191,9 +3191,9 @@ static TrainReference VehicleCreateTrain(
         else
         {
             // Link the previous car with this car
-            train.tail->next_vehicle_on_train = car->id;
-            train.tail->next_vehicle_on_ride = car->id;
-            car->prev_vehicle_on_ride = train.tail->id;
+            train.tail->nextVehicleOnTrain = car->id;
+            train.tail->nextVehicleOnRide = car->id;
+            car->prevVehicleOnRide = train.tail->id;
         }
         train.tail = car;
     }
@@ -3228,8 +3228,8 @@ static bool VehicleCreateTrains(Ride& ride, const CoordsXYZ& trainsPos, TrackEle
         else
         {
             // Link the end of the previous train with the front of this train
-            lastTrain.tail->next_vehicle_on_ride = train.head->id;
-            train.head->prev_vehicle_on_ride = lastTrain.tail->id;
+            lastTrain.tail->nextVehicleOnRide = train.head->id;
+            train.head->prevVehicleOnRide = lastTrain.tail->id;
         }
         lastTrain = train;
 
@@ -3245,9 +3245,9 @@ static bool VehicleCreateTrains(Ride& ride, const CoordsXYZ& trainsPos, TrackEle
 
     // Link the first train and last train together. Nullptr checks are there to keep Clang happy.
     if (lastTrain.tail != nullptr)
-        firstTrain.head->prev_vehicle_on_ride = lastTrain.tail->id;
+        firstTrain.head->prevVehicleOnRide = lastTrain.tail->id;
     if (firstTrain.head != nullptr)
-        lastTrain.tail->next_vehicle_on_ride = firstTrain.head->id;
+        lastTrain.tail->nextVehicleOnRide = firstTrain.head->id;
 
     return allTrainsCreated;
 }
@@ -3262,7 +3262,7 @@ static void RidecreateVehiclesFindFirstBlock(const Ride& ride, CoordsXYE* outXYE
     if (vehicle == nullptr)
         return;
 
-    auto curTrackPos = vehicle->TrackLocation;
+    auto curTrackPos = vehicle->trackLocation;
     auto curTrackElement = MapGetTrackElementAt(curTrackPos);
 
     assert(curTrackElement != nullptr);
@@ -3479,12 +3479,12 @@ void Ride::moveTrainsToBlockBrakes(const CoordsXYZ& firstBlockPosition, TrackEle
             }
             firstBlock.SetBrakeClosed(true);
             for (Vehicle* car = train; car != nullptr;
-                 car = getGameState().entities.GetEntity<Vehicle>(car->next_vehicle_on_train))
+                 car = getGameState().entities.GetEntity<Vehicle>(car->nextVehicleOnTrain))
             {
                 car->velocity = 0;
                 car->acceleration = 0;
-                car->SwingSprite = 0;
-                car->remaining_distance += 13962;
+                car->swingSprite = 0;
+                car->remainingDistance += 13962;
             }
         } while (!(train->UpdateTrackMotion(nullptr) & VEHICLE_UPDATE_MOTION_TRACK_FLAG_VEHICLE_AT_BLOCK_BRAKE));
 
@@ -3495,13 +3495,13 @@ void Ride::moveTrainsToBlockBrakes(const CoordsXYZ& firstBlockPosition, TrackEle
         {
             BlockBrakeSetLinkedBrakesClosed(firstBlockPosition, firstBlock, true);
         }
-        for (Vehicle* car = train; car != nullptr; car = getGameState().entities.GetEntity<Vehicle>(car->next_vehicle_on_train))
+        for (Vehicle* car = train; car != nullptr; car = getGameState().entities.GetEntity<Vehicle>(car->nextVehicleOnTrain))
         {
             car->flags.unset(VehicleFlag::collisionDisabled);
-            car->SetState(Vehicle::Status::travelling, car->sub_state);
+            car->SetState(Vehicle::Status::travelling, car->subState);
             if ((car->GetTrackType()) == TrackElemType::endStation)
             {
-                car->SetState(Vehicle::Status::movingToEndOfStation, car->sub_state);
+                car->SetState(Vehicle::Status::movingToEndOfStation, car->subState);
             }
         }
     }
@@ -3645,29 +3645,29 @@ static ResultWithMessage RideCreateCableLift(RideId rideIndex, bool isApplying)
     for (int32_t i = 0; i < 5; i++)
     {
         uint32_t edx = Numerics::ror32(0x15478, 10);
-        uint16_t var_44 = edx & 0xFFFF;
+        uint16_t var44 = edx & 0xFFFF;
         edx = Numerics::rol32(edx, 10) >> 1;
         ebx -= edx;
-        int32_t remaining_distance = ebx;
+        int32_t remainingDistance = ebx;
         ebx -= edx;
 
         Vehicle* current = CableLiftSegmentCreate(
-            *ride, cableLiftLoc.x, cableLiftLoc.y, cableLiftLoc.z / 8, direction, var_44, remaining_distance, i == 0);
-        current->next_vehicle_on_train = EntityId::GetNull();
+            *ride, cableLiftLoc.x, cableLiftLoc.y, cableLiftLoc.z / 8, direction, var44, remainingDistance, i == 0);
+        current->nextVehicleOnTrain = EntityId::GetNull();
         if (i == 0)
         {
             head = current;
         }
         else
         {
-            tail->next_vehicle_on_train = current->id;
-            tail->next_vehicle_on_ride = current->id;
-            current->prev_vehicle_on_ride = tail->id;
+            tail->nextVehicleOnTrain = current->id;
+            tail->nextVehicleOnRide = current->id;
+            current->prevVehicleOnRide = tail->id;
         }
         tail = current;
     }
-    head->prev_vehicle_on_ride = tail->id;
-    tail->next_vehicle_on_ride = head->id;
+    head->prevVehicleOnRide = tail->id;
+    tail->nextVehicleOnRide = head->id;
 
     ride->flags.set(RideFlag::cableLift);
     head->CableLiftUpdateTrackMotion();
@@ -4427,7 +4427,7 @@ void RideFixBreakdown(Ride& ride, int32_t reliabilityIncreaseFactor)
         for (int32_t i = 0; i < ride.numTrains; i++)
         {
             for (Vehicle* vehicle = getGameState().entities.GetEntity<Vehicle>(ride.vehicles[i]); vehicle != nullptr;
-                 vehicle = getGameState().entities.GetEntity<Vehicle>(vehicle->next_vehicle_on_train))
+                 vehicle = getGameState().entities.GetEntity<Vehicle>(vehicle->nextVehicleOnTrain))
             {
                 vehicle->flags.unset(VehicleFlag::stoppedBySafetyCutout, VehicleFlag::carIsBroken, VehicleFlag::trainIsBroken);
             }
@@ -4456,7 +4456,7 @@ void RideUpdateVehicleColours(const Ride& ride)
         VehicleColour colours = {};
 
         for (Vehicle* vehicle = getGameState().entities.GetEntity<Vehicle>(ride.vehicles[i]); vehicle != nullptr;
-             vehicle = getGameState().entities.GetEntity<Vehicle>(vehicle->next_vehicle_on_train))
+             vehicle = getGameState().entities.GetEntity<Vehicle>(vehicle->nextVehicleOnTrain))
         {
             switch (ride.vehicleColourSettings)
             {
@@ -5231,7 +5231,7 @@ void FixInvalidVehicleSpriteSizes()
         for (auto entityIndex : ride.vehicles)
         {
             for (Vehicle* vehicle = getGameState().entities.TryGetEntity<Vehicle>(entityIndex); vehicle != nullptr;
-                 vehicle = getGameState().entities.TryGetEntity<Vehicle>(vehicle->next_vehicle_on_train))
+                 vehicle = getGameState().entities.TryGetEntity<Vehicle>(vehicle->nextVehicleOnTrain))
             {
                 auto carEntry = vehicle->Entry();
                 if (carEntry == nullptr)

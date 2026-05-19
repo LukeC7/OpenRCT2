@@ -727,12 +727,12 @@ namespace OpenRCT2::GameActions
             for (auto trainIndex : ride.vehicles)
             {
                 for (Vehicle* vehicle = gameState.entities.TryGetEntity<Vehicle>(trainIndex); vehicle != nullptr;
-                     vehicle = gameState.entities.TryGetEntity<Vehicle>(vehicle->next_vehicle_on_train))
+                     vehicle = gameState.entities.TryGetEntity<Vehicle>(vehicle->nextVehicleOnTrain))
                 {
                     auto i = 0;
                     for (auto& peepInTrainIndex : vehicle->peep)
                     {
-                        if (i >= vehicle->num_peeps)
+                        if (i >= vehicle->numPeeps)
                             break;
 
                         auto peep = gameState.entities.TryGetEntity<Guest>(peepInTrainIndex);
@@ -749,8 +749,8 @@ namespace OpenRCT2::GameActions
                         i++;
                     }
 
-                    vehicle->num_peeps = 0;
-                    vehicle->next_free_seat = 0;
+                    vehicle->numPeeps = 0;
+                    vehicle->nextFreeSeat = 0;
                 }
             }
         }

@@ -46,11 +46,11 @@ static void PaintTopSpinRiders(
     for (int i = 0; i < 4; i++)
     {
         auto peepIndex = i * 2;
-        if (vehicle.num_peeps > peepIndex)
+        if (vehicle.numPeeps > peepIndex)
         {
             auto imageIndex = seatImageIndex + ((i + 1) * 76);
             auto imageId = ImageId(
-                imageIndex, vehicle.peep_tshirt_colours[peepIndex], vehicle.peep_tshirt_colours[peepIndex + 1]);
+                imageIndex, vehicle.peepTshirtColours[peepIndex], vehicle.peepTshirtColours[peepIndex + 1]);
             PaintAddImageAsChild(session, imageId, seatCoords, bb);
         }
         else
@@ -70,11 +70,11 @@ static void PaintTopSpinSeat(
     const auto& carEntry = rideEntry.Cars[0];
 
     ImageIndex seatImageIndex;
-    if (vehicle != nullptr && vehicle->restraints_position >= 64)
+    if (vehicle != nullptr && vehicle->restraintsPosition >= 64)
     {
         // Open Restraints
         seatImageIndex = carEntry.base_image_id + 64;
-        seatImageIndex += (vehicle->restraints_position - 64) >> 6;
+        seatImageIndex += (vehicle->restraintsPosition - 64) >> 6;
         seatImageIndex += direction * 3;
     }
     else

@@ -108,11 +108,11 @@ static void PaintMagicCarpetRiders(
         return;
 
     auto baseImageIndex = rideEntry.Cars[0].base_image_id + 4 + direction;
-    for (uint8_t peepIndex = 0; peepIndex < vehicle.num_peeps; peepIndex += 2)
+    for (uint8_t peepIndex = 0; peepIndex < vehicle.numPeeps; peepIndex += 2)
     {
         auto imageIndex = baseImageIndex + (peepIndex * 2);
         auto imageId = ImageId(
-            imageIndex, vehicle.peep_tshirt_colours[peepIndex + 0], vehicle.peep_tshirt_colours[peepIndex + 1]);
+            imageIndex, vehicle.peepTshirtColours[peepIndex + 0], vehicle.peepTshirtColours[peepIndex + 1]);
         PaintAddImageAsChild(session, imageId, offset, bb);
     }
 }

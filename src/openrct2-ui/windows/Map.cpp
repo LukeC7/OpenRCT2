@@ -1022,7 +1022,7 @@ namespace OpenRCT2::Ui::Windows
             for (auto train : TrainManager::View())
             {
                 for (Vehicle* vehicle = train; vehicle != nullptr;
-                     vehicle = getGameState().entities.GetEntity<Vehicle>(vehicle->next_vehicle_on_train))
+                     vehicle = getGameState().entities.GetEntity<Vehicle>(vehicle->nextVehicleOnTrain))
                 {
                     if (vehicle->x == kLocationNull)
                         continue;

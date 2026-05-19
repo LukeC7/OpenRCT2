@@ -1987,23 +1987,23 @@ namespace OpenRCT2::RCT2
         const auto& ride = _s6.Rides[src->Ride];
 
         ImportEntityCommonProperties(dst, src);
-        dst->SubType = ::Vehicle::Type(src->Type);
+        dst->subType = ::Vehicle::Type(src->Type);
         dst->pitch = src->pitch;
         dst->roll = src->roll;
-        dst->remaining_distance = src->RemainingDistance;
+        dst->remainingDistance = src->RemainingDistance;
         dst->velocity = src->Velocity;
         dst->acceleration = src->Acceleration;
         dst->ride = RideId::FromUnderlying(src->Ride);
-        dst->vehicle_type = src->VehicleType;
+        dst->vehicleType = src->VehicleType;
         dst->colours.Body = static_cast<Drawing::Colour>(src->Colours.BodyColour);
         dst->colours.Trim = static_cast<Drawing::Colour>(src->Colours.TrimColour);
         dst->colours.Tertiary = static_cast<Drawing::Colour>(src->ColoursExtended);
-        dst->track_progress = src->TrackProgress;
-        dst->TrackLocation = { src->TrackX, src->TrackY, src->TrackZ };
+        dst->trackProgress = src->TrackProgress;
+        dst->trackLocation = { src->TrackX, src->TrackY, src->TrackZ };
         if (src->BoatLocation.IsNull() || static_cast<RideMode>(ride.mode) != RideMode::boatHire
             || src->Status != static_cast<uint8_t>(::Vehicle::Status::travellingBoat))
         {
-            dst->BoatLocation.SetNull();
+            dst->boatLocation.SetNull();
             dst->SetTrackDirection(src->GetTrackDirection());
             // Skipping OriginalRideClass::wildMouse - this is handled specifically.
             auto originalClass = IsFlatRide(src->Ride) ? OriginalRideClass::flatRide : OriginalRideClass::regular;
@@ -2018,33 +2018,33 @@ namespace OpenRCT2::RCT2
                 // booster track but this is unlikely since only two rides have spinning control track - by default they load as
                 // booster.
                 TileElement* tileElement2 = MapGetTrackElementAtOfTypeSeq(
-                    dst->TrackLocation, TrackElemType::rotationControlToggle, 0);
+                    dst->trackLocation, TrackElemType::rotationControlToggle, 0);
 
                 if (tileElement2 != nullptr)
                     dst->SetTrackType(TrackElemType::rotationControlToggle);
             }
             else if (src->GetTrackType() == RCT12::TrackElemType::blockBrakes)
             {
-                dst->brake_speed = kRCT2DefaultBlockBrakeSpeed;
+                dst->brakeSpeed = kRCT2DefaultBlockBrakeSpeed;
             }
         }
         else
         {
-            dst->BoatLocation = TileCoordsXY{ src->BoatLocation.x, src->BoatLocation.y }.ToCoordsXY();
+            dst->boatLocation = TileCoordsXY{ src->BoatLocation.x, src->BoatLocation.y }.ToCoordsXY();
             dst->SetTrackDirection(0);
             dst->SetTrackType(TrackElemType::flat);
         }
 
-        dst->next_vehicle_on_train = EntityId::FromUnderlying(src->NextVehicleOnTrain);
-        dst->prev_vehicle_on_ride = EntityId::FromUnderlying(src->PrevVehicleOnRide);
-        dst->next_vehicle_on_ride = EntityId::FromUnderlying(src->NextVehicleOnRide);
-        dst->var_44 = src->Var44;
+        dst->nextVehicleOnTrain = EntityId::FromUnderlying(src->NextVehicleOnTrain);
+        dst->prevVehicleOnRide = EntityId::FromUnderlying(src->PrevVehicleOnRide);
+        dst->nextVehicleOnRide = EntityId::FromUnderlying(src->NextVehicleOnRide);
+        dst->var44 = src->Var44;
         dst->mass = src->Mass;
         dst->flags.holder = src->UpdateFlags;
-        dst->SwingSprite = src->SwingSprite;
-        dst->current_station = StationIndex::FromUnderlying(src->CurrentStation);
-        dst->current_time = src->CurrentTime;
-        dst->crash_z = src->CrashZ;
+        dst->swingSprite = src->SwingSprite;
+        dst->currentStation = StationIndex::FromUnderlying(src->CurrentStation);
+        dst->currentTime = src->CurrentTime;
+        dst->crashZ = src->CrashZ;
 
         ::Vehicle::Status statusSrc = ::Vehicle::Status::movingToEndOfStation;
         if (src->Status <= static_cast<uint8_t>(::Vehicle::Status::stoppedByBlockBrakes))
@@ -2053,47 +2053,47 @@ namespace OpenRCT2::RCT2
         }
 
         dst->status = statusSrc;
-        dst->sub_state = src->SubState;
+        dst->subState = src->SubState;
         for (size_t i = 0; i < std::size(src->Peep); i++)
         {
             dst->peep[i] = EntityId::FromUnderlying(src->Peep[i]);
-            dst->peep_tshirt_colours[i] = src->PeepTshirtColours[i];
+            dst->peepTshirtColours[i] = src->PeepTshirtColours[i];
         }
-        dst->num_seats = src->NumSeats;
-        dst->num_peeps = src->NumPeeps;
-        dst->next_free_seat = src->NextFreeSeat;
-        dst->restraints_position = src->RestraintsPosition;
-        dst->crash_x = src->CrashX;
-        dst->sound2_flags = src->Sound2Flags;
-        dst->spin_sprite = src->SpinSprite;
-        dst->sound1_id = static_cast<Audio::SoundId>(src->Sound1Id);
-        dst->sound1_volume = src->Sound1Volume;
-        dst->sound2_id = static_cast<Audio::SoundId>(src->Sound2Id);
-        dst->sound2_volume = src->Sound2Volume;
+        dst->numSeats = src->NumSeats;
+        dst->numPeeps = src->NumPeeps;
+        dst->nextFreeSeat = src->NextFreeSeat;
+        dst->restraintsPosition = src->RestraintsPosition;
+        dst->crashX = src->CrashX;
+        dst->sound2Flags = src->Sound2Flags;
+        dst->spinSprite = src->SpinSprite;
+        dst->sound1Id = static_cast<Audio::SoundId>(src->Sound1Id);
+        dst->sound1Volume = src->Sound1Volume;
+        dst->sound2Id = static_cast<Audio::SoundId>(src->Sound2Id);
+        dst->sound2Volume = src->Sound2Volume;
         dst->dopplerShift = src->SoundVectorFactor;
-        dst->time_waiting = src->TimeWaiting;
+        dst->timeWaiting = src->TimeWaiting;
         dst->speed = src->Speed;
-        dst->powered_acceleration = src->PoweredAcceleration;
-        dst->CollisionDetectionTimer = src->CollisionDetectionTimer;
-        dst->animation_frame = src->AnimationFrame;
+        dst->poweredAcceleration = src->PoweredAcceleration;
+        dst->collisionDetectionTimer = src->CollisionDetectionTimer;
+        dst->animationFrame = src->AnimationFrame;
         dst->animationState = src->AnimationState;
-        dst->scream_sound_id = static_cast<Audio::SoundId>(src->ScreamSoundId);
-        dst->TrackSubposition = VehicleTrackSubposition{ src->TrackSubposition };
-        dst->NumLaps = src->NumLaps;
-        dst->brake_speed = src->BrakeSpeed;
-        dst->lost_time_out = src->LostTimeOut;
-        dst->vertical_drop_countdown = src->VerticalDropCountdown;
-        dst->var_D3 = src->VarD3;
-        dst->mini_golf_current_animation = MiniGolfAnimation(src->MiniGolfCurrentAnimation);
+        dst->screamSoundId = static_cast<Audio::SoundId>(src->ScreamSoundId);
+        dst->trackSubposition = VehicleTrackSubposition{ src->TrackSubposition };
+        dst->numLaps = src->NumLaps;
+        dst->brakeSpeed = src->BrakeSpeed;
+        dst->lostTimeOut = src->LostTimeOut;
+        dst->verticalDropCountdown = src->VerticalDropCountdown;
+        dst->varD3 = src->VarD3;
+        dst->miniGolfCurrentAnimation = MiniGolfAnimation(src->MiniGolfCurrentAnimation);
         dst->miniGolfFlags.holder = src->MiniGolfFlags;
-        dst->ride_subtype = RCTEntryIndexToOpenRCT2EntryIndex(src->RideSubtype);
-        dst->seat_rotation = src->SeatRotation;
-        dst->target_seat_rotation = src->TargetSeatRotation;
+        dst->rideSubtype = RCTEntryIndexToOpenRCT2EntryIndex(src->RideSubtype);
+        dst->seatRotation = src->SeatRotation;
+        dst->targetSeatRotation = src->TargetSeatRotation;
         if (src->Flags & RCT12_ENTITY_FLAGS_IS_CRASHED_VEHICLE_ENTITY)
         {
             dst->flags.set(VehicleFlag::crashed);
         }
-        dst->BlockBrakeSpeed = kRCT2DefaultBlockBrakeSpeed;
+        dst->blockBrakeSpeed = kRCT2DefaultBlockBrakeSpeed;
     }
 
     static uint32_t AdjustScenarioToCurrentTicks(const S6Data& s6, uint32_t tick)

@@ -257,7 +257,7 @@ std::optional<CoordsXYZ> News::GetSubjectLocation(ItemType type, int32_t subject
             // Find the actual car peep is on
             for (int32_t i = 0; i < peep->CurrentCar && sprite != nullptr; i++)
             {
-                sprite = gameState.entities.TryGetEntity<Vehicle>(sprite->next_vehicle_on_train);
+                sprite = gameState.entities.TryGetEntity<Vehicle>(sprite->nextVehicleOnTrain);
             }
             if (sprite != nullptr)
             {

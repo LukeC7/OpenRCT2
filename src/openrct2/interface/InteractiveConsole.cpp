@@ -277,7 +277,7 @@ static void ConsoleCommandRides(InteractiveConsole& console, const arguments_t& 
                         {
                             for (Vehicle* vehicle = gameState.entities.GetEntity<Vehicle>(ride->vehicles[i]);
                                  vehicle != nullptr;
-                                 vehicle = gameState.entities.GetEntity<Vehicle>(vehicle->next_vehicle_on_train))
+                                 vehicle = gameState.entities.GetEntity<Vehicle>(vehicle->nextVehicleOnTrain))
                             {
                                 vehicle->mass = mass;
                             }

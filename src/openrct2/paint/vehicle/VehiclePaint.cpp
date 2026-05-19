@@ -1078,16 +1078,16 @@ static void PaintVehicleRiders(
     baseImageId += carEntry->NumCarImages;
     for (auto i = 0; i < 8; i++)
     {
-        if (vehicle->num_peeps > (i * 2) && carEntry->no_seating_rows > i)
+        if (vehicle->numPeeps > (i * 2) && carEntry->no_seating_rows > i)
         {
             auto offsetImageId = baseImageId;
             if (i == 0 && carEntry->flags.has(CarEntryFlag::hasRiderAnimation))
             {
-                offsetImageId += (carEntry->NumCarImages * vehicle->animation_frame);
+                offsetImageId += (carEntry->NumCarImages * vehicle->animationFrame);
             }
 
-            auto peepColour0 = vehicle->peep_tshirt_colours[i * 2];
-            auto peepColour1 = vehicle->peep_tshirt_colours[(i * 2) + 1];
+            auto peepColour0 = vehicle->peepTshirtColours[i * 2];
+            auto peepColour1 = vehicle->peepTshirtColours[(i * 2) + 1];
             auto imageId = ImageId(offsetImageId, peepColour0, peepColour1);
             if (vehicle->isGhost())
             {
@@ -1115,11 +1115,11 @@ static void vehicle_sprite_paint(
     auto baseImageId = static_cast<uint32_t>(spriteIndex);
     if (carEntry->flags.has(CarEntryFlag::hasSpinningCombinedWithNonSpinning))
     {
-        baseImageId += carEntry->spinningNumFrames * vehicle->spin_sprite / 256;
+        baseImageId += carEntry->spinningNumFrames * vehicle->spinSprite / 256;
     }
     if (carEntry->flags.has(CarEntryFlag::hasVehicleAnimation))
     {
-        baseImageId += vehicle->animation_frame;
+        baseImageId += vehicle->animationFrame;
     }
 
     auto imageId = ImageId(baseImageId, vehicle->colours.Body, vehicle->colours.Trim, vehicle->colours.Tertiary);
@@ -1132,7 +1132,7 @@ static void vehicle_sprite_paint(
         { { bb.offset_x, bb.offset_y, bb.offset_z + z }, { bb.length_x, bb.length_y, bb.length_z } });
 
     auto& rt = session.rt;
-    if (rt.zoom_level < ZoomLevel{ 2 } && vehicle->num_peeps > 0 && carEntry->no_seating_rows > 0)
+    if (rt.zoom_level < ZoomLevel{ 2 } && vehicle->numPeeps > 0 && carEntry->no_seating_rows > 0)
     {
         PaintVehicleRiders(session, vehicle, carEntry, baseImageId, z, bb);
     }
@@ -1145,7 +1145,7 @@ static void VehicleSpritePaintWithSwinging(
     const CarEntry* carEntry)
 {
     vehicle_sprite_paint(
-        session, vehicle, spriteIndex + vehicle->SwingSprite, VehicleBoundboxes[carEntry->draw_order][boundingBoxIndex], z,
+        session, vehicle, spriteIndex + vehicle->swingSprite, VehicleBoundboxes[carEntry->draw_order][boundingBoxIndex], z,
         carEntry);
 }
 
@@ -1155,7 +1155,7 @@ static void VehicleSpritePaintRestraints(
 {
     boundingBoxIndex = boundingBoxIndex != kBoundBoxIndexUndefined ? boundingBoxIndex
                                                                    : YawTo16(imageDirection) + kBoundBoxIndexFlat;
-    auto restraintFrame = ((vehicle->restraints_position - 64) / 64);
+    auto restraintFrame = ((vehicle->restraintsPosition - 64) / 64);
     const auto spriteIndex = carEntry->SpriteOffset(SpriteGroupType::RestraintAnimation, imageDirection, restraintFrame);
     vehicle_sprite_paint(session, vehicle, spriteIndex, VehicleBoundboxes[carEntry->draw_order][boundingBoxIndex], z, carEntry);
 }
@@ -1176,7 +1176,7 @@ static void VehiclePitchFlatUnbanked(
     uint32_t boundingBoxIndex)
 {
     // Restraint animations are only drawn for vehicles that are in a cardinal direction (north, east, south, west)
-    if (vehicle->restraints_position >= 64 && carEntry->GroupEnabled(SpriteGroupType::RestraintAnimation)
+    if (vehicle->restraintsPosition >= 64 && carEntry->GroupEnabled(SpriteGroupType::RestraintAnimation)
         && (imageDirection & 7) == 0)
     {
         VehicleSpritePaintRestraints(session, vehicle, imageDirection, z, carEntry, boundingBoxIndex);
@@ -4540,11 +4540,11 @@ static void vehicle_visual_splash1_effect(PaintSession& session, const int32_t z
     {
         return;
     }
-    if (vehicle->track_progress < 48)
+    if (vehicle->trackProgress < 48)
     {
         return;
     }
-    if (vehicle->track_progress >= 112)
+    if (vehicle->trackProgress >= 112)
     {
         return;
     }
@@ -4609,7 +4609,7 @@ static void vehicle_visual_splash3_effect(PaintSession& session, const int32_t z
  */
 static void vehicle_visual_splash4_effect(PaintSession& session, const int32_t z, const Vehicle* vehicle)
 {
-    Vehicle* vehicle2 = getGameState().entities.GetEntity<Vehicle>(vehicle->prev_vehicle_on_ride);
+    Vehicle* vehicle2 = getGameState().entities.GetEntity<Vehicle>(vehicle->prevVehicleOnRide);
     if (vehicle2 == nullptr)
     {
         return;
@@ -4637,7 +4637,7 @@ static void vehicle_visual_splash4_effect(PaintSession& session, const int32_t z
  */
 static void vehicle_visual_splash5_effect(PaintSession& session, const int32_t z, const Vehicle* vehicle)
 {
-    Vehicle* vehicle2 = getGameState().entities.GetEntity<Vehicle>(vehicle->prev_vehicle_on_ride);
+    Vehicle* vehicle2 = getGameState().entities.GetEntity<Vehicle>(vehicle->prevVehicleOnRide);
     if (vehicle2 == nullptr)
     {
         return;
@@ -4717,7 +4717,7 @@ void Vehicle::Paint(PaintSession& session, int32_t imageDirection) const
     if (flags.has(VehicleFlag::crashed))
     {
         PaintAddImageAsParent(
-            session, ImageId(SPR_WATER_PARTICLES_DENSE_0 + animation_frame), { 0, 0, z }, { { 0, 0, z + 2 }, { 1, 1, 0 } });
+            session, ImageId(SPR_WATER_PARTICLES_DENSE_0 + animationFrame), { 0, 0, z }, { { 0, 0, z + 2 }, { 1, 1, 0 } });
         return;
     }
 
@@ -4734,7 +4734,7 @@ void Vehicle::Paint(PaintSession& session, int32_t imageDirection) const
             return;
         }
 
-        auto carEntryIndex = vehicle_type;
+        auto carEntryIndex = vehicleType;
         if (flags.has(VehicleFlag::carIsInverted))
         {
             carEntryIndex++;

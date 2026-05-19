@@ -2202,26 +2202,26 @@ namespace OpenRCT2
     void ParkFile::ReadWriteEntity(OrcaStream& os, OrcaStream::ChunkStream& cs, Vehicle& entity)
     {
         ReadWriteEntityCommon(cs, entity);
-        cs.readWrite(entity.SubType);
+        cs.readWrite(entity.subType);
         cs.readWrite(entity.pitch);
         cs.readWrite(entity.roll);
-        cs.readWrite(entity.remaining_distance);
+        cs.readWrite(entity.remainingDistance);
         cs.readWrite(entity.velocity);
         cs.readWrite(entity.acceleration);
         cs.readWrite(entity.ride);
-        cs.readWrite(entity.vehicle_type);
+        cs.readWrite(entity.vehicleType);
         cs.readWrite(entity.colours.Body);
         cs.readWrite(entity.colours.Trim);
-        cs.readWrite(entity.track_progress);
-        cs.readWrite(entity.BoatLocation);
-        cs.readWrite(entity.TrackTypeAndDirection);
-        cs.readWrite(entity.TrackLocation.x);
-        cs.readWrite(entity.TrackLocation.y);
-        cs.readWrite(entity.TrackLocation.z);
-        cs.readWrite(entity.next_vehicle_on_train);
-        cs.readWrite(entity.prev_vehicle_on_ride);
-        cs.readWrite(entity.next_vehicle_on_ride);
-        cs.readWrite(entity.var_44);
+        cs.readWrite(entity.trackProgress);
+        cs.readWrite(entity.boatLocation);
+        cs.readWrite(entity.trackTypeAndDirection);
+        cs.readWrite(entity.trackLocation.x);
+        cs.readWrite(entity.trackLocation.y);
+        cs.readWrite(entity.trackLocation.z);
+        cs.readWrite(entity.nextVehicleOnTrain);
+        cs.readWrite(entity.prevVehicleOnRide);
+        cs.readWrite(entity.nextVehicleOnRide);
+        cs.readWrite(entity.var44);
         cs.readWrite(entity.mass);
         if (cs.getMode() == OrcaStream::Mode::reading && os.getHeader().targetVersion < 18)
         {
@@ -2233,34 +2233,34 @@ namespace OpenRCT2
         {
             cs.readWrite(entity.flags.holder);
         }
-        cs.readWrite(entity.SwingSprite);
-        cs.readWrite(entity.current_station);
-        cs.readWrite(entity.current_time);
-        cs.readWrite(entity.crash_z);
+        cs.readWrite(entity.swingSprite);
+        cs.readWrite(entity.currentStation);
+        cs.readWrite(entity.currentTime);
+        cs.readWrite(entity.crashZ);
         cs.readWrite(entity.status);
-        cs.readWrite(entity.sub_state);
+        cs.readWrite(entity.subState);
         for (size_t i = 0; i < std::size(entity.peep); i++)
         {
             cs.readWrite(entity.peep[i]);
-            cs.readWrite(entity.peep_tshirt_colours[i]);
+            cs.readWrite(entity.peepTshirtColours[i]);
         }
-        cs.readWrite(entity.num_seats);
-        cs.readWrite(entity.num_peeps);
-        cs.readWrite(entity.next_free_seat);
-        cs.readWrite(entity.restraints_position);
-        cs.readWrite(entity.crash_x);
-        cs.readWrite(entity.sound2_flags);
-        cs.readWrite(entity.spin_sprite);
-        cs.readWrite(entity.sound1_id);
-        cs.readWrite(entity.sound1_volume);
-        cs.readWrite(entity.sound2_id);
-        cs.readWrite(entity.sound2_volume);
+        cs.readWrite(entity.numSeats);
+        cs.readWrite(entity.numPeeps);
+        cs.readWrite(entity.nextFreeSeat);
+        cs.readWrite(entity.restraintsPosition);
+        cs.readWrite(entity.crashX);
+        cs.readWrite(entity.sound2Flags);
+        cs.readWrite(entity.spinSprite);
+        cs.readWrite(entity.sound1Id);
+        cs.readWrite(entity.sound1Volume);
+        cs.readWrite(entity.sound2Id);
+        cs.readWrite(entity.sound2Volume);
         cs.readWrite(entity.dopplerShift);
-        cs.readWrite(entity.time_waiting);
+        cs.readWrite(entity.timeWaiting);
         cs.readWrite(entity.speed);
-        cs.readWrite(entity.powered_acceleration);
-        cs.readWrite(entity.CollisionDetectionTimer);
-        cs.readWrite(entity.animation_frame);
+        cs.readWrite(entity.poweredAcceleration);
+        cs.readWrite(entity.collisionDetectionTimer);
+        cs.readWrite(entity.animationFrame);
         if (cs.getMode() == OrcaStream::Mode::reading && os.getHeader().targetVersion <= 2)
         {
             uint16_t lower = 0, upper = 0;
@@ -2272,30 +2272,30 @@ namespace OpenRCT2
         {
             cs.readWrite(entity.animationState);
         }
-        cs.readWrite(entity.scream_sound_id);
-        cs.readWrite(entity.TrackSubposition);
-        cs.readWrite(entity.NumLaps);
+        cs.readWrite(entity.screamSoundId);
+        cs.readWrite(entity.trackSubposition);
+        cs.readWrite(entity.numLaps);
         if (cs.getMode() == OrcaStream::Mode::reading && os.getHeader().targetVersion < kBlockBrakeImprovementsVersion)
         {
             uint8_t brakeSpeed;
             cs.readWrite(brakeSpeed);
             if (entity.GetTrackType() == TrackElemType::blockBrakes)
                 brakeSpeed = kRCT2DefaultBlockBrakeSpeed;
-            entity.brake_speed = brakeSpeed;
+            entity.brakeSpeed = brakeSpeed;
         }
         else
         {
-            cs.readWrite(entity.brake_speed);
+            cs.readWrite(entity.brakeSpeed);
         }
-        cs.readWrite(entity.lost_time_out);
-        cs.readWrite(entity.vertical_drop_countdown);
-        cs.readWrite(entity.var_D3);
-        cs.readWrite(entity.mini_golf_current_animation);
+        cs.readWrite(entity.lostTimeOut);
+        cs.readWrite(entity.verticalDropCountdown);
+        cs.readWrite(entity.varD3);
+        cs.readWrite(entity.miniGolfCurrentAnimation);
         cs.readWrite(entity.miniGolfFlags.holder);
-        cs.readWrite(entity.ride_subtype);
+        cs.readWrite(entity.rideSubtype);
         cs.readWrite(entity.colours.Tertiary);
-        cs.readWrite(entity.seat_rotation);
-        cs.readWrite(entity.target_seat_rotation);
+        cs.readWrite(entity.seatRotation);
+        cs.readWrite(entity.targetSeatRotation);
         if (cs.getMode() == OrcaStream::Mode::reading && os.getHeader().targetVersion < 18)
         {
             bool isCrashedVehicle = false;
@@ -2307,11 +2307,11 @@ namespace OpenRCT2
         }
         if (cs.getMode() == OrcaStream::Mode::reading && os.getHeader().targetVersion < kBlockBrakeImprovementsVersion)
         {
-            entity.BlockBrakeSpeed = kRCT2DefaultBlockBrakeSpeed;
+            entity.blockBrakeSpeed = kRCT2DefaultBlockBrakeSpeed;
         }
         else
         {
-            cs.readWrite(entity.BlockBrakeSpeed);
+            cs.readWrite(entity.blockBrakeSpeed);
         }
     }
 

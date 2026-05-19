@@ -63,16 +63,16 @@ namespace OpenRCT2
         const ImageIndex pitchImageIndex = pitchInfo.imageIndex
             + (rotatedImageDirection >> pitchInfo.precisionShift) * spriteRotationPrecision;
 
-        const int32_t spin = vehicle->spin_sprite >> 4;
+        const int32_t spin = vehicle->spinSprite >> 4;
         const ImageIndex rotationImageIndex = spin & (spriteRotationPrecision - 1);
 
         const ImageIndex carImageIndex = carEntry->base_image_id + pitchImageIndex + rotationImageIndex;
 
         constexpr const int32_t restraintsImageIndexOffset = 132;
         constexpr const int32_t restraintsInterval = 64;
-        const bool restraints = vehicle->restraints_position >= restraintsInterval;
+        const bool restraints = vehicle->restraintsPosition >= restraintsInterval;
         const ImageIndex restraintsImageIndex = carEntry->base_image_id + restraintsImageIndexOffset
-            + ((vehicle->restraints_position - restraintsInterval) / restraintsInterval);
+            + ((vehicle->restraintsPosition - restraintsInterval) / restraintsInterval);
 
         const ImageIndex imageIndex = ((!restraints) * carImageIndex) + (restraints * restraintsImageIndex);
         const ImageId imageId = vehicle->isGhost() ? ConstructionMarker.WithIndex(imageIndex)
@@ -87,7 +87,7 @@ namespace OpenRCT2
 
         if (session.rt.zoom_level < ZoomLevel{ 2 })
         {
-            for (int32_t i = 0; i < vehicle->num_peeps / 2; i++)
+            for (int32_t i = 0; i < vehicle->numPeeps / 2; i++)
             {
                 const int32_t seatRotation = i * spriteRotationPrecision;
                 const int32_t guestRotationPrecision = rotationPrecision / 2;
@@ -98,8 +98,8 @@ namespace OpenRCT2
                 const ImageIndex guestImageIndex = imageIndex + guestImageIndexOffset;
 
                 const bool swapGuestColours = (rotation & (rotationPrecision - 1)) >= guestRotationPrecision;
-                const Drawing::Colour guestColour0 = vehicle->peep_tshirt_colours[(i * 2) + swapGuestColours];
-                const Drawing::Colour guestColour1 = vehicle->peep_tshirt_colours[(i * 2) + !swapGuestColours];
+                const Drawing::Colour guestColour0 = vehicle->peepTshirtColours[(i * 2) + swapGuestColours];
+                const Drawing::Colour guestColour1 = vehicle->peepTshirtColours[(i * 2) + !swapGuestColours];
 
                 const ImageId guestImageId = vehicle->isGhost() ? ConstructionMarker.WithIndex(guestImageIndex)
                                                                 : ImageId(guestImageIndex, guestColour0, guestColour1);

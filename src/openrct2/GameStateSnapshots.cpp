@@ -391,77 +391,77 @@ struct GameStateSnapshots final : public IGameStateSnapshots
 
     void CompareSpriteDataVehicle(const Vehicle& spriteBase, const Vehicle& spriteCmp, GameStateSpriteChange& changeData) const
     {
-        COMPARE_FIELD(Vehicle, SubType);
+        COMPARE_FIELD(Vehicle, subType);
         COMPARE_FIELD(Vehicle, pitch);
         COMPARE_FIELD(Vehicle, roll);
-        COMPARE_FIELD(Vehicle, remaining_distance);
+        COMPARE_FIELD(Vehicle, remainingDistance);
         COMPARE_FIELD(Vehicle, velocity);
         COMPARE_FIELD(Vehicle, acceleration);
         COMPARE_FIELD(Vehicle, ride);
-        COMPARE_FIELD(Vehicle, vehicle_type);
+        COMPARE_FIELD(Vehicle, vehicleType);
         COMPARE_FIELD(Vehicle, colours);
-        COMPARE_FIELD(Vehicle, track_progress);
-        COMPARE_FIELD(Vehicle, TrackTypeAndDirection);
-        COMPARE_FIELD(Vehicle, TrackLocation.x);
-        COMPARE_FIELD(Vehicle, TrackLocation.y);
-        COMPARE_FIELD(Vehicle, TrackLocation.z);
-        COMPARE_FIELD(Vehicle, next_vehicle_on_train);
-        COMPARE_FIELD(Vehicle, prev_vehicle_on_ride);
-        COMPARE_FIELD(Vehicle, next_vehicle_on_ride);
-        COMPARE_FIELD(Vehicle, var_44);
+        COMPARE_FIELD(Vehicle, trackProgress);
+        COMPARE_FIELD(Vehicle, trackTypeAndDirection);
+        COMPARE_FIELD(Vehicle, trackLocation.x);
+        COMPARE_FIELD(Vehicle, trackLocation.y);
+        COMPARE_FIELD(Vehicle, trackLocation.z);
+        COMPARE_FIELD(Vehicle, nextVehicleOnTrain);
+        COMPARE_FIELD(Vehicle, prevVehicleOnRide);
+        COMPARE_FIELD(Vehicle, nextVehicleOnRide);
+        COMPARE_FIELD(Vehicle, var44);
         COMPARE_FIELD(Vehicle, mass);
         COMPARE_FIELD(Vehicle, flags.holder);
-        COMPARE_FIELD(Vehicle, SwingSprite);
-        COMPARE_FIELD(Vehicle, current_station);
-        COMPARE_FIELD(Vehicle, SwingPosition);
-        COMPARE_FIELD(Vehicle, SwingSpeed);
+        COMPARE_FIELD(Vehicle, swingSprite);
+        COMPARE_FIELD(Vehicle, currentStation);
+        COMPARE_FIELD(Vehicle, swingPosition);
+        COMPARE_FIELD(Vehicle, swingSpeed);
         COMPARE_FIELD(Vehicle, status);
-        COMPARE_FIELD(Vehicle, sub_state);
+        COMPARE_FIELD(Vehicle, subState);
         for (std::size_t i = 0; i < sizeof(Vehicle::peep) / sizeof(*Vehicle::peep); i++)
         {
             COMPARE_FIELD(Vehicle, peep[i]);
         }
-        for (std::size_t i = 0; i < sizeof(Vehicle::peep_tshirt_colours) / sizeof(*Vehicle::peep_tshirt_colours); i++)
+        for (std::size_t i = 0; i < sizeof(Vehicle::peepTshirtColours) / sizeof(*Vehicle::peepTshirtColours); i++)
         {
-            COMPARE_FIELD(Vehicle, peep_tshirt_colours[i]);
+            COMPARE_FIELD(Vehicle, peepTshirtColours[i]);
         }
-        COMPARE_FIELD(Vehicle, num_seats);
-        COMPARE_FIELD(Vehicle, num_peeps);
-        COMPARE_FIELD(Vehicle, next_free_seat);
-        COMPARE_FIELD(Vehicle, restraints_position);
-        COMPARE_FIELD(Vehicle, spin_speed);
-        COMPARE_FIELD(Vehicle, sound2_flags);
-        COMPARE_FIELD(Vehicle, spin_sprite);
-        COMPARE_FIELD(Vehicle, sound1_id);
-        COMPARE_FIELD(Vehicle, sound1_volume);
-        COMPARE_FIELD(Vehicle, sound2_id);
-        COMPARE_FIELD(Vehicle, sound2_volume);
+        COMPARE_FIELD(Vehicle, numSeats);
+        COMPARE_FIELD(Vehicle, numPeeps);
+        COMPARE_FIELD(Vehicle, nextFreeSeat);
+        COMPARE_FIELD(Vehicle, restraintsPosition);
+        COMPARE_FIELD(Vehicle, spinSpeed);
+        COMPARE_FIELD(Vehicle, sound2Flags);
+        COMPARE_FIELD(Vehicle, spinSprite);
+        COMPARE_FIELD(Vehicle, sound1Id);
+        COMPARE_FIELD(Vehicle, sound1Volume);
+        COMPARE_FIELD(Vehicle, sound2Id);
+        COMPARE_FIELD(Vehicle, sound2Volume);
         COMPARE_FIELD(Vehicle, dopplerShift);
-        COMPARE_FIELD(Vehicle, cable_lift_target);
+        COMPARE_FIELD(Vehicle, cableLiftTarget);
         COMPARE_FIELD(Vehicle, speed);
-        COMPARE_FIELD(Vehicle, powered_acceleration);
-        COMPARE_FIELD(Vehicle, CollisionDetectionTimer);
-        COMPARE_FIELD(Vehicle, animation_frame);
-        for (std::size_t i = 0; i < sizeof(Vehicle::PadC6) / sizeof(*Vehicle::PadC6); i++)
+        COMPARE_FIELD(Vehicle, poweredAcceleration);
+        COMPARE_FIELD(Vehicle, collisionDetectionTimer);
+        COMPARE_FIELD(Vehicle, animationFrame);
+        for (std::size_t i = 0; i < sizeof(Vehicle::padC6) / sizeof(*Vehicle::padC6); i++)
         {
-            COMPARE_FIELD(Vehicle, PadC6[i]);
+            COMPARE_FIELD(Vehicle, padC6[i]);
         }
         COMPARE_FIELD(Vehicle, animationState);
-        COMPARE_FIELD(Vehicle, scream_sound_id);
-        COMPARE_FIELD(Vehicle, TrackSubposition);
-        COMPARE_FIELD(Vehicle, NumLaps);
-        COMPARE_FIELD(Vehicle, brake_speed);
-        COMPARE_FIELD(Vehicle, lost_time_out);
-        COMPARE_FIELD(Vehicle, vertical_drop_countdown);
-        COMPARE_FIELD(Vehicle, var_D3);
-        COMPARE_FIELD(Vehicle, mini_golf_current_animation);
+        COMPARE_FIELD(Vehicle, screamSoundId);
+        COMPARE_FIELD(Vehicle, trackSubposition);
+        COMPARE_FIELD(Vehicle, numLaps);
+        COMPARE_FIELD(Vehicle, brakeSpeed);
+        COMPARE_FIELD(Vehicle, lostTimeOut);
+        COMPARE_FIELD(Vehicle, verticalDropCountdown);
+        COMPARE_FIELD(Vehicle, varD3);
+        COMPARE_FIELD(Vehicle, miniGolfCurrentAnimation);
         COMPARE_FIELD(Vehicle, miniGolfFlags.holder);
-        COMPARE_FIELD(Vehicle, ride_subtype);
-        COMPARE_FIELD(Vehicle, seat_rotation);
-        COMPARE_FIELD(Vehicle, target_seat_rotation);
-        COMPARE_FIELD(Vehicle, BoatLocation.x);
-        COMPARE_FIELD(Vehicle, BoatLocation.y);
-        COMPARE_FIELD(Vehicle, BlockBrakeSpeed);
+        COMPARE_FIELD(Vehicle, rideSubtype);
+        COMPARE_FIELD(Vehicle, seatRotation);
+        COMPARE_FIELD(Vehicle, targetSeatRotation);
+        COMPARE_FIELD(Vehicle, boatLocation.x);
+        COMPARE_FIELD(Vehicle, boatLocation.y);
+        COMPARE_FIELD(Vehicle, blockBrakeSpeed);
     }
 
     void CompareSpriteDataLitter(const Litter& spriteBase, const Litter& spriteCmp, GameStateSpriteChange& changeData) const

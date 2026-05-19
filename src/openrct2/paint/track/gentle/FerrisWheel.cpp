@@ -57,7 +57,7 @@ static void PaintFerrisWheelRiders(
 
         auto frameNum = (vehicle.flatRideAnimationFrame + i * 4) % 128;
         auto imageIndex = rideEntry.Cars[0].base_image_id + 32 + direction * 128 + frameNum;
-        auto imageId = ImageId(imageIndex, vehicle.peep_tshirt_colours[i], vehicle.peep_tshirt_colours[i + 1]);
+        auto imageId = ImageId(imageIndex, vehicle.peepTshirtColours[i], vehicle.peepTshirtColours[i + 1]);
         PaintAddImageAsChild(session, imageId, offset, bb);
     }
 }

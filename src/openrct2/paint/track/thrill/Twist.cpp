@@ -70,9 +70,9 @@ static void PaintTwistStructure(
 
     if (session.rt.zoom_level < ZoomLevel{ 1 } && ride.flags.has(RideFlag::onTrack) && vehicle != nullptr)
     {
-        for (int32_t i = 0; i < vehicle->num_peeps; i += 2)
+        for (int32_t i = 0; i < vehicle->numPeeps; i += 2)
         {
-            imageTemplate = ImageId(0, vehicle->peep_tshirt_colours[i], vehicle->peep_tshirt_colours[i + 1]);
+            imageTemplate = ImageId(0, vehicle->peepTshirtColours[i], vehicle->peepTshirtColours[i + 1]);
             auto peepFrameNum = (frameNum + i * 12) % 216;
             imageId = imageTemplate.WithIndex(baseImageId + 24 + peepFrameNum);
             PaintAddImageAsChild(session, imageId, { xOffset, yOffset, height }, bb);

@@ -2526,21 +2526,21 @@ namespace OpenRCT2
         {
             return;
         }
-        uint8_t chosen_seat = vehicle->next_free_seat;
+        uint8_t chosen_seat = vehicle->nextFreeSeat;
 
         if (ride.mode == RideMode::forwardRotation || ride.mode == RideMode::backwardRotation)
         {
             chosen_seat = (((~vehicle->flatRideAnimationFrame + 1) >> 3) & 0xF) * 2;
-            if (vehicle->next_free_seat & 1)
+            if (vehicle->nextFreeSeat & 1)
             {
                 chosen_seat++;
             }
         }
         guest->CurrentSeat = chosen_seat;
-        vehicle->next_free_seat++;
+        vehicle->nextFreeSeat++;
 
         vehicle->peep[guest->CurrentSeat] = guest->id;
-        vehicle->peep_tshirt_colours[guest->CurrentSeat] = guest->TshirtColour;
+        vehicle->peepTshirtColours[guest->CurrentSeat] = guest->TshirtColour;
     }
 
     /**
@@ -2603,7 +2603,7 @@ namespace OpenRCT2
                 if (vehicle == nullptr)
                     continue;
 
-                if (vehicle->next_free_seat >= vehicle->num_seats)
+                if (vehicle->nextFreeSeat >= vehicle->numSeats)
                     continue;
 
                 if (vehicle->status != Vehicle::Status::waitingForPassengers)
@@ -2627,20 +2627,20 @@ namespace OpenRCT2
 
         auto vehicle_id = ride.vehicles[chosen_train];
         for (Vehicle* vehicle = getGameState().entities.GetEntity<Vehicle>(vehicle_id); vehicle != nullptr;
-             vehicle = getGameState().entities.GetEntity<Vehicle>(vehicle->next_vehicle_on_train), ++i)
+             vehicle = getGameState().entities.GetEntity<Vehicle>(vehicle->nextVehicleOnTrain), ++i)
         {
-            uint8_t num_seats = vehicle->num_seats;
+            uint8_t numSeats = vehicle->numSeats;
             if (vehicle->IsUsedInPairs())
             {
-                if (vehicle->next_free_seat & 1)
+                if (vehicle->nextFreeSeat & 1)
                 {
                     car_array.clear();
                     car_array.push_back(i);
                     return true;
                 }
-                num_seats &= kVehicleSeatNumMask;
+                numSeats &= kVehicleSeatNumMask;
             }
-            if (num_seats == vehicle->next_free_seat)
+            if (numSeats == vehicle->nextFreeSeat)
                 continue;
 
             if (ride.mode == RideMode::forwardRotation || ride.mode == RideMode::backwardRotation)
@@ -3655,7 +3655,7 @@ namespace OpenRCT2
         }
     }
 
-    uint8_t Guest::GetWaypointedSeatLocation(const Ride& ride, const CarEntry* vehicle_type, uint8_t track_direction) const
+    uint8_t Guest::GetWaypointedSeatLocation(const Ride& ride, const CarEntry* vehicleType, uint8_t track_direction) const
     {
         // The seatlocation can be split into segments around the ride base
         // to decide the segment first split off the segmentable seat location
@@ -3669,7 +3669,7 @@ namespace OpenRCT2
 
         // Type 1 loading doesn't do segments and all peeps go to the same
         // location on the ride
-        if (vehicle_type->peep_loading_waypoint_segments == 0)
+        if (vehicleType->peep_loading_waypoint_segments == 0)
         {
             track_direction /= 2;
             seatLocationSegment = 0;
@@ -3700,7 +3700,7 @@ namespace OpenRCT2
             return;
         }
         const auto* rideEntry = vehicle->GetRideEntry();
-        const auto* carEntry = &rideEntry->Cars[vehicle->vehicle_type];
+        const auto* carEntry = &rideEntry->Cars[vehicle->vehicleType];
 
         Var37 = (direction_entrance | GetWaypointedSeatLocation(ride, carEntry, direction_track) * 4) * 4;
 
@@ -3801,15 +3801,15 @@ namespace OpenRCT2
             return;
         }
 
-        const auto* vehicle_type = &rideEntry->Cars[vehicle->vehicle_type];
+        const auto* vehicleType = &rideEntry->Cars[vehicle->vehicleType];
 
-        if (vehicle_type->flags.has(CarEntryFlag::loadingWaypoints))
+        if (vehicleType->flags.has(CarEntryFlag::loadingWaypoints))
         {
             UpdateRideLeaveEntranceWaypoints(*ride);
             return;
         }
 
-        if (vehicle_type->flags.has(CarEntryFlag::useDodgemCarPlacement))
+        if (vehicleType->flags.has(CarEntryFlag::useDodgemCarPlacement))
         {
             SetDestination(vehicle->getLocation(), 15);
             RideSubState = PeepRideSubState::approachVehicle;
@@ -3818,7 +3818,7 @@ namespace OpenRCT2
 
         int8_t load_position = 0;
         // Safe, in case current seat > number of loading positions
-        uint16_t numSeatPositions = static_cast<uint16_t>(vehicle_type->peep_loading_positions.size());
+        uint16_t numSeatPositions = static_cast<uint16_t>(vehicleType->peep_loading_positions.size());
         if (numSeatPositions != 0)
         {
             size_t loadPositionIndex = numSeatPositions - 1;
@@ -3826,7 +3826,7 @@ namespace OpenRCT2
             {
                 loadPositionIndex = CurrentSeat;
             }
-            load_position = vehicle_type->peep_loading_positions[loadPositionIndex];
+            load_position = vehicleType->peep_loading_positions[loadPositionIndex];
         }
 
         auto destination = GetDestination();
@@ -4045,11 +4045,11 @@ namespace OpenRCT2
                 if (train == nullptr)
                     continue;
 
-                Vehicle* second_vehicle = gameState.entities.GetEntity<Vehicle>(train->next_vehicle_on_train);
+                Vehicle* second_vehicle = gameState.entities.GetEntity<Vehicle>(train->nextVehicleOnTrain);
                 if (second_vehicle == nullptr)
                     continue;
 
-                if (second_vehicle->num_peeps == 0)
+                if (second_vehicle->numPeeps == 0)
                     continue;
 
                 if (second_vehicle->miniGolfFlags.has(MiniGolfFlag::flag5))
@@ -4067,7 +4067,7 @@ namespace OpenRCT2
 
         if (ride->mode == RideMode::forwardRotation || ride->mode == RideMode::backwardRotation)
         {
-            if (CurrentSeat & 1 || !(vehicle->next_free_seat & 1))
+            if (CurrentSeat & 1 || !(vehicle->nextFreeSeat & 1))
             {
                 UpdateRideFreeVehicleEnterRide(*ride);
                 return;
@@ -4076,7 +4076,7 @@ namespace OpenRCT2
         else
         {
             uint8_t seat = CurrentSeat | 1;
-            if (seat < vehicle->next_free_seat)
+            if (seat < vehicle->nextFreeSeat)
             {
                 UpdateRideFreeVehicleEnterRide(*ride);
                 return;
@@ -4096,11 +4096,11 @@ namespace OpenRCT2
 
         if (ride->mode != RideMode::forwardRotation && ride->mode != RideMode::backwardRotation)
         {
-            if (vehicle->next_free_seat - 1 != CurrentSeat)
+            if (vehicle->nextFreeSeat - 1 != CurrentSeat)
                 return;
         }
 
-        vehicle->next_free_seat--;
+        vehicle->nextFreeSeat--;
         vehicle->peep[CurrentSeat] = EntityId::GetNull();
 
         PeepUpdateRideNoFreeVehicleRejoinQueue(*this, *ride);
@@ -4133,7 +4133,7 @@ namespace OpenRCT2
 
                 if (ride->mode != RideMode::forwardRotation && ride->mode != RideMode::backwardRotation)
                 {
-                    if (CurrentSeat != vehicle->num_peeps)
+                    if (CurrentSeat != vehicle->numPeeps)
                         return;
                 }
 
@@ -4145,7 +4145,7 @@ namespace OpenRCT2
                         if (seatedGuest->RideSubState != PeepRideSubState::enterVehicle)
                             return;
 
-                        vehicle->num_peeps++;
+                        vehicle->numPeeps++;
                         ride->curNumCustomers++;
 
                         vehicle->ApplyMass(seatedGuest->Mass);
@@ -4157,7 +4157,7 @@ namespace OpenRCT2
                     }
                 }
 
-                vehicle->num_peeps++;
+                vehicle->numPeeps++;
                 ride->curNumCustomers++;
 
                 vehicle->ApplyMass(Mass);
@@ -4189,7 +4189,7 @@ namespace OpenRCT2
         if (vehicle == nullptr)
             return;
 
-        StationIndex ride_station = vehicle->current_station;
+        StationIndex ride_station = vehicle->currentStation;
         vehicle = vehicle->GetCar(CurrentCar);
         if (vehicle == nullptr)
         {
@@ -4199,7 +4199,7 @@ namespace OpenRCT2
         // Check if ride is NOT Ferris Wheel.
         if (ride->mode != RideMode::forwardRotation && ride->mode != RideMode::backwardRotation)
         {
-            if (vehicle->num_peeps - 1 != CurrentSeat)
+            if (vehicle->numPeeps - 1 != CurrentSeat)
                 return;
         }
 
@@ -4209,7 +4209,7 @@ namespace OpenRCT2
 
         AnimationImageIdOffset = 0;
 
-        vehicle->num_peeps--;
+        vehicle->numPeeps--;
         vehicle->ApplyMass(-Mass);
         vehicle->invalidate();
 
@@ -4230,7 +4230,7 @@ namespace OpenRCT2
             return;
         }
 
-        const auto* carEntry = &rideEntry->Cars[vehicle->vehicle_type];
+        const auto* carEntry = &rideEntry->Cars[vehicle->vehicleType];
 
         assert(CurrentRideStation.ToUnderlying() < Limits::kMaxStationsPerRide);
         auto& station = ride->getStation(CurrentRideStation);
@@ -4246,16 +4246,16 @@ namespace OpenRCT2
             if (!ride->getRideTypeDescriptor().flags.has(RtdFlag::vehicleIsIntegral))
             {
                 for (; vehicle != nullptr && !vehicle->IsHead();
-                     vehicle = gameState.entities.GetEntity<Vehicle>(vehicle->prev_vehicle_on_ride))
+                     vehicle = gameState.entities.GetEntity<Vehicle>(vehicle->prevVehicleOnRide))
                 {
                     auto trackType = vehicle->GetTrackType();
                     if (trackType == TrackElemType::flat || trackType > TrackElemType::middleStation)
                         continue;
 
                     bool foundStation = false;
-                    for (auto* trackElement : TileElementsView<TrackElement>(vehicle->TrackLocation))
+                    for (auto* trackElement : TileElementsView<TrackElement>(vehicle->trackLocation))
                     {
-                        if (trackElement->getBaseZ() != vehicle->TrackLocation.z)
+                        if (trackElement->getBaseZ() != vehicle->trackLocation.z)
                             continue;
 
                         if (trackElement->GetStationIndex() != CurrentRideStation)
@@ -4292,7 +4292,7 @@ namespace OpenRCT2
                         specialDirection = ((vehicle->orientation + 3) / 8) + 1;
                         specialDirection &= 3;
 
-                        if (vehicle->TrackSubposition == VehicleTrackSubposition::GoKartsRightLane)
+                        if (vehicle->trackSubposition == VehicleTrackSubposition::GoKartsRightLane)
                             specialDirection = DirectionReverse(specialDirection);
                     }
                 }
@@ -4375,7 +4375,7 @@ namespace OpenRCT2
                                   exitLocation.z + ride->getRideTypeDescriptor().Heights.PlatformHeight };
 
         rideEntry = vehicle->GetRideEntry();
-        carEntry = &rideEntry->Cars[vehicle->vehicle_type];
+        carEntry = &rideEntry->Cars[vehicle->vehicleType];
         if (carEntry == nullptr)
             return;
 
@@ -4560,13 +4560,13 @@ namespace OpenRCT2
             return;
         }
 
-        const auto& vehicle_type = rideEntry->Cars[vehicle->vehicle_type];
+        const auto& vehicleType = rideEntry->Cars[vehicle->vehicleType];
         const auto waypointIndex = Var37 / 4u;
-        if (waypointIndex < vehicle_type.peep_loading_waypoints.size())
+        if (waypointIndex < vehicleType.peep_loading_waypoints.size())
         {
             Guard::Assert(waypoint < 3);
-            targetLoc.x += vehicle_type.peep_loading_waypoints[waypointIndex][waypoint].x;
-            targetLoc.y += vehicle_type.peep_loading_waypoints[waypointIndex][waypoint].y;
+            targetLoc.x += vehicleType.peep_loading_waypoints[waypointIndex][waypoint].x;
+            targetLoc.y += vehicleType.peep_loading_waypoints[waypointIndex][waypoint].y;
         }
 
         SetDestination(targetLoc);
@@ -4653,10 +4653,10 @@ namespace OpenRCT2
             if (rideEntry == nullptr)
                 return;
 
-            if (vehicle->vehicle_type >= std::size(rideEntry->Cars))
+            if (vehicle->vehicleType >= std::size(rideEntry->Cars))
                 return;
 
-            const CarEntry& carEntry = rideEntry->Cars[vehicle->vehicle_type];
+            const CarEntry& carEntry = rideEntry->Cars[vehicle->vehicleType];
 
             const size_t carPosition = Var37 / 4;
             if (carPosition >= carEntry.peep_loading_waypoints.size())
