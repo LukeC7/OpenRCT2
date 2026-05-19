@@ -52,18 +52,18 @@ namespace OpenRCT2
 
         struct UpdateState
         {
-            CoordsXYZ Proximity;
-            CoordsXYZ ProximityStart;
-            RideId CurrentRide;
-            uint8_t State;
-            TrackElemType ProximityTrackType;
-            uint8_t ProximityBaseHeight;
-            uint16_t ProximityTotal;
-            uint16_t ProximityScores[26];
-            uint16_t AmountOfBrakes;
+            CoordsXYZ proximity;
+            CoordsXYZ proximityStart;
+            RideId currentRide;
+            uint8_t state;
+            TrackElemType proximityTrackType;
+            uint8_t proximityBaseHeight;
+            uint16_t proximityTotal;
+            uint16_t proximityScores[26];
+            uint16_t amountOfBrakes;
             uint16_t amountOfBoosters;
-            uint16_t AmountOfReversers;
-            uint16_t StationFlags;
+            uint16_t amountOfReversers;
+            uint16_t stationFlags;
         };
 
         static constexpr size_t kMaxUpdateStates = 4;

@@ -676,21 +676,21 @@ namespace OpenRCT2
 
         void ReadWriteRideRatingCalculationData(OrcaStream::ChunkStream& cs, RideRating::UpdateState& calcData)
         {
-            cs.readWrite(calcData.AmountOfBrakes);
-            cs.readWrite(calcData.Proximity);
-            cs.readWrite(calcData.ProximityStart);
-            cs.readWrite(calcData.CurrentRide);
-            cs.readWrite(calcData.State);
-            cs.readWrite(calcData.ProximityTrackType);
-            cs.readWrite(calcData.ProximityBaseHeight);
-            cs.readWrite(calcData.ProximityTotal);
-            cs.readWriteArray(calcData.ProximityScores, [&cs](uint16_t& value) {
+            cs.readWrite(calcData.amountOfBrakes);
+            cs.readWrite(calcData.proximity);
+            cs.readWrite(calcData.proximityStart);
+            cs.readWrite(calcData.currentRide);
+            cs.readWrite(calcData.state);
+            cs.readWrite(calcData.proximityTrackType);
+            cs.readWrite(calcData.proximityBaseHeight);
+            cs.readWrite(calcData.proximityTotal);
+            cs.readWriteArray(calcData.proximityScores, [&cs](uint16_t& value) {
                 cs.readWrite(value);
                 return true;
             });
-            cs.readWrite(calcData.AmountOfBrakes);
-            cs.readWrite(calcData.AmountOfReversers);
-            cs.readWrite(calcData.StationFlags);
+            cs.readWrite(calcData.amountOfBrakes);
+            cs.readWrite(calcData.amountOfReversers);
+            cs.readWrite(calcData.stationFlags);
         }
 
         void ReadWriteInterfaceChunk(GameState_t& gameState, OrcaStream& os)

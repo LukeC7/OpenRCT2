@@ -165,7 +165,7 @@ static void RideRatingsApplyPenaltyLateralGs(RideRating::Tuple& ratings, const R
 void RideRating::ResetUpdateStates()
 {
     UpdateState nullState{};
-    nullState.State = RIDE_RATINGS_STATE_FIND_NEXT_RIDE;
+    nullState.state = RIDE_RATINGS_STATE_FIND_NEXT_RIDE;
 
     auto& updateStates = getGameState().rideRatingUpdateStates;
     std::fill(updateStates.begin(), updateStates.end(), nullState);
@@ -182,9 +182,9 @@ void RideRating::UpdateRide(const Ride& ride)
     if (ride.status != RideStatus::closed)
     {
         UpdateState state;
-        state.CurrentRide = ride.id;
-        state.State = RIDE_RATINGS_STATE_INITIALISE;
-        while (state.State != RIDE_RATINGS_STATE_FIND_NEXT_RIDE)
+        state.currentRide = ride.id;
+        state.state = RIDE_RATINGS_STATE_INITIALISE;
+        while (state.state != RIDE_RATINGS_STATE_FIND_NEXT_RIDE)
         {
             ride_ratings_update_state(state);
         }
@@ -209,7 +209,7 @@ void RideRating::UpdateAll()
             ride_ratings_update_state(updateState);
 
             // We need to abort the loop if the state machine requested to find the next ride.
-            if (updateState.State == RIDE_RATINGS_STATE_FIND_NEXT_RIDE)
+            if (updateState.state == RIDE_RATINGS_STATE_FIND_NEXT_RIDE)
                 break;
         }
     }
@@ -217,7 +217,7 @@ void RideRating::UpdateAll()
 
 static void ride_ratings_update_state(RideRating::UpdateState& state)
 {
-    switch (state.State)
+    switch (state.state)
     {
         case RIDE_RATINGS_STATE_FIND_NEXT_RIDE:
             ride_ratings_update_state_0(state);
@@ -244,7 +244,7 @@ static bool RideRatingIsUpdatingRide(RideId id)
 {
     const auto& updateStates = getGameState().rideRatingUpdateStates;
     return std::any_of(updateStates.begin(), updateStates.end(), [id](auto& state) {
-        return state.CurrentRide == id && state.State != RIDE_RATINGS_STATE_FIND_NEXT_RIDE;
+        return state.currentRide == id && state.state != RIDE_RATINGS_STATE_FIND_NEXT_RIDE;
     });
 }
 
@@ -315,19 +315,19 @@ static void ride_ratings_update_state_0(RideRating::UpdateState& state)
     // It is possible that the current ride being calculated has
     // been removed or due to import invalid. For both, reset
     // ratings and start check at the start
-    if (GetRide(state.CurrentRide) == nullptr)
+    if (GetRide(state.currentRide) == nullptr)
     {
-        state.CurrentRide = {};
+        state.currentRide = {};
     }
 
-    const auto nextRideId = GetNextRideToUpdate(state.CurrentRide);
+    const auto nextRideId = GetNextRideToUpdate(state.currentRide);
     const auto* nextRide = GetRide(nextRideId);
     if (nextRide != nullptr && !ShouldSkipRatingCalculation(*nextRide))
     {
         Guard::Assert(!RideRatingIsUpdatingRide(nextRideId));
-        state.State = RIDE_RATINGS_STATE_INITIALISE;
+        state.state = RIDE_RATINGS_STATE_INITIALISE;
     }
-    state.CurrentRide = nextRideId;
+    state.currentRide = nextRideId;
 }
 
 /**
@@ -336,16 +336,16 @@ static void ride_ratings_update_state_0(RideRating::UpdateState& state)
  */
 static void ride_ratings_update_state_1(RideRating::UpdateState& state)
 {
-    state.ProximityTotal = 0;
+    state.proximityTotal = 0;
     for (int32_t i = 0; i < PROXIMITY_COUNT; i++)
     {
-        state.ProximityScores[i] = 0;
+        state.proximityScores[i] = 0;
     }
-    state.AmountOfBrakes = 0;
+    state.amountOfBrakes = 0;
     state.amountOfBoosters = 0;
-    state.AmountOfReversers = 0;
-    state.State = RIDE_RATINGS_STATE_2;
-    state.StationFlags = 0;
+    state.amountOfReversers = 0;
+    state.state = RIDE_RATINGS_STATE_2;
+    state.stationFlags = 0;
     ride_ratings_begin_proximity_loop(state);
 }
 
@@ -355,21 +355,21 @@ static void ride_ratings_update_state_1(RideRating::UpdateState& state)
  */
 static void ride_ratings_update_state_2(RideRating::UpdateState& state)
 {
-    const RideId rideIndex = state.CurrentRide;
+    const RideId rideIndex = state.currentRide;
     auto ride = GetRide(rideIndex);
     if (ride == nullptr || ride->status == RideStatus::closed || ride->type >= RIDE_TYPE_COUNT)
     {
-        state.State = RIDE_RATINGS_STATE_FIND_NEXT_RIDE;
+        state.state = RIDE_RATINGS_STATE_FIND_NEXT_RIDE;
         return;
     }
 
-    auto loc = state.Proximity;
-    TrackElemType trackType = state.ProximityTrackType;
+    auto loc = state.proximity;
+    TrackElemType trackType = state.proximityTrackType;
 
     TileElement* tileElement = MapGetFirstElementAt(loc);
     if (tileElement == nullptr)
     {
-        state.State = RIDE_RATINGS_STATE_FIND_NEXT_RIDE;
+        state.state = RIDE_RATINGS_STATE_FIND_NEXT_RIDE;
         return;
     }
     do
@@ -393,37 +393,37 @@ static void ride_ratings_update_state_2(RideRating::UpdateState& state)
             if (trackType == TrackElemType::endStation)
             {
                 auto entranceIndex = tileElement->asTrack()->GetStationIndex();
-                state.StationFlags &= ~RIDE_RATING_STATION_FLAG_NO_ENTRANCE;
+                state.stationFlags &= ~RIDE_RATING_STATION_FLAG_NO_ENTRANCE;
                 if (ride->getStation(entranceIndex).entrance.IsNull())
                 {
-                    state.StationFlags |= RIDE_RATING_STATION_FLAG_NO_ENTRANCE;
+                    state.stationFlags |= RIDE_RATING_STATION_FLAG_NO_ENTRANCE;
                 }
             }
 
             ride_ratings_score_close_proximity(state, tileElement);
 
-            CoordsXYE trackElement = { state.Proximity, tileElement };
+            CoordsXYE trackElement = { state.proximity, tileElement };
             CoordsXYE nextTrackElement;
             if (!trackBlockGetNext(&trackElement, &nextTrackElement, nullptr, nullptr))
             {
-                state.State = RIDE_RATINGS_STATE_4;
+                state.state = RIDE_RATINGS_STATE_4;
                 return;
             }
 
             loc = { nextTrackElement, nextTrackElement.element->getBaseZ() };
             tileElement = nextTrackElement.element;
-            if (loc == state.ProximityStart)
+            if (loc == state.proximityStart)
             {
-                state.State = RIDE_RATINGS_STATE_CALCULATE;
+                state.state = RIDE_RATINGS_STATE_CALCULATE;
                 return;
             }
-            state.Proximity = loc;
-            state.ProximityTrackType = tileElement->asTrack()->GetTrackType();
+            state.proximity = loc;
+            state.proximityTrackType = tileElement->asTrack()->GetTrackType();
             return;
         }
     } while (!(tileElement++)->isLastForTile());
 
-    state.State = RIDE_RATINGS_STATE_FIND_NEXT_RIDE;
+    state.state = RIDE_RATINGS_STATE_FIND_NEXT_RIDE;
 }
 
 /**
@@ -432,17 +432,17 @@ static void ride_ratings_update_state_2(RideRating::UpdateState& state)
  */
 static void ride_ratings_update_state_3(RideRating::UpdateState& state)
 {
-    auto ride = GetRide(state.CurrentRide);
+    auto ride = GetRide(state.currentRide);
     if (ride == nullptr || ride->status == RideStatus::closed)
     {
-        state.State = RIDE_RATINGS_STATE_FIND_NEXT_RIDE;
+        state.state = RIDE_RATINGS_STATE_FIND_NEXT_RIDE;
         return;
     }
 
     RideRatingsCalculate(state, *ride);
     RideRatingsCalculateValue(*ride);
 
-    state.State = RIDE_RATINGS_STATE_FIND_NEXT_RIDE;
+    state.state = RIDE_RATINGS_STATE_FIND_NEXT_RIDE;
 }
 
 /**
@@ -451,7 +451,7 @@ static void ride_ratings_update_state_3(RideRating::UpdateState& state)
  */
 static void ride_ratings_update_state_4(RideRating::UpdateState& state)
 {
-    state.State = RIDE_RATINGS_STATE_5;
+    state.state = RIDE_RATINGS_STATE_5;
     ride_ratings_begin_proximity_loop(state);
 }
 
@@ -461,20 +461,20 @@ static void ride_ratings_update_state_4(RideRating::UpdateState& state)
  */
 static void ride_ratings_update_state_5(RideRating::UpdateState& state)
 {
-    auto ride = GetRide(state.CurrentRide);
+    auto ride = GetRide(state.currentRide);
     if (ride == nullptr || ride->status == RideStatus::closed)
     {
-        state.State = RIDE_RATINGS_STATE_FIND_NEXT_RIDE;
+        state.state = RIDE_RATINGS_STATE_FIND_NEXT_RIDE;
         return;
     }
 
-    auto loc = state.Proximity;
-    TrackElemType trackType = state.ProximityTrackType;
+    auto loc = state.proximity;
+    TrackElemType trackType = state.proximityTrackType;
 
     TileElement* tileElement = MapGetFirstElementAt(loc);
     if (tileElement == nullptr)
     {
-        state.State = RIDE_RATINGS_STATE_FIND_NEXT_RIDE;
+        state.state = RIDE_RATINGS_STATE_FIND_NEXT_RIDE;
         return;
     }
     do
@@ -497,27 +497,27 @@ static void ride_ratings_update_state_5(RideRating::UpdateState& state)
             ride_ratings_score_close_proximity(state, tileElement);
 
             TrackBeginEnd trackBeginEnd;
-            if (!trackBlockGetPrevious({ state.Proximity, tileElement }, &trackBeginEnd))
+            if (!trackBlockGetPrevious({ state.proximity, tileElement }, &trackBeginEnd))
             {
-                state.State = RIDE_RATINGS_STATE_CALCULATE;
+                state.state = RIDE_RATINGS_STATE_CALCULATE;
                 return;
             }
 
             loc.x = trackBeginEnd.begin_x;
             loc.y = trackBeginEnd.begin_y;
             loc.z = trackBeginEnd.begin_z;
-            if (loc == state.ProximityStart)
+            if (loc == state.proximityStart)
             {
-                state.State = RIDE_RATINGS_STATE_CALCULATE;
+                state.state = RIDE_RATINGS_STATE_CALCULATE;
                 return;
             }
-            state.Proximity = loc;
-            state.ProximityTrackType = trackBeginEnd.begin_element->asTrack()->GetTrackType();
+            state.proximity = loc;
+            state.proximityTrackType = trackBeginEnd.begin_element->asTrack()->GetTrackType();
             return;
         }
     } while (!(tileElement++)->isLastForTile());
 
-    state.State = RIDE_RATINGS_STATE_FIND_NEXT_RIDE;
+    state.state = RIDE_RATINGS_STATE_FIND_NEXT_RIDE;
 }
 
 /**
@@ -526,17 +526,17 @@ static void ride_ratings_update_state_5(RideRating::UpdateState& state)
  */
 static void ride_ratings_begin_proximity_loop(RideRating::UpdateState& state)
 {
-    auto ride = GetRide(state.CurrentRide);
+    auto ride = GetRide(state.currentRide);
     if (ride == nullptr || ride->status == RideStatus::closed)
     {
-        state.State = RIDE_RATINGS_STATE_FIND_NEXT_RIDE;
+        state.state = RIDE_RATINGS_STATE_FIND_NEXT_RIDE;
         return;
     }
 
     const auto& rtd = ride->getRideTypeDescriptor();
     if (rtd.specialType == RtdSpecialType::maze)
     {
-        state.State = RIDE_RATINGS_STATE_CALCULATE;
+        state.state = RIDE_RATINGS_STATE_CALCULATE;
         return;
     }
 
@@ -544,26 +544,26 @@ static void ride_ratings_begin_proximity_loop(RideRating::UpdateState& state)
     {
         if (!station.start.IsNull())
         {
-            state.StationFlags &= ~RIDE_RATING_STATION_FLAG_NO_ENTRANCE;
+            state.stationFlags &= ~RIDE_RATING_STATION_FLAG_NO_ENTRANCE;
             if (station.entrance.IsNull())
             {
-                state.StationFlags |= RIDE_RATING_STATION_FLAG_NO_ENTRANCE;
+                state.stationFlags |= RIDE_RATING_STATION_FLAG_NO_ENTRANCE;
             }
 
             auto location = station.GetStart();
-            state.Proximity = location;
-            state.ProximityTrackType = TrackElemType::none;
-            state.ProximityStart = location;
+            state.proximity = location;
+            state.proximityTrackType = TrackElemType::none;
+            state.proximityStart = location;
             return;
         }
     }
 
-    state.State = RIDE_RATINGS_STATE_FIND_NEXT_RIDE;
+    state.state = RIDE_RATINGS_STATE_FIND_NEXT_RIDE;
 }
 
 static void proximity_score_increment(RideRating::UpdateState& state, int32_t type)
 {
-    state.ProximityScores[type]++;
+    state.proximityScores[type]++;
 }
 
 /**
@@ -573,7 +573,7 @@ static void proximity_score_increment(RideRating::UpdateState& state, int32_t ty
 static void ride_ratings_score_close_proximity_in_direction(
     RideRating::UpdateState& state, TileElement* inputTileElement, int32_t direction)
 {
-    auto scorePos = CoordsXY{ CoordsXY{ state.Proximity } + CoordsDirectionDelta[direction] };
+    auto scorePos = CoordsXY{ CoordsXY{ state.proximity } + CoordsDirectionDelta[direction] };
     if (!MapIsLocationValid(scorePos))
         return;
 
@@ -588,7 +588,7 @@ static void ride_ratings_score_close_proximity_in_direction(
         switch (tileElement->getType())
         {
             case TileElementType::Surface:
-                if (state.ProximityBaseHeight <= inputTileElement->baseHeight)
+                if (state.proximityBaseHeight <= inputTileElement->baseHeight)
                 {
                     if (inputTileElement->clearanceHeight <= tileElement->baseHeight)
                     {
@@ -681,11 +681,11 @@ static void ride_ratings_score_close_proximity_loops(RideRating::UpdateState& st
     auto trackType = inputTileElement->asTrack()->GetTrackType();
     if (trackType == TrackElemType::leftVerticalLoop || trackType == TrackElemType::rightVerticalLoop)
     {
-        ride_ratings_score_close_proximity_loops_helper(state, { state.Proximity, inputTileElement });
+        ride_ratings_score_close_proximity_loops_helper(state, { state.proximity, inputTileElement });
 
         int32_t direction = inputTileElement->getDirection();
         ride_ratings_score_close_proximity_loops_helper(
-            state, { CoordsXY{ state.Proximity } + CoordsDirectionDelta[direction], inputTileElement });
+            state, { CoordsXY{ state.proximity } + CoordsDirectionDelta[direction], inputTileElement });
     }
 }
 
@@ -695,13 +695,13 @@ static void ride_ratings_score_close_proximity_loops(RideRating::UpdateState& st
  */
 static void ride_ratings_score_close_proximity(RideRating::UpdateState& state, TileElement* inputTileElement)
 {
-    if (state.StationFlags & RIDE_RATING_STATION_FLAG_NO_ENTRANCE)
+    if (state.stationFlags & RIDE_RATING_STATION_FLAG_NO_ENTRANCE)
     {
         return;
     }
 
-    state.ProximityTotal++;
-    TileElement* tileElement = MapGetFirstElementAt(state.Proximity);
+    state.proximityTotal++;
+    TileElement* tileElement = MapGetFirstElementAt(state.proximity);
     if (tileElement == nullptr)
         return;
     do
@@ -713,8 +713,8 @@ static void ride_ratings_score_close_proximity(RideRating::UpdateState& state, T
         switch (tileElement->getType())
         {
             case TileElementType::Surface:
-                state.ProximityBaseHeight = tileElement->baseHeight;
-                if (tileElement->getBaseZ() == state.Proximity.z)
+                state.proximityBaseHeight = tileElement->baseHeight;
+                if (tileElement->getBaseZ() == state.proximity.z)
                 {
                     proximity_score_increment(state, PROXIMITY_SURFACE_TOUCH);
                 }
@@ -722,20 +722,20 @@ static void ride_ratings_score_close_proximity(RideRating::UpdateState& state, T
                 if (waterHeight != 0)
                 {
                     auto z = waterHeight;
-                    if (z <= state.Proximity.z)
+                    if (z <= state.proximity.z)
                     {
                         proximity_score_increment(state, PROXIMITY_WATER_OVER);
-                        if (z == state.Proximity.z)
+                        if (z == state.proximity.z)
                         {
                             proximity_score_increment(state, PROXIMITY_WATER_TOUCH);
                         }
                         z += 16;
-                        if (z == state.Proximity.z)
+                        if (z == state.proximity.z)
                         {
                             proximity_score_increment(state, PROXIMITY_WATER_LOW);
                         }
                         z += 112;
-                        if (z <= state.Proximity.z)
+                        if (z <= state.proximity.z)
                         {
                             proximity_score_increment(state, PROXIMITY_WATER_HIGH);
                         }
@@ -865,12 +865,12 @@ static void ride_ratings_score_close_proximity(RideRating::UpdateState& state, T
     ride_ratings_score_close_proximity_in_direction(state, inputTileElement, (direction - 1) & 3);
     ride_ratings_score_close_proximity_loops(state, inputTileElement);
 
-    if (trackTypeIsBrakes(state.ProximityTrackType))
-        state.AmountOfBrakes++;
-    else if (trackTypeIsBooster(state.ProximityTrackType))
+    if (trackTypeIsBrakes(state.proximityTrackType))
+        state.amountOfBrakes++;
+    else if (trackTypeIsBooster(state.proximityTrackType))
         state.amountOfBoosters++;
-    else if (trackTypeIsReverser(state.ProximityTrackType))
-        state.AmountOfReversers++;
+    else if (trackTypeIsReverser(state.proximityTrackType))
+        state.amountOfReversers++;
 }
 
 static void RideRatingsCalculate(RideRating::UpdateState& state, Ride& ride)
@@ -1203,10 +1203,10 @@ static money64 RideComputeUpkeep(RideRating::UpdateState& state, const Ride& rid
     }
 
     // Add maintenance cost for reverser track pieces
-    upkeep += 10 * state.AmountOfReversers;
+    upkeep += 10 * state.amountOfReversers;
 
     // Add maintenance cost for brake track pieces
-    upkeep += 20 * state.AmountOfBrakes;
+    upkeep += 20 * state.amountOfBrakes;
 
     // Add maintenance cost for booster track pieces
     upkeep += 80 * state.amountOfBoosters;
@@ -1377,7 +1377,7 @@ static uint32_t get_proximity_score_helper_3(uint16_t x, uint16_t resultIfNotZer
  */
 static uint32_t ride_ratings_get_proximity_score(RideRating::UpdateState& state)
 {
-    const uint16_t* scores = state.ProximityScores;
+    const uint16_t* scores = state.proximityScores;
 
     uint32_t result = 0;
     result += get_proximity_score_helper_1(scores[PROXIMITY_WATER_OVER], 60, 0x00AAAA);
@@ -2015,7 +2015,7 @@ static void RideRatingsApplyBonusTopSpinMode(RideRating::Tuple& ratings, const R
 static void RideRatingsApplyBonusReversals(
     RideRating::Tuple& ratings, const Ride& ride, RideRating::UpdateState& state, RatingsModifier modifier)
 {
-    int32_t numReversers = std::min<uint16_t>(state.AmountOfReversers, modifier.threshold);
+    int32_t numReversers = std::min<uint16_t>(state.amountOfReversers, modifier.threshold);
     RideRatingsAdd(
         ratings, numReversers * modifier.excitement, numReversers * modifier.intensity, numReversers * modifier.nausea);
 }
@@ -2171,7 +2171,7 @@ static void RideRatingsApplyRequirementUnsheltered(
 static void RideRatingsApplyRequirementReversals(
     RideRating::Tuple& ratings, const Ride& ride, RideRating::UpdateState& state, RatingsModifier modifier)
 {
-    if (state.AmountOfReversers < modifier.threshold)
+    if (state.amountOfReversers < modifier.threshold)
     {
         ratings.excitement /= modifier.excitement;
         ratings.intensity /= modifier.intensity;

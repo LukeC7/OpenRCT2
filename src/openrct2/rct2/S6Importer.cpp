@@ -1062,28 +1062,28 @@ namespace OpenRCT2::RCT2
             auto& rideRatingStates = getGameState().rideRatingUpdateStates;
             auto& dst = rideRatingStates[0];
             dst = {};
-            dst.Proximity = { src.ProximityX, src.ProximityY, src.ProximityZ };
-            dst.ProximityStart = { src.ProximityStartX, src.ProximityStartY, src.ProximityStartZ };
-            dst.CurrentRide = RCT12RideIdToOpenRCT2RideId(src.CurrentRide);
-            dst.State = src.State;
+            dst.proximity = { src.ProximityX, src.ProximityY, src.ProximityZ };
+            dst.proximityStart = { src.ProximityStartX, src.ProximityStartY, src.ProximityStartZ };
+            dst.currentRide = RCT12RideIdToOpenRCT2RideId(src.CurrentRide);
+            dst.state = src.State;
             if (src.CurrentRide < Limits::kMaxRidesInPark && _s6.Rides[src.CurrentRide].type < std::size(kRideTypeDescriptors))
             {
-                dst.ProximityTrackType = RCT2TrackTypeToOpenRCT2(
+                dst.proximityTrackType = RCT2TrackTypeToOpenRCT2(
                     src.ProximityTrackType, _s6.Rides[src.CurrentRide].type, IsFlatRide(src.CurrentRide));
             }
             else
             {
-                dst.ProximityTrackType = TrackElemType::none;
+                dst.proximityTrackType = TrackElemType::none;
             }
-            dst.ProximityBaseHeight = src.ProximityBaseHeight;
-            dst.ProximityTotal = src.ProximityTotal;
+            dst.proximityBaseHeight = src.ProximityBaseHeight;
+            dst.proximityTotal = src.ProximityTotal;
             for (size_t i = 0; i < std::size(src.ProximityScores); i++)
             {
-                dst.ProximityScores[i] = src.ProximityScores[i];
+                dst.proximityScores[i] = src.ProximityScores[i];
             }
-            dst.AmountOfBrakes = src.NumBrakes;
-            dst.AmountOfReversers = src.NumReversers;
-            dst.StationFlags = src.StationFlags;
+            dst.amountOfBrakes = src.NumBrakes;
+            dst.amountOfReversers = src.NumReversers;
+            dst.stationFlags = src.StationFlags;
         }
 
         void ImportRideMeasurements()
