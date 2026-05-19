@@ -809,7 +809,7 @@ bool Vehicle::UpdateTrackMotionForwards(const CarEntry* carEntry, const Ride& cu
             auto boosterSpeed = GetUnifiedBoosterSpeed(curRide.type, brakeSpeed) << kTrackSpeedShiftAmount;
             if (boosterSpeed > _vehicleVelocityF64E08)
             {
-                acceleration = GetRideTypeDescriptor(curRide.type).LegacyBoosterSettings.BoosterAcceleration
+                acceleration = GetRideTypeDescriptor(curRide.type).legacyBoosterSettings.boosterAcceleration
                     << kBoosterAccelerationShiftAmount;
             }
         }
@@ -821,7 +821,7 @@ bool Vehicle::UpdateTrackMotionForwards(const CarEntry* carEntry, const Ride& cu
         if ((trackType == TrackElemType::flat && curRide.getRideTypeDescriptor().flags.has(RtdFlag::hasLsmBehaviourOnFlat))
             || (trackType == TrackElemType::poweredLift))
         {
-            acceleration = GetRideTypeDescriptor(curRide.type).LegacyBoosterSettings.PoweredLiftAcceleration
+            acceleration = GetRideTypeDescriptor(curRide.type).legacyBoosterSettings.poweredLiftAcceleration
                 << kBoosterAccelerationShiftAmount;
         }
         if (trackType == TrackElemType::brakeForDrop)
@@ -885,7 +885,7 @@ bool Vehicle::UpdateTrackMotionForwards(const CarEntry* carEntry, const Ride& cu
         {
             auto nextVehiclePosition = trackLocation
                 + CoordsXYZ{ moveInfo->x, moveInfo->y,
-                             moveInfo->z + GetRideTypeDescriptor(curRide.type).Heights.VehicleZOffset };
+                             moveInfo->z + GetRideTypeDescriptor(curRide.type).heights.vehicleZOffset };
 
             bool useReverserDistance = trackSubposition == VehicleTrackSubposition::ReverserRCFrontBogie
                 && (trackType == TrackElemType::leftReverser || trackType == TrackElemType::rightReverser)
@@ -1200,7 +1200,7 @@ bool Vehicle::UpdateTrackMotionBackwards(const CarEntry* carEntry, const Ride& c
             const VehicleInfo* moveInfo = GetMoveInfo();
             auto nextVehiclePosition = trackLocation
                 + CoordsXYZ{ moveInfo->x, moveInfo->y,
-                             moveInfo->z + GetRideTypeDescriptor(curRide.type).Heights.VehicleZOffset };
+                             moveInfo->z + GetRideTypeDescriptor(curRide.type).heights.vehicleZOffset };
 
             remainingDistance += Geometry::getTranslationDistance(nextVehiclePosition - _vehicleCurPosition, false);
 

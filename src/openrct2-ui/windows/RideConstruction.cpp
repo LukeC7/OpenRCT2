@@ -270,7 +270,7 @@ namespace OpenRCT2::Ui::Windows
             _currentColourScheme = RideColourScheme::main;
             _currentSeatRotationAngle = 4;
 
-            _currentlySelectedTrack = currentRide->getRideTypeDescriptor().StartTrackPiece;
+            _currentlySelectedTrack = currentRide->getRideTypeDescriptor().startTrackPiece;
             _currentTrackPitchEnd = TrackPitch::none;
             _currentTrackRollEnd = TrackRoll::none;
             _currentTrackHasLiftHill = false;
@@ -1618,7 +1618,7 @@ namespace OpenRCT2::Ui::Windows
                 const auto& rtd = currentRide->getRideTypeDescriptor();
                 const auto& ted = GetTrackElementDescriptor(_currentlySelectedTrack.trackType);
                 stringId = ted.description;
-                if (stringId == STR_RAPIDS && rtd.Category != RideCategory::water)
+                if (stringId == STR_RAPIDS && rtd.category != RideCategory::water)
                 {
                     stringId = STR_LOG_BUMPS;
                 }
@@ -1665,7 +1665,7 @@ namespace OpenRCT2::Ui::Windows
 
             auto selectedTrackType = std::get<1>(trackElementResult);
             const auto& ted = GetTrackElementDescriptor(selectedTrackType);
-            auto availableGroups = trackDrawerDescriptor.Covered.enabledTrackGroups;
+            auto availableGroups = trackDrawerDescriptor.covered.enabledTrackGroups;
 
             if (!availableGroups.get(EnumValue(ted.definition.group)))
                 return;
@@ -1674,10 +1674,10 @@ namespace OpenRCT2::Ui::Windows
             widgets[WIDX_U_TRACK].type = WidgetType::flatBtn;
             widgets[WIDX_O_TRACK].type = WidgetType::flatBtn;
 
-            widgets[WIDX_U_TRACK].image = ImageId(trackDrawerDescriptor.Regular.icon);
-            widgets[WIDX_O_TRACK].image = ImageId(trackDrawerDescriptor.Covered.icon);
-            widgets[WIDX_U_TRACK].tooltip = trackDrawerDescriptor.Regular.tooltip;
-            widgets[WIDX_O_TRACK].tooltip = trackDrawerDescriptor.Covered.tooltip;
+            widgets[WIDX_U_TRACK].image = ImageId(trackDrawerDescriptor.regular.icon);
+            widgets[WIDX_O_TRACK].image = ImageId(trackDrawerDescriptor.covered.icon);
+            widgets[WIDX_U_TRACK].tooltip = trackDrawerDescriptor.regular.tooltip;
+            widgets[WIDX_O_TRACK].tooltip = trackDrawerDescriptor.covered.tooltip;
         }
 
         void onDraw(Drawing::RenderTarget& rt) override
@@ -1814,7 +1814,7 @@ namespace OpenRCT2::Ui::Windows
             widgets[WIDX_SLOPE_DOWN_STEEP].tooltip = STR_RIDE_CONSTRUCTION_STEEP_SLOPE_DOWN_TIP;
             widgets[WIDX_SLOPE_UP_STEEP].image = ImageId(SPR_RIDE_CONSTRUCTION_SLOPE_UP_STEEP);
             widgets[WIDX_SLOPE_UP_STEEP].tooltip = STR_RIDE_CONSTRUCTION_STEEP_SLOPE_UP_TIP;
-            if (trackDrawerDescriptor.Regular.SupportsTrackGroup(TrackGroup::reverseFreefall))
+            if (trackDrawerDescriptor.regular.SupportsTrackGroup(TrackGroup::reverseFreefall))
             {
                 widgets[WIDX_LEVEL].type = WidgetType::flatBtn;
                 widgets[WIDX_SLOPE_UP].type = WidgetType::flatBtn;
@@ -2618,7 +2618,7 @@ namespace OpenRCT2::Ui::Windows
                     if (currentRide != nullptr)
                     {
                         const auto& rtd = currentRide->getRideTypeDescriptor();
-                        if (rtd.Category != RideCategory::water)
+                        if (rtd.category != RideCategory::water)
                             trackPieceStringId = STR_LOG_BUMPS;
                     }
                 }
@@ -2781,7 +2781,7 @@ namespace OpenRCT2::Ui::Windows
             const auto& ted = GetTrackElementDescriptor(trackType);
             const auto* rideEntry = currentRide->getRideEntry();
             auto clearanceHeight = (rideEntry != nullptr) ? rideEntry->Clearance
-                                                          : currentRide->getRideTypeDescriptor().Heights.ClearanceHeight;
+                                                          : currentRide->getRideTypeDescriptor().heights.clearanceHeight;
 
             for (uint8_t i = 0; i < ted.sequenceData.numSequences; i++)
             {
@@ -2899,11 +2899,11 @@ namespace OpenRCT2::Ui::Windows
         auto* windowMgr = GetWindowManager();
 
         const auto& rtd = currentRide->getRideTypeDescriptor();
-        switch (rtd.ConstructionWindowContext)
+        switch (rtd.constructionWindowContext)
         {
-            case RideConstructionWindowContext::Maze:
+            case RideConstructionWindowContext::maze:
                 return ContextOpenWindowView(WindowView::mazeConstruction);
-            case RideConstructionWindowContext::Default:
+            case RideConstructionWindowContext::defaultContext:
                 return windowMgr->Create<RideConstructionWindow>(
                     WindowClass::rideConstruction, ScreenCoordsXY(0, 29), kWindowSize, WindowFlag::noAutoClose);
         }
@@ -5007,7 +5007,7 @@ namespace OpenRCT2::Ui::Windows
         const auto trackDrawerDescriptor = getCurrentTrackDrawerDescriptor(rtd);
         if (trackDrawerDescriptor.HasCoveredPieces() && _currentTrackAlternative.has(AlternativeTrackFlag::alternativePieces))
         {
-            auto availableGroups = trackDrawerDescriptor.Covered.enabledTrackGroups;
+            auto availableGroups = trackDrawerDescriptor.covered.enabledTrackGroups;
             const auto& ted = GetTrackElementDescriptor(trackType);
 
             auto coveredVariant = ted.alternativeType;

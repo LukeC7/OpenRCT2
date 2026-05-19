@@ -41,7 +41,7 @@ namespace OpenRCT2::Ui
             auto rideTypeId = objective.RideId;
             if (rideTypeId != kRideTypeNull && rideTypeId < RIDE_TYPE_COUNT)
             {
-                rideTypeString = GetRideTypeDescriptor(rideTypeId).Naming.Name;
+                rideTypeString = GetRideTypeDescriptor(rideTypeId).naming.Name;
             }
             ft.Add<StringId>(rideTypeString);
         }

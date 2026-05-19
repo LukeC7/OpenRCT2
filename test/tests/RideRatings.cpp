@@ -49,7 +49,7 @@ protected:
     std::string FormatRatings(const Ride& ride)
     {
         RideRating::Tuple ratings = ride.ratings;
-        auto name = std::string(ride.getRideTypeDescriptor().Name);
+        auto name = std::string(ride.getRideTypeDescriptor().name);
         std::string line = String::stdFormat(
             "%s: (%d, %d, %d)", name.c_str(), static_cast<int>(ratings.excitement), static_cast<int>(ratings.intensity),
             static_cast<int>(ratings.nausea));

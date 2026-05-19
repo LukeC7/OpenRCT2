@@ -75,7 +75,7 @@ Vehicle* CableLiftSegmentCreate(
 
     z = z * kCoordsZStep;
     current->trackLocation = { x, y, z };
-    z += ride.getRideTypeDescriptor().Heights.VehicleZOffset;
+    z += ride.getRideTypeDescriptor().heights.vehicleZOffset;
 
     current->moveTo({ 16, 16, z });
     current->SetTrackType(TrackElemType::cableLiftHill);
@@ -279,7 +279,7 @@ bool Vehicle::CableLiftUpdateTrackMotionForwards()
         const auto moveInfo = GetMoveInfo();
         auto nextVehiclePosition = CoordsXYZ{ moveInfo->x, moveInfo->y, moveInfo->z } + trackLocation;
 
-        nextVehiclePosition.z += GetRideTypeDescriptor(curRide->type).Heights.VehicleZOffset;
+        nextVehiclePosition.z += GetRideTypeDescriptor(curRide->type).heights.vehicleZOffset;
 
         remainingDistance -= Geometry::getTranslationDistance(nextVehiclePosition - _vehicleCurPosition, false);
         _vehicleCurPosition = nextVehiclePosition;
@@ -339,7 +339,7 @@ bool Vehicle::CableLiftUpdateTrackMotionBackwards()
         const auto moveInfo = GetMoveInfo();
         auto nextVehiclePosition = CoordsXYZ{ moveInfo->x, moveInfo->y, moveInfo->z } + trackLocation;
 
-        nextVehiclePosition.z += GetRideTypeDescriptor(curRide->type).Heights.VehicleZOffset;
+        nextVehiclePosition.z += GetRideTypeDescriptor(curRide->type).heights.vehicleZOffset;
 
         remainingDistance += Geometry::getTranslationDistance(nextVehiclePosition - _vehicleCurPosition, false);
 

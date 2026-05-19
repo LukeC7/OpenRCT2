@@ -1087,7 +1087,7 @@ void Vehicle::UpdateDeparting()
         case RideMode::upwardLaunch:
             if ((curRide->launchSpeed << 16) > velocity)
             {
-                acceleration = curRide->launchSpeed << rtd.BoosterSettings.AccelerationFactor;
+                acceleration = curRide->launchSpeed << rtd.boosterSettings.accelerationFactor;
             }
             break;
         case RideMode::downwardLaunch:
@@ -1317,7 +1317,7 @@ void Vehicle::CheckIfMissing()
     if (Config::Get().notifications.rideStalledVehicles)
     {
         Formatter ft;
-        ft.Add<StringId>(GetRideComponentName(GetRideTypeDescriptor(curRide->type).NameConvention.vehicle).number);
+        ft.Add<StringId>(GetRideComponentName(GetRideTypeDescriptor(curRide->type).nameConvention.vehicle).number);
 
         uint8_t vehicleIndex = 0;
         for (; vehicleIndex < curRide->numTrains; ++vehicleIndex)
@@ -1327,7 +1327,7 @@ void Vehicle::CheckIfMissing()
         vehicleIndex++;
         ft.Add<uint16_t>(vehicleIndex);
         curRide->formatNameTo(ft);
-        ft.Add<StringId>(GetRideComponentName(GetRideTypeDescriptor(curRide->type).NameConvention.station).singular);
+        ft.Add<StringId>(GetRideComponentName(GetRideTypeDescriptor(curRide->type).nameConvention.station).singular);
 
         News::AddItemToQueue(News::ItemType::ride, STR_NEWS_VEHICLE_HAS_STALLED, ride.ToUnderlying(), ft);
     }

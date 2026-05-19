@@ -790,8 +790,8 @@ namespace OpenRCT2::Drawing::LightFx
             return;
 
         const auto& rtd = GetRideTypeDescriptor(ride->type);
-        if (rtd.LightFXAddLightsMagicVehicle != nullptr)
-            rtd.LightFXAddLightsMagicVehicle(vehicle);
+        if (rtd.lightFXAddLightsMagicVehicle != nullptr)
+            rtd.lightFXAddLightsMagicVehicle(vehicle);
     }
 
     void AddKioskLights(const CoordsXY& mapPosition, const int32_t height, const uint8_t zOffset)

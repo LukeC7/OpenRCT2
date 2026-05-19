@@ -392,7 +392,7 @@ namespace OpenRCT2::Ui
                 ride->formatNameTo(ft);
 
                 const auto& rtd = ride->getRideTypeDescriptor();
-                ft.Add<StringId>(GetRideComponentName(rtd.NameConvention.station).capitalised);
+                ft.Add<StringId>(GetRideComponentName(rtd.nameConvention.station).capitalised);
 
                 StationIndex::UnderlyingType stationIndex;
                 if (tileElement->getType() == TileElementType::Entrance)

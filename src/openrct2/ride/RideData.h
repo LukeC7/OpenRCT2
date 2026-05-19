@@ -56,113 +56,113 @@ struct RideComponentName
     StringId singular;
     StringId plural;
     StringId capitalised;
-    StringId capitalised_plural;
+    StringId capitalisedPlural;
     StringId count;
-    StringId count_plural;
+    StringId countPlural;
     StringId number;
 };
 
 enum class RideComponentType
 {
-    Train,
-    Boat,
-    Track,
-    DockingPlatform,
-    Station,
-    Car,
-    Building,
-    Structure,
-    Ship,
-    Cabin,
-    Wheel,
-    Ring,
-    Player,
-    Course,
-    Count
+    train,
+    boat,
+    track,
+    dockingPlatform,
+    station,
+    car,
+    building,
+    structure,
+    ship,
+    cabin,
+    wheel,
+    ring,
+    player,
+    course,
+    count
 };
 
 enum class RideColourKey : uint8_t
 {
-    Ride,
-    Food,
-    Drink,
-    Shop,
-    InfoKiosk,
-    FirstAid,
-    CashMachine,
-    Toilets
+    ride,
+    food,
+    drink,
+    shop,
+    infoKiosk,
+    firstAid,
+    cashMachine,
+    toilets
 };
 
 enum class TrackDesignCreateMode : uint_fast8_t
 {
-    Default,
-    Maze
+    defaultMode,
+    maze
 };
 
 enum class RatingsCalculationType : uint8_t
 {
-    Normal,
-    FlatRide,
-    Stall,
+    normal,
+    flatRide,
+    stall,
 };
 
 enum class RatingsModifierType : uint8_t
 {
-    NoModifier,
+    noModifier,
     // General Rating Bonuses
-    BonusLength,
-    BonusSynchronisation,
-    BonusTrainLength,
-    BonusMaxSpeed,
-    BonusAverageSpeed,
-    BonusDuration,
-    BonusGForces,
-    BonusTurns,
-    BonusDrops,
-    BonusSheltered,
-    BonusProximity,
-    BonusScenery,
-    BonusRotations,
-    BonusOperationOption,
-    BonusReversedTrains,
+    bonusLength,
+    bonusSynchronisation,
+    bonusTrainLength,
+    bonusMaxSpeed,
+    bonusAverageSpeed,
+    bonusDuration,
+    bonusGForces,
+    bonusTurns,
+    bonusDrops,
+    bonusSheltered,
+    bonusProximity,
+    bonusScenery,
+    bonusRotations,
+    bonusOperationOption,
+    bonusReversedTrains,
     // Ride-specific Rating Bonuses
-    BonusGoKartRace,
-    BonusTowerRide,
-    BonusRotoDrop,
-    BonusMazeSize,
-    BonusBoatHireNoCircuit,
-    BonusSlideUnlimitedRides,
-    BonusMotionSimulatorMode,
-    Bonus3DCinemaMode,
-    BonusTopSpinMode,
+    bonusGoKartRace,
+    bonusTowerRide,
+    bonusRotoDrop,
+    bonusMazeSize,
+    bonusBoatHireNoCircuit,
+    bonusSlideUnlimitedRides,
+    bonusMotionSimulatorMode,
+    bonus3DCinemaMode,
+    bonusTopSpinMode,
     // Number of reversals BONUS for reverser coaster
-    BonusReversals,
+    bonusReversals,
     // Number of hole BONUS for mini golf
-    BonusHoles,
+    bonusHoles,
     // Number of cars bonus for dodgems/flying saucers
-    BonusNumTrains,
+    bonusNumTrains,
     // Bonus for launched freefall in downward launch mode
-    BonusDownwardLaunch,
+    bonusDownwardLaunch,
     // Bonus with further mode-dependent logic for LF
-    BonusLaunchedFreefallSpecial,
+    bonusLaunchedFreefallSpecial,
     // General Rating Requirements
-    RequirementLength,
-    RequirementDropHeight,
-    RequirementNumDrops,
-    RequirementMaxSpeed,
-    RequirementNegativeGs,
-    RequirementLateralGs,
-    RequirementInversions,
-    RequirementUnsheltered,
+    requirementLength,
+    requirementDropHeight,
+    requirementNumDrops,
+    requirementMaxSpeed,
+    requirementNegativeGs,
+    requirementLateralGs,
+    requirementInversions,
+    requirementUnsheltered,
     // Number of reversals REQUIREMENT for reverser coaster
-    RequirementReversals,
+    requirementReversals,
     // Number of hole REQUIREMENT for mini golf
-    RequirementHoles,
+    requirementHoles,
     // 2 Station requirement for Chairlift
-    RequirementStations,
+    requirementStations,
     // Water section requirement for Water Coaster
-    RequirementSplashdown,
-    PenaltyLateralGs,
+    requirementSplashdown,
+    penaltyLateralGs,
 };
 
 struct RideNameConvention
@@ -174,59 +174,59 @@ struct RideNameConvention
 
 struct RideBuildCost
 {
-    money64 TrackPrice; // Cost of a single straight piece of track
-    money64 SupportPrice;
-    uint8_t PriceEstimateMultiplier;
+    money64 trackPrice; // Cost of a single straight piece of track
+    money64 supportPrice;
+    uint8_t priceEstimateMultiplier;
 };
 
 struct RideHeights
 {
-    uint8_t MaxHeight;
-    uint8_t ClearanceHeight;
-    int8_t VehicleZOffset;
-    uint8_t PlatformHeight;
+    uint8_t maxHeight;
+    uint8_t clearanceHeight;
+    int8_t vehicleZOffset;
+    uint8_t platformHeight;
 };
 
 struct RideLiftData
 {
-    OpenRCT2::Audio::SoundId sound_id;
-    uint8_t minimum_speed;
-    uint8_t maximum_speed;
+    OpenRCT2::Audio::SoundId soundId;
+    uint8_t minimumSpeed;
+    uint8_t maximumSpeed;
 };
 
 struct RideColourPreview
 {
-    uint32_t Track;
-    uint32_t Supports;
+    uint32_t track;
+    uint32_t supports;
 };
 
 struct RideOperatingSettings
 {
-    uint8_t MinValue;
-    uint8_t MaxValue;
-    uint8_t OperatingSettingMultiplier = 1; // Used for the Ride window, cosmetic only.
+    uint8_t minValue;
+    uint8_t maxValue;
+    uint8_t operatingSettingMultiplier = 1; // Used for the Ride window, cosmetic only.
 };
 
 struct RideTrackSpeedSettings
 {
-    int8_t BrakesMaxSpeed = 30;
-    int8_t BoosterMaxSpeed = 30;
+    int8_t brakesMaxSpeed = 30;
+    int8_t boosterMaxSpeed = 30;
 };
 
 struct RideBoosterSettings
 {
-    uint8_t PoweredLiftAcceleration = 0;
-    uint8_t BoosterAcceleration = 0;
-    uint8_t AccelerationFactor = 12; // the amount to right-shift the launch speed for powered launch from a station
+    uint8_t poweredLiftAcceleration = 0;
+    uint8_t boosterAcceleration = 0;
+    uint8_t accelerationFactor = 12; // the amount to right-shift the launch speed for powered launch from a station
 };
 
 struct RideLegacyBoosterSettings
 // These values that must be kept for backwards compatibility. New ride types should set the acceleration values equal to
 // BoosterSettings' and leave BoosterSpeedFactor at default.
 {
-    uint8_t PoweredLiftAcceleration = 0; // PoweredLiftAcceleration value before unified-speed update
-    uint8_t BoosterAcceleration = 0;     // BoosterAcceleration value before unified-speed update
-    int8_t BoosterSpeedFactor = 2; // Multiplier representing how much to multiply booster speed by, scaled to 2x the final
+    uint8_t poweredLiftAcceleration = 0; // PoweredLiftAcceleration value before unified-speed update
+    uint8_t boosterAcceleration = 0;     // BoosterAcceleration value before unified-speed update
+    int8_t boosterSpeedFactor = 2; // Multiplier representing how much to multiply booster speed by, scaled to 2x the final
                                    // multiplier.
 };
 
@@ -243,13 +243,13 @@ constexpr int8_t kDynamicRideShelterRating = -1;
 
 struct RideRatingsDescriptor
 {
-    RatingsCalculationType Type;
-    OpenRCT2::RideRating::Tuple BaseRatings;
-    uint8_t Unreliability;
+    RatingsCalculationType type;
+    OpenRCT2::RideRating::Tuple baseRatings;
+    uint8_t unreliability;
     // Used for rides with a set sheltered 8ths value (kDynamicRideShelterRating = normal calculation)
-    int8_t RideShelter;
-    bool RelaxRequirementsIfInversions;
-    RatingsModifier Modifiers[32];
+    int8_t rideShelter;
+    bool relaxRequirementsIfInversions;
+    RatingsModifier modifiers[32];
 };
 
 struct UpkeepCostsDescriptor
@@ -261,16 +261,16 @@ struct UpkeepCostsDescriptor
      *
      * Data generation script: https://gist.github.com/kevinburke/6bcf4a8fcc95faad7bac
      */
-    money64 BaseCost;
+    money64 baseCost;
     /** rct2: 0x0097E3AC */
-    uint8_t TrackLengthMultiplier;
-    money64 CostPerTrackPiece;
+    uint8_t trackLengthMultiplier;
+    money64 costPerTrackPiece;
     /** rct2: 0x0097E3B4 */
-    money64 CostPerTrain;
+    money64 costPerTrain;
     /** rct2: 0x0097E3B6 */
-    money64 CostPerCar;
+    money64 costPerCar;
     /** rct2: 0x0097E3B8 */
-    money64 CostPerStation;
+    money64 costPerStation;
 };
 
 using RideTrackGroups = OpenRCT2::BitSet<EnumValue(OpenRCT2::TrackGroup::count)>;
@@ -288,8 +288,8 @@ using SpecialElementRatingAdjustmentFunc = void (*)(const Ride& ride, int32_t& e
 using UpdateRotatingFunction = void (*)(Vehicle& vehicle);
 enum class RideConstructionWindowContext : uint8_t
 {
-    Default,
-    Maze,
+    defaultContext,
+    maze,
 };
 
 struct TrackDrawerEntry
@@ -311,21 +311,21 @@ struct TrackDrawerEntry
 
 struct TrackDrawerDescriptor
 {
-    TrackDrawerEntry Regular{};
-    TrackDrawerEntry Covered{};
+    TrackDrawerEntry regular{};
+    TrackDrawerEntry covered{};
 
     constexpr TrackDrawerDescriptor()
     {
     }
 
     constexpr TrackDrawerDescriptor(TrackDrawerEntry function)
-        : Regular(function)
+        : regular(function)
     {
     }
 
     constexpr TrackDrawerDescriptor(TrackDrawerEntry entryRegular, TrackDrawerEntry entryCovered)
-        : Regular(entryRegular)
-        , Covered(entryCovered)
+        : regular(entryRegular)
+        , covered(entryCovered)
     {
     }
 
@@ -493,71 +493,71 @@ constexpr RtdFlags kRtdFlagsCommonCoasterNonAlt = { RtdFlag::showInTrackDesigner
 
 struct RideTypeDescriptor
 {
-    RideCategory Category{};
+    RideCategory category{};
     /** rct2: 0x0097CC68 */
-    OpenRCT2::TrackElemType StartTrackPiece{};
-    TrackDrawerDescriptor TrackPaintFunctions{};
-    TrackDrawerDescriptor InvertedTrackPaintFunctions{};
+    OpenRCT2::TrackElemType startTrackPiece{};
+    TrackDrawerDescriptor trackPaintFunctions{};
+    TrackDrawerDescriptor invertedTrackPaintFunctions{};
     RtdFlags flags{};
     /** rct2: 0x0097C8AC */
-    uint64_t RideModes{};
-    RideMode DefaultMode{};
+    uint64_t rideModes{};
+    RideMode defaultMode{};
     /** rct2: 0x0097CF40 */
-    RideOperatingSettings OperatingSettings{};
-    RideTrackSpeedSettings TrackSpeedSettings{};
-    RideBoosterSettings BoosterSettings{};
-    RideLegacyBoosterSettings LegacyBoosterSettings{};
-    RideNaming Naming{};
-    RideNameConvention NameConvention{};
+    RideOperatingSettings operatingSettings{};
+    RideTrackSpeedSettings trackSpeedSettings{};
+    RideBoosterSettings boosterSettings{};
+    RideLegacyBoosterSettings legacyBoosterSettings{};
+    RideNaming naming{};
+    RideNameConvention nameConvention{};
     FlagHolder<uint8_t, Breakdown> availableBreakdowns{};
     /** rct2: 0x0097D218 */
-    RideHeights Heights{};
-    uint8_t MaxMass{};
+    RideHeights heights{};
+    uint8_t maxMass{};
     /** rct2: 0x0097D7C8, 0x0097D7C9, 0x0097D7CA */
-    RideLiftData LiftData{};
+    RideLiftData liftData{};
     // rct2: 0x0097CD1E
-    OpenRCT2::RideRating::Tuple RatingsMultipliers{};
-    UpkeepCostsDescriptor UpkeepCosts{};
+    OpenRCT2::RideRating::Tuple ratingsMultipliers{};
+    UpkeepCostsDescriptor upkeepCosts{};
     // rct2: 0x0097DD78
-    RideBuildCost BuildCosts{};
-    money64 DefaultPrices[OpenRCT2::RCT2::ObjectLimits::kMaxShopItemsPerRideEntry]{};
-    std::string_view DefaultMusic{};
+    RideBuildCost buildCosts{};
+    money64 defaultPrices[OpenRCT2::RCT2::ObjectLimits::kMaxShopItemsPerRideEntry]{};
+    std::string_view defaultMusic{};
     /** rct2: 0x0097D7CB */
-    ShopItemIndex PhotoItem{};
+    ShopItemIndex photoItem{};
     /** rct2: 0x0097D21E */
-    uint8_t BonusValue{};
-    TrackColourPresetList ColourPresets{};
-    RideColourPreview ColourPreview{};
-    RideColourKey ColourKey{};
+    uint8_t bonusValue{};
+    TrackColourPresetList colourPresets{};
+    RideColourPreview colourPreview{};
+    RideColourKey colourKey{};
 
     // json name lookup
-    std::string_view Name{};
+    std::string_view name{};
 
-    RideRatingsDescriptor RatingsData{};
+    RideRatingsDescriptor ratingsData{};
 
-    UpdateRotatingFunction UpdateRotating = UpdateRotatingDefault;
+    UpdateRotatingFunction updateRotating = UpdateRotatingDefault;
 
-    LightFXAddLightsMagicVehicleFunction LightFXAddLightsMagicVehicle = nullptr;
-    StartRideMusicFunction StartRideMusic = OpenRCT2::RideAudio::DefaultStartRideMusicChannel;
+    LightFXAddLightsMagicVehicleFunction lightFXAddLightsMagicVehicle = nullptr;
+    StartRideMusicFunction startRideMusic = OpenRCT2::RideAudio::DefaultStartRideMusicChannel;
 
-    TrackDesignCreateMode DesignCreateMode = TrackDesignCreateMode::Default;
+    TrackDesignCreateMode designCreateMode = TrackDesignCreateMode::defaultMode;
 
-    RideMusicUpdateFunction MusicUpdateFunction = DefaultMusicUpdate;
-    RideClassification Classification = RideClassification::ride;
+    RideMusicUpdateFunction musicUpdateFunction = DefaultMusicUpdate;
+    RideClassification classification = RideClassification::ride;
 
-    PeepUpdateRideLeaveEntranceFunc UpdateLeaveEntrance = OpenRCT2::PeepUpdateRideLeaveEntranceDefault;
-    SpecialElementRatingAdjustmentFunc SpecialElementRatingAdjustment = SpecialTrackElementRatingsAjustment_Default;
+    PeepUpdateRideLeaveEntranceFunc updateLeaveEntrance = OpenRCT2::PeepUpdateRideLeaveEntranceDefault;
+    SpecialElementRatingAdjustmentFunc specialElementRatingAdjustment = SpecialTrackElementRatingsAjustment_Default;
 
-    RideLocationFunction GetGuestWaypointLocation = OpenRCT2::GetGuestWaypointLocationDefault;
+    RideLocationFunction getGuestWaypointLocation = OpenRCT2::GetGuestWaypointLocationDefault;
 
-    RideConstructionWindowContext ConstructionWindowContext = RideConstructionWindowContext::Default;
-    RideUpdateFunction RideUpdate = nullptr;
+    RideConstructionWindowContext constructionWindowContext = RideConstructionWindowContext::defaultContext;
+    RideUpdateFunction rideUpdate = nullptr;
 
-    RideUpdateMeasurementsSpecialElementsFunc UpdateMeasurementsSpecialElements = RideUpdateMeasurementsSpecialElements_Default;
+    RideUpdateMeasurementsSpecialElementsFunc updateMeasurementsSpecialElements = RideUpdateMeasurementsSpecialElements_Default;
 
-    MusicTrackOffsetLengthFunc MusicTrackOffsetLength = OpenRCT2::RideAudio::RideMusicGetTrackOffsetLength_Default;
+    MusicTrackOffsetLengthFunc musicTrackOffsetLength = OpenRCT2::RideAudio::RideMusicGetTrackOffsetLength_Default;
 
-    UpdateRideApproachVehicleWaypointsFunction UpdateRideApproachVehicleWaypoints = OpenRCT2::
+    UpdateRideApproachVehicleWaypointsFunction updateRideApproachVehicleWaypoints = OpenRCT2::
         UpdateRideApproachVehicleWaypointsDefault;
     RtdSpecialType specialType = RtdSpecialType::none;
 
@@ -634,52 +634,52 @@ extern const StringId kRideModeNames[EnumValue(RideMode::count)];
 // clang-format off
 constexpr RideTypeDescriptor kDummyRTD =
 {
-    .Category = RideCategory::none,
-    .StartTrackPiece = OpenRCT2::TrackElemType::endStation,
-    .TrackPaintFunctions = {},
-    .InvertedTrackPaintFunctions = {},
+    .category = RideCategory::none,
+    .startTrackPiece = OpenRCT2::TrackElemType::endStation,
+    .trackPaintFunctions = {},
+    .invertedTrackPaintFunctions = {},
     .flags = { RtdFlag::isDummyType },
-    .RideModes = EnumsToFlags(RideMode::continuousCircuit),
-    .DefaultMode = RideMode::continuousCircuit,
-    .OperatingSettings = {},
-    .TrackSpeedSettings = {},
-    .BoosterSettings = {},
-    .LegacyBoosterSettings = {},
-    .Naming = { STR_UNKNOWN_RIDE, STR_RIDE_DESCRIPTION_UNKNOWN },
-    .NameConvention = { RideComponentType::Train, RideComponentType::Track, RideComponentType::Station },
+    .rideModes = EnumsToFlags(RideMode::continuousCircuit),
+    .defaultMode = RideMode::continuousCircuit,
+    .operatingSettings = {},
+    .trackSpeedSettings = {},
+    .boosterSettings = {},
+    .legacyBoosterSettings = {},
+    .naming = { STR_UNKNOWN_RIDE, STR_RIDE_DESCRIPTION_UNKNOWN },
+    .nameConvention = { RideComponentType::train, RideComponentType::track, RideComponentType::station },
     .availableBreakdowns = {},
-    .Heights = { 12, 64, 0, 0, },
-    .MaxMass = 255,
-    .LiftData = { OpenRCT2::Audio::SoundId::null, 5, 5 },
-    .RatingsMultipliers = { 0, 0, 0 },
-    .UpkeepCosts = { 50, 1, 0, 0, 0, 0 },
-    .BuildCosts = { 0.00_GBP, 0.00_GBP, 1 },
-    .DefaultPrices = { 20, 20 },
-    .DefaultMusic = kMusicObjectGentle,
-    .PhotoItem = ShopItem::photo,
-    .BonusValue = 0,
-    .ColourPresets = kDefaultFlatRideColourPreset,
-    .ColourPreview = { kImageIndexUndefined, kImageIndexUndefined },
-    .ColourKey = RideColourKey::Ride,
-    .Name = "invalid",
-	.RatingsData =
+    .heights = { 12, 64, 0, 0, },
+    .maxMass = 255,
+    .liftData = { OpenRCT2::Audio::SoundId::null, 5, 5 },
+    .ratingsMultipliers = { 0, 0, 0 },
+    .upkeepCosts = { 50, 1, 0, 0, 0, 0 },
+    .buildCosts = { 0.00_GBP, 0.00_GBP, 1 },
+    .defaultPrices = { 20, 20 },
+    .defaultMusic = kMusicObjectGentle,
+    .photoItem = ShopItem::photo,
+    .bonusValue = 0,
+    .colourPresets = kDefaultFlatRideColourPreset,
+    .colourPreview = { kImageIndexUndefined, kImageIndexUndefined },
+    .colourKey = RideColourKey::ride,
+    .name = "invalid",
+	.ratingsData =
     {
-        RatingsCalculationType::FlatRide,
+        RatingsCalculationType::flatRide,
         { OpenRCT2::RideRating::make(1, 00), OpenRCT2::RideRating::make(1, 00), OpenRCT2::RideRating::make(1, 00) },
         1,
         -1,
         false,
         {
-            { RatingsModifierType::NoModifier, 0, 0, 0, 0 },
+            { RatingsModifierType::noModifier, 0, 0, 0, 0 },
         },
     },
-    .UpdateRotating = UpdateRotatingDefault,
-    .LightFXAddLightsMagicVehicle = nullptr,
-    .StartRideMusic = OpenRCT2::RideAudio::DefaultStartRideMusicChannel,
-    .DesignCreateMode = TrackDesignCreateMode::Default,
-    .MusicUpdateFunction = DefaultMusicUpdate,
-    .Classification = RideClassification::ride,
-    .UpdateLeaveEntrance = OpenRCT2::PeepUpdateRideLeaveEntranceDefault,
+    .updateRotating = UpdateRotatingDefault,
+    .lightFXAddLightsMagicVehicle = nullptr,
+    .startRideMusic = OpenRCT2::RideAudio::DefaultStartRideMusicChannel,
+    .designCreateMode = TrackDesignCreateMode::defaultMode,
+    .musicUpdateFunction = DefaultMusicUpdate,
+    .classification = RideClassification::ride,
+    .updateLeaveEntrance = OpenRCT2::PeepUpdateRideLeaveEntranceDefault,
 };
 // clang-format on
 

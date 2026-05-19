@@ -389,12 +389,12 @@ namespace OpenRCT2::Ui::Windows
                 }
                 else if (gameState.researchNextItem->flags & RESEARCH_ENTRY_FLAG_FIRST_OF_TYPE)
                 {
-                    ft.Add<StringId>(rtd.Naming.Name);
+                    ft.Add<StringId>(rtd.naming.Name);
                 }
                 else
                 {
                     ft.Add<StringId>(gameState.researchNextItem->getName());
-                    ft.Add<StringId>(rtd.Naming.Name);
+                    ft.Add<StringId>(rtd.naming.Name);
                     label = STR_RESEARCH_TYPE_LABEL_VEHICLE;
                 }
             }
@@ -449,12 +449,12 @@ namespace OpenRCT2::Ui::Windows
                 }
                 else if (gameState.researchLastItem->flags & RESEARCH_ENTRY_FLAG_FIRST_OF_TYPE)
                 {
-                    ft.Add<StringId>(rtd.Naming.Name);
+                    ft.Add<StringId>(rtd.naming.Name);
                 }
                 else
                 {
                     ft.Add<StringId>(gameState.researchLastItem->getName());
-                    ft.Add<StringId>(rtd.Naming.Name);
+                    ft.Add<StringId>(rtd.naming.Name);
                     lastDevelopmentFormat = STR_RESEARCH_VEHICLE_LABEL;
                 }
             }

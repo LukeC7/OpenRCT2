@@ -680,7 +680,7 @@ namespace OpenRCT2::Ui::Windows
                 if (rideType == kRideTypeNull)
                     continue;
 
-                if (EnumValue(GetRideTypeDescriptor(rideType).Category) != currentCategory)
+                if (EnumValue(GetRideTypeDescriptor(rideType).category) != currentCategory)
                     continue;
 
                 nextListItem = IterateOverRideType(rideType, nextListItem, listEnd);
@@ -980,11 +980,11 @@ namespace OpenRCT2::Ui::Windows
             if (!(getGameState().park.flags & PARK_FLAGS_NO_MONEY))
             {
                 // Get price of ride
-                auto startPieceId = GetRideTypeDescriptor(item.Type).StartTrackPiece;
-                money64 price = GetRideTypeDescriptor(item.Type).BuildCosts.TrackPrice;
+                auto startPieceId = GetRideTypeDescriptor(item.Type).startTrackPiece;
+                money64 price = GetRideTypeDescriptor(item.Type).buildCosts.trackPrice;
                 const auto& ted = GetTrackElementDescriptor(startPieceId);
                 price *= ted.priceModifier;
-                price = (price >> 16) * GetRideTypeDescriptor(item.Type).BuildCosts.PriceEstimateMultiplier;
+                price = (price >> 16) * GetRideTypeDescriptor(item.Type).buildCosts.priceEstimateMultiplier;
 
                 //
                 StringId stringId = STR_NEW_RIDE_COST;
@@ -1131,6 +1131,6 @@ namespace OpenRCT2::Ui::Windows
             return;
 
         auto rideTypeIndex = rideEntry->GetFirstNonNullRideType();
-        w->setPage(EnumValue(GetRideTypeDescriptor(rideTypeIndex).Category));
+        w->setPage(EnumValue(GetRideTypeDescriptor(rideTypeIndex).category));
     }
 } // namespace OpenRCT2::Ui::Windows

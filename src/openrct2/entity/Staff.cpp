@@ -1326,7 +1326,7 @@ namespace OpenRCT2
             auto newZ = ride->getStation(CurrentRideStation).GetBaseZ();
             if (delta_y < 20)
             {
-                newZ += ride->getRideTypeDescriptor().Heights.PlatformHeight;
+                newZ += ride->getRideTypeDescriptor().heights.platformHeight;
             }
 
             moveTo({ loc.value(), newZ });
@@ -1433,7 +1433,7 @@ namespace OpenRCT2
             auto newZ = ride->getStation(CurrentRideStation).GetBaseZ();
             if (delta_y < 20)
             {
-                newZ += ride->getRideTypeDescriptor().Heights.PlatformHeight;
+                newZ += ride->getRideTypeDescriptor().heights.platformHeight;
             }
 
             moveTo({ loc.value(), newZ });
@@ -2586,7 +2586,7 @@ namespace OpenRCT2
             auto stationHeight = ride.getStation(CurrentRideStation).GetBaseZ();
             if (xy_distance >= 16)
             {
-                stationHeight += ride.getRideTypeDescriptor().Heights.PlatformHeight;
+                stationHeight += ride.getRideTypeDescriptor().heights.platformHeight;
             }
 
             moveTo({ loc.value(), stationHeight });

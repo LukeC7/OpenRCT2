@@ -875,152 +875,152 @@ static void ride_ratings_score_close_proximity(RideRating::UpdateState& state, T
 
 static void RideRatingsCalculate(RideRating::UpdateState& state, Ride& ride)
 {
-    const auto& rrd = ride.getRideTypeDescriptor().RatingsData;
+    const auto& rrd = ride.getRideTypeDescriptor().ratingsData;
 
-    switch (rrd.Type)
+    switch (rrd.type)
     {
-        case RatingsCalculationType::Normal:
+        case RatingsCalculationType::normal:
             if (!ride.flags.has(RideFlag::tested))
                 return;
             break;
-        case RatingsCalculationType::FlatRide:
+        case RatingsCalculationType::flatRide:
             ride.flags.set(RideFlag::tested, RideFlag::noRawStats);
             break;
-        case RatingsCalculationType::Stall:
+        case RatingsCalculationType::stall:
             ride.upkeepCost = RideComputeUpkeep(state, ride);
             ride.windowInvalidateFlags.set(RideInvalidateFlag::income);
             // Exit ratings
             return;
     }
 
-    ride.unreliabilityFactor = rrd.Unreliability;
+    ride.unreliabilityFactor = rrd.unreliability;
     SetUnreliabilityFactor(ride);
 
     const auto shelteredEighths = GetNumOfShelteredEighths(ride);
-    ride.shelteredEighths = (rrd.RideShelter == kDynamicRideShelterRating) ? shelteredEighths.TotalShelteredEighths
-                                                                           : rrd.RideShelter;
+    ride.shelteredEighths = (rrd.rideShelter == kDynamicRideShelterRating) ? shelteredEighths.TotalShelteredEighths
+                                                                           : rrd.rideShelter;
 
-    RideRating::Tuple ratings = rrd.BaseRatings;
+    RideRating::Tuple ratings = rrd.baseRatings;
     // Apply Modifiers
-    for (const auto& modifier : rrd.Modifiers)
+    for (const auto& modifier : rrd.modifiers)
     {
         switch (modifier.type)
         {
-            case RatingsModifierType::BonusLength:
+            case RatingsModifierType::bonusLength:
                 RideRatingsApplyBonusLength(ratings, ride, modifier);
                 break;
-            case RatingsModifierType::BonusSynchronisation:
+            case RatingsModifierType::bonusSynchronisation:
                 RideRatingsApplyBonusSynchronisation(ratings, ride, modifier);
                 break;
-            case RatingsModifierType::BonusTrainLength:
+            case RatingsModifierType::bonusTrainLength:
                 RideRatingsApplyBonusTrainLength(ratings, ride, modifier);
                 break;
-            case RatingsModifierType::BonusMaxSpeed:
+            case RatingsModifierType::bonusMaxSpeed:
                 RideRatingsApplyBonusMaxSpeed(ratings, ride, modifier);
                 break;
-            case RatingsModifierType::BonusAverageSpeed:
+            case RatingsModifierType::bonusAverageSpeed:
                 RideRatingsApplyBonusAverageSpeed(ratings, ride, modifier);
                 break;
-            case RatingsModifierType::BonusDuration:
+            case RatingsModifierType::bonusDuration:
                 RideRatingsApplyBonusDuration(ratings, ride, modifier);
                 break;
-            case RatingsModifierType::BonusGForces:
+            case RatingsModifierType::bonusGForces:
                 RideRatingsApplyBonusGForces(ratings, ride, modifier);
                 break;
-            case RatingsModifierType::BonusTurns:
+            case RatingsModifierType::bonusTurns:
                 RideRatingsApplyBonusTurns(ratings, ride, modifier);
                 break;
-            case RatingsModifierType::BonusDrops:
+            case RatingsModifierType::bonusDrops:
                 RideRatingsApplyBonusDrops(ratings, ride, modifier);
                 break;
-            case RatingsModifierType::BonusSheltered:
+            case RatingsModifierType::bonusSheltered:
                 RideRatingsApplyBonusSheltered(ratings, ride, modifier);
                 break;
-            case RatingsModifierType::BonusProximity:
+            case RatingsModifierType::bonusProximity:
                 RideRatingsApplyBonusProximity(ratings, ride, state, modifier);
                 break;
-            case RatingsModifierType::BonusScenery:
+            case RatingsModifierType::bonusScenery:
                 RideRatingsApplyBonusScenery(ratings, ride, modifier);
                 break;
-            case RatingsModifierType::BonusRotations:
+            case RatingsModifierType::bonusRotations:
                 RideRatingsApplyBonusRotations(ratings, ride, modifier);
                 break;
-            case RatingsModifierType::BonusOperationOption:
+            case RatingsModifierType::bonusOperationOption:
                 RideRatingsApplyBonusOperationOption(ratings, ride, modifier);
                 break;
-            case RatingsModifierType::BonusReversedTrains:
+            case RatingsModifierType::bonusReversedTrains:
                 RideRatingsApplyBonusReversedTrains(ratings, ride, modifier);
                 break;
-            case RatingsModifierType::BonusGoKartRace:
+            case RatingsModifierType::bonusGoKartRace:
                 RideRatingsApplyBonusGoKartRace(ratings, ride, modifier);
                 break;
-            case RatingsModifierType::BonusTowerRide:
+            case RatingsModifierType::bonusTowerRide:
                 RideRatingsApplyBonusTowerRide(ratings, ride, modifier);
                 break;
-            case RatingsModifierType::BonusRotoDrop:
+            case RatingsModifierType::bonusRotoDrop:
                 RideRatingsApplyBonusRotoDrop(ratings, ride);
                 break;
-            case RatingsModifierType::BonusMazeSize:
+            case RatingsModifierType::bonusMazeSize:
                 RideRatingsApplyBonusMazeSize(ratings, ride, modifier);
                 break;
-            case RatingsModifierType::BonusBoatHireNoCircuit:
+            case RatingsModifierType::bonusBoatHireNoCircuit:
                 RideRatingsApplyBonusBoatHireNoCircuit(ratings, ride, modifier);
                 break;
-            case RatingsModifierType::BonusSlideUnlimitedRides:
+            case RatingsModifierType::bonusSlideUnlimitedRides:
                 RideRatingsApplyBonusSlideUnlimitedRides(ratings, ride, modifier);
                 break;
-            case RatingsModifierType::BonusMotionSimulatorMode:
+            case RatingsModifierType::bonusMotionSimulatorMode:
                 RideRatingsApplyBonusMotionSimulatorMode(ratings, ride, modifier);
                 break;
-            case RatingsModifierType::Bonus3DCinemaMode:
+            case RatingsModifierType::bonus3DCinemaMode:
                 RideRatingsApplyBonus3DCinemaMode(ratings, ride, modifier);
                 break;
-            case RatingsModifierType::BonusTopSpinMode:
+            case RatingsModifierType::bonusTopSpinMode:
                 RideRatingsApplyBonusTopSpinMode(ratings, ride, modifier);
                 break;
-            case RatingsModifierType::BonusReversals:
+            case RatingsModifierType::bonusReversals:
                 RideRatingsApplyBonusReversals(ratings, ride, state, modifier);
                 break;
-            case RatingsModifierType::BonusHoles:
+            case RatingsModifierType::bonusHoles:
                 RideRatingsApplyBonusHoles(ratings, ride, modifier);
                 break;
-            case RatingsModifierType::BonusNumTrains:
+            case RatingsModifierType::bonusNumTrains:
                 RideRatingsApplyBonusNumTrains(ratings, ride, modifier);
                 break;
-            case RatingsModifierType::BonusDownwardLaunch:
+            case RatingsModifierType::bonusDownwardLaunch:
                 RideRatingsApplyBonusDownwardLaunch(ratings, ride, modifier);
                 break;
-            case RatingsModifierType::BonusLaunchedFreefallSpecial:
+            case RatingsModifierType::bonusLaunchedFreefallSpecial:
                 RideRatingsApplyBonusLaunchedFreefallSpecial(ratings, ride, state, modifier);
                 break;
-            case RatingsModifierType::RequirementLength:
+            case RatingsModifierType::requirementLength:
                 RideRatingsApplyRequirementLength(ratings, ride, modifier);
                 break;
-            case RatingsModifierType::RequirementMaxSpeed:
+            case RatingsModifierType::requirementMaxSpeed:
                 RideRatingsApplyRequirementMaxSpeed(ratings, ride, modifier);
                 break;
-            case RatingsModifierType::RequirementLateralGs:
+            case RatingsModifierType::requirementLateralGs:
                 RideRatingsApplyRequirementLateralGs(ratings, ride, modifier);
                 break;
-            case RatingsModifierType::RequirementInversions:
+            case RatingsModifierType::requirementInversions:
                 RideRatingsApplyRequirementInversions(ratings, ride, modifier);
                 break;
-            case RatingsModifierType::RequirementUnsheltered:
+            case RatingsModifierType::requirementUnsheltered:
                 RideRatingsApplyRequirementUnsheltered(ratings, ride, shelteredEighths.TrackShelteredEighths, modifier);
                 break;
-            case RatingsModifierType::RequirementReversals:
+            case RatingsModifierType::requirementReversals:
                 RideRatingsApplyRequirementReversals(ratings, ride, state, modifier);
                 break;
-            case RatingsModifierType::RequirementHoles:
+            case RatingsModifierType::requirementHoles:
                 RideRatingsApplyRequirementHoles(ratings, ride, modifier);
                 break;
-            case RatingsModifierType::RequirementStations:
+            case RatingsModifierType::requirementStations:
                 RideRatingsApplyRequirementStations(ratings, ride, modifier);
                 break;
-            case RatingsModifierType::RequirementSplashdown:
+            case RatingsModifierType::requirementSplashdown:
                 RideRatingsApplyRequirementSplashdown(ratings, ride, modifier);
                 break;
-            case RatingsModifierType::PenaltyLateralGs:
+            case RatingsModifierType::penaltyLateralGs:
                 RideRatingsApplyPenaltyLateralGs(ratings, ride, modifier);
                 break;
             default:
@@ -1028,17 +1028,17 @@ static void RideRatingsCalculate(RideRating::UpdateState& state, Ride& ride)
         }
 
         // Requirements that may be ignored if the ride has inversions
-        if (ride.numInversions == 0 || !rrd.RelaxRequirementsIfInversions)
+        if (ride.numInversions == 0 || !rrd.relaxRequirementsIfInversions)
         {
             switch (modifier.type)
             {
-                case RatingsModifierType::RequirementDropHeight:
+                case RatingsModifierType::requirementDropHeight:
                     RideRatingsApplyRequirementDropHeight(ratings, ride, modifier);
                     break;
-                case RatingsModifierType::RequirementNumDrops:
+                case RatingsModifierType::requirementNumDrops:
                     RideRatingsApplyRequirementNumDrops(ratings, ride, modifier);
                     break;
-                case RatingsModifierType::RequirementNegativeGs:
+                case RatingsModifierType::requirementNegativeGs:
                     RideRatingsApplyRequirementNegativeGs(ratings, ride, modifier);
                     break;
                 default:
@@ -1126,7 +1126,7 @@ static void RideRatingsCalculateValue(Ride& ride)
     }
 
     // Start with the base ratings, multiplied by the ride type specific weights for excitement, intensity and nausea.
-    const auto& ratingsMultipliers = ride.getRideTypeDescriptor().RatingsMultipliers;
+    const auto& ratingsMultipliers = ride.getRideTypeDescriptor().ratingsMultipliers;
     money64 value = (((ride.ratings.excitement * ratingsMultipliers.excitement) * 32) >> 15)
         + (((ride.ratings.intensity * ratingsMultipliers.intensity) * 32) >> 15)
         + (((ride.ratings.nausea * ratingsMultipliers.nausea) * 32) >> 15);
@@ -1179,9 +1179,9 @@ static void RideRatingsCalculateValue(Ride& ride)
 static money64 RideComputeUpkeep(RideRating::UpdateState& state, const Ride& ride)
 {
     // data stored at 0x0057E3A8, incrementing 18 bytes at a time
-    auto upkeep = ride.getRideTypeDescriptor().UpkeepCosts.BaseCost;
+    auto upkeep = ride.getRideTypeDescriptor().upkeepCosts.baseCost;
 
-    auto trackCost = ride.getRideTypeDescriptor().UpkeepCosts.CostPerTrackPiece;
+    auto trackCost = ride.getRideTypeDescriptor().upkeepCosts.costPerTrackPiece;
     upkeep += trackCost * ride.numPoweredLifts;
 
     uint32_t totalLength = ToHumanReadableRideLength(ride.getTotalLength());
@@ -1190,7 +1190,7 @@ static money64 RideComputeUpkeep(RideRating::UpdateState& state, const Ride& rid
     // rides that had tracks. The 0's were fixed rides like crooked house or
     // dodgems.
     // Data source is 0x0097E3AC
-    totalLength *= ride.getRideTypeDescriptor().UpkeepCosts.TrackLengthMultiplier;
+    totalLength *= ride.getRideTypeDescriptor().upkeepCosts.trackLengthMultiplier;
     upkeep += static_cast<uint16_t>(totalLength >> 10);
 
     if (ride.flags.has(RideFlag::onRidePhoto))
@@ -1215,12 +1215,12 @@ static money64 RideComputeUpkeep(RideRating::UpdateState& state, const Ride& rid
     // various variables set on the ride itself.
 
     // https://gist.github.com/kevinburke/e19b803cd2769d96c540
-    upkeep += ride.getRideTypeDescriptor().UpkeepCosts.CostPerTrain * ride.numTrains;
-    upkeep += ride.getRideTypeDescriptor().UpkeepCosts.CostPerCar * ride.numCarsPerTrain;
+    upkeep += ride.getRideTypeDescriptor().upkeepCosts.costPerTrain * ride.numTrains;
+    upkeep += ride.getRideTypeDescriptor().upkeepCosts.costPerCar * ride.numCarsPerTrain;
 
     // slight upkeep boosts for some rides - 5 for mini railway, 10 for log
     // flume/rapids, 10 for roller coaster, 28 for giga coaster
-    upkeep += ride.getRideTypeDescriptor().UpkeepCosts.CostPerStation * ride.numStations;
+    upkeep += ride.getRideTypeDescriptor().upkeepCosts.costPerStation * ride.numStations;
 
     if (ride.mode == RideMode::reverseInclineLaunchedShuttle)
     {
@@ -1349,7 +1349,7 @@ static void SetUnreliabilityFactor(Ride& ride)
         ride.unreliabilityFactor += (ride.speed * 2);
     }
     // The bigger the difference in lift speed and minimum the higher the unreliability
-    uint8_t minLiftSpeed = ride.getRideTypeDescriptor().LiftData.minimum_speed;
+    uint8_t minLiftSpeed = ride.getRideTypeDescriptor().liftData.minimumSpeed;
     ride.unreliabilityFactor += (ride.liftHillSpeed - minLiftSpeed) * 2;
 }
 
@@ -1572,7 +1572,7 @@ static RideRating::Tuple GetSpecialTrackElementsRating(uint8_t type, const Ride&
 {
     int32_t excitement = 0, intensity = 0, nausea = 0;
     const auto& rtd = ride.getRideTypeDescriptor();
-    rtd.SpecialElementRatingAdjustment(ride, excitement, intensity, nausea);
+    rtd.specialElementRatingAdjustment(ride, excitement, intensity, nausea);
 
     auto helixSections = ride.numHelices;
 

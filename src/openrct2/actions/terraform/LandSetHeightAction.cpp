@@ -286,7 +286,7 @@ namespace OpenRCT2::GameActions
             int32_t maxHeight = rideEntry->maxHeight;
             if (maxHeight == 0)
             {
-                maxHeight = ride->getRideTypeDescriptor().Heights.MaxHeight;
+                maxHeight = ride->getRideTypeDescriptor().heights.maxHeight;
             }
 
             int32_t zDelta = trackElement->clearanceHeight - _height;

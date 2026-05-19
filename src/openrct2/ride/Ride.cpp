@@ -445,7 +445,7 @@ money64 Ride::calculateIncomePerHour() const
         priceMinusCost -= GetShopItemDescriptor(currentShopItem).Cost;
     }
 
-    currentShopItem = flags.has(RideFlag::onRidePhoto) ? getRideTypeDescriptor().PhotoItem : entry->shop_item[1];
+    currentShopItem = flags.has(RideFlag::onRidePhoto) ? getRideTypeDescriptor().photoItem : entry->shop_item[1];
 
     if (currentShopItem != ShopItem::none)
     {
@@ -841,8 +841,8 @@ void Ride::update()
     }
 
     // Ride specific updates
-    if (rtd.RideUpdate != nullptr)
-        rtd.RideUpdate(*this);
+    if (rtd.rideUpdate != nullptr)
+        rtd.rideUpdate(*this);
 
     RideBreakdownUpdate(*this);
 
@@ -1715,7 +1715,7 @@ static void RideMusicUpdate(Ride& ride)
 
     if (!rtd.flags.hasAny(RtdFlag::hasMusicByDefault, RtdFlag::allowMusic))
         return;
-    rtd.MusicUpdateFunction(ride);
+    rtd.musicUpdateFunction(ride);
 }
 
 #pragma endregion
@@ -1908,8 +1908,8 @@ std::pair<RideMeasurement*, StringWithArgs> Ride::getMeasurement()
     }
 
     auto ft = Formatter();
-    ft.Add<StringId>(GetRideComponentName(rtd.NameConvention.vehicle).singular);
-    ft.Add<StringId>(GetRideComponentName(rtd.NameConvention.station).singular);
+    ft.Add<StringId>(GetRideComponentName(rtd.nameConvention.vehicle).singular);
+    ft.Add<StringId>(GetRideComponentName(rtd.nameConvention.station).singular);
     return { nullptr, { STR_DATA_LOGGING_WILL_START_WHEN_NEXT_LEAVES, ft } };
 }
 
@@ -2193,7 +2193,7 @@ static void RideStationSetMapTooltip(const TrackElement& trackElement)
     ft.Add<StringId>(STR_RIDE_MAP_TIP);
     ft.Add<StringId>(ride->numStations <= 1 ? STR_RIDE_STATION : STR_RIDE_STATION_X);
     ride->formatNameTo(ft);
-    ft.Add<StringId>(GetRideComponentName(ride->getRideTypeDescriptor().NameConvention.station).capitalised);
+    ft.Add<StringId>(GetRideComponentName(ride->getRideTypeDescriptor().nameConvention.station).capitalised);
     ft.Add<uint16_t>(stationNumber);
     ride->formatStatusTo(ft);
     auto intent = Intent(INTENT_ACTION_SET_MAP_TOOLTIP);
@@ -3036,7 +3036,7 @@ static Vehicle* VehicleCreateCar(
         vehicle->trackLocation = dodgemPos;
         vehicle->currentStation = trackElement->GetStationIndex();
 
-        dodgemPos.z += rtd.Heights.VehicleZOffset;
+        dodgemPos.z += rtd.heights.vehicleZOffset;
 
         vehicle->SetTrackDirection(0);
         vehicle->SetTrackType(trackElement->GetTrackType());
@@ -3112,9 +3112,9 @@ static Vehicle* VehicleCreateCar(
         {
             if (rtd.flags.has(RtdFlag::vehicleIsIntegral))
             {
-                if (rtd.StartTrackPiece != TrackElemType::flatTrack1x4B)
+                if (rtd.startTrackPiece != TrackElemType::flatTrack1x4B)
                 {
-                    if (rtd.StartTrackPiece != TrackElemType::flatTrack1x4A)
+                    if (rtd.startTrackPiece != TrackElemType::flatTrack1x4A)
                     {
                         if (ride.getRideTypeDescriptor().specialType == RtdSpecialType::enterprise)
                         {
@@ -3129,7 +3129,7 @@ static Vehicle* VehicleCreateCar(
             }
         }
 
-        chosenLoc += CoordsXYZ{ word_9A2A60[direction], rtd.Heights.VehicleZOffset };
+        chosenLoc += CoordsXYZ{ word_9A2A60[direction], rtd.heights.vehicleZOffset };
 
         vehicle->currentStation = trackElement->GetStationIndex();
 
@@ -3979,7 +3979,7 @@ void Ride::stopGuestsQueuing()
 
 RideMode Ride::getDefaultMode() const
 {
-    return getRideTypeDescriptor().DefaultMode;
+    return getRideTypeDescriptor().defaultMode;
 }
 
 static bool RideTypeWithTrackColoursExists(ride_type_t rideType, const TrackColour& colours)
@@ -4030,7 +4030,7 @@ int32_t RideGetRandomColourPresetIndex(ride_type_t rideType)
     }
 
     // Find all the presets that haven't yet been used in the park for this ride type
-    const auto& colourPresets = GetRideTypeDescriptor(rideType).ColourPresets;
+    const auto& colourPresets = GetRideTypeDescriptor(rideType).colourPresets;
     std::vector<uint8_t> unused;
     unused.reserve(colourPresets.count);
     for (uint8_t i = 0; i < colourPresets.count; i++)
@@ -4057,7 +4057,7 @@ int32_t RideGetRandomColourPresetIndex(ride_type_t rideType)
  */
 void Ride::setColourPreset(uint8_t trackColourPreset, uint8_t vehicleColourPreset)
 {
-    const TrackColourPresetList* colourPresets = &getRideTypeDescriptor().ColourPresets;
+    const TrackColourPresetList* colourPresets = &getRideTypeDescriptor().colourPresets;
     TrackColour colours = { OpenRCT2::Drawing::Colour::black, OpenRCT2::Drawing::Colour::black,
                             OpenRCT2::Drawing::Colour::black };
     // Stalls save their default colour in the vehicle settings (since they share a common ride type)
@@ -4127,7 +4127,7 @@ RideNaming GetRideNaming(const ride_type_t rideType, const RideObjectEntry* ride
         return rideEntry->naming;
     }
 
-    return rtd.Naming;
+    return rtd.naming;
 }
 
 /*
@@ -4841,7 +4841,7 @@ void Ride::updateMaxVehicles()
             return;
 
         auto stationLength = (stationNumTiles.value() * 0x44180) - 0x16B2A;
-        int32_t maxMass = rtd.MaxMass << 8;
+        int32_t maxMass = rtd.maxMass << 8;
         int32_t newMaxCarsPerTrain = 1;
         for (int32_t numCars = rideEntry->max_cars_in_train; numCars > 0; numCars--)
         {
@@ -5085,7 +5085,7 @@ void Ride::renew()
 RideClassification Ride::getClassification() const
 {
     const auto& rtd = getRideTypeDescriptor();
-    return rtd.Classification;
+    return rtd.classification;
 }
 
 bool Ride::isRide() const
@@ -5259,7 +5259,7 @@ void FixInvalidVehicleSpriteSizes()
 bool RideEntryHasCategory(const RideObjectEntry& rideEntry, RideCategory category)
 {
     auto rideType = rideEntry.GetFirstNonNullRideType();
-    return GetRideTypeDescriptor(rideType).Category == category;
+    return GetRideTypeDescriptor(rideType).category == category;
 }
 
 ObjectEntryIndex RideGetEntryIndex(ride_type_t rideType, ObjectEntryIndex rideSubType)
@@ -5503,7 +5503,7 @@ uint64_t Ride::getAvailableModes() const
     if (getGameState().cheats.showAllOperatingModes)
         return kAllRideModesAvailable;
 
-    return getRideTypeDescriptor().RideModes;
+    return getRideTypeDescriptor().rideModes;
 }
 
 const RideTypeDescriptor& Ride::getRideTypeDescriptor() const

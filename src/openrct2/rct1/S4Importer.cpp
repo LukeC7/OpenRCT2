@@ -962,7 +962,7 @@ namespace OpenRCT2::RCT1
                 if (_gameVersion == FILE_VERSION_RCT1)
                 {
                     // Original RCT had no music settings, take default style
-                    auto style = GetStyleFromMusicIdentifier(GetRideTypeDescriptor(dst->type).DefaultMusic);
+                    auto style = GetStyleFromMusicIdentifier(GetRideTypeDescriptor(dst->type).defaultMusic);
                     if (style.has_value())
                     {
                         dst->music = style.value();

@@ -249,13 +249,13 @@ namespace OpenRCT2::GameActions
 
     bool RideSetSettingAction::RideIsModeValid(const Ride& ride) const
     {
-        return ride.getRideTypeDescriptor().RideModes & (1uLL << _value);
+        return ride.getRideTypeDescriptor().rideModes & (1uLL << _value);
     }
 
     bool RideSetSettingAction::RideIsValidLiftHillSpeed(GameState_t& gameState, const Ride& ride) const
     {
-        int32_t minSpeed = gameState.cheats.unlockOperatingLimits ? 0 : ride.getRideTypeDescriptor().LiftData.minimum_speed;
-        int32_t maxSpeed = gameState.cheats.unlockOperatingLimits ? 255 : ride.getRideTypeDescriptor().LiftData.maximum_speed;
+        int32_t minSpeed = gameState.cheats.unlockOperatingLimits ? 0 : ride.getRideTypeDescriptor().liftData.minimumSpeed;
+        int32_t maxSpeed = gameState.cheats.unlockOperatingLimits ? 255 : ride.getRideTypeDescriptor().liftData.maximumSpeed;
         return _value >= minSpeed && _value <= maxSpeed;
     }
 
@@ -268,9 +268,9 @@ namespace OpenRCT2::GameActions
 
     bool RideSetSettingAction::RideIsValidOperationOption(GameState_t& gameState, const Ride& ride) const
     {
-        const auto& operatingSettings = ride.getRideTypeDescriptor().OperatingSettings;
-        uint8_t minValue = operatingSettings.MinValue;
-        uint8_t maxValue = operatingSettings.MaxValue;
+        const auto& operatingSettings = ride.getRideTypeDescriptor().operatingSettings;
+        uint8_t minValue = operatingSettings.minValue;
+        uint8_t maxValue = operatingSettings.maxValue;
         if (gameState.cheats.unlockOperatingLimits)
         {
             minValue = 0;

@@ -135,7 +135,7 @@ namespace OpenRCT2::GameActions
 
             auto* ride = GetRide(_rideIndex);
             const auto& rtd = ride->getRideTypeDescriptor();
-            if (heightDifference > rtd.Heights.MaxHeight)
+            if (heightDifference > rtd.heights.maxHeight)
             {
                 res.error = Status::tooHigh;
                 res.errorMessage = STR_TOO_HIGH_FOR_SUPPORTS;

@@ -228,7 +228,7 @@ void Vehicle::UpdateTrackChange()
         return;
 
     _vehicleCurPosition = trackLocation
-        + CoordsXYZ{ moveInfo->x, moveInfo->y, moveInfo->z + GetRideTypeDescriptor(curRide->type).Heights.VehicleZOffset };
+        + CoordsXYZ{ moveInfo->x, moveInfo->y, moveInfo->z + GetRideTypeDescriptor(curRide->type).heights.vehicleZOffset };
     orientation = moveInfo->yaw;
     roll = moveInfo->roll;
     pitch = moveInfo->pitch;
@@ -552,7 +552,7 @@ void Vehicle::UpdateMeasurements()
         }
 
         const auto& rtd = curRide->getRideTypeDescriptor();
-        rtd.UpdateMeasurementsSpecialElements(*curRide, trackElemType);
+        rtd.updateMeasurementsSpecialElements(*curRide, trackElemType);
 
         switch (trackElemType)
         {
@@ -1217,7 +1217,7 @@ void Vehicle::SetMapToolbar() const
         ft.Add<StringId>(STR_RIDE_MAP_TIP);
         ft.Add<StringId>(STR_MAP_TOOLTIP_STRINGID_STRINGID);
         curRide->formatNameTo(ft);
-        ft.Add<StringId>(GetRideComponentName(GetRideTypeDescriptor(curRide->type).NameConvention.vehicle).capitalised);
+        ft.Add<StringId>(GetRideComponentName(GetRideTypeDescriptor(curRide->type).nameConvention.vehicle).capitalised);
         ft.Add<uint16_t>(vehicleIndex + 1);
         curRide->formatStatusTo(ft);
         auto intent = Intent(INTENT_ACTION_SET_MAP_TOOLTIP);

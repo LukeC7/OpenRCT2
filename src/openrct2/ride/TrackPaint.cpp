@@ -1984,7 +1984,7 @@ void PaintTrack(PaintSession& session, Direction direction, int32_t height, cons
                 || (trackSequence < ted.sequenceData.numSequences
                     && ted.sequenceData.sequences[trackSequence].flags.has(SequenceFlag::hasHeightMarker)))
             {
-                uint16_t ax = ride->getRideTypeDescriptor().Heights.VehicleZOffset;
+                uint16_t ax = ride->getRideTypeDescriptor().heights.vehicleZOffset;
                 // 0x1689 represents 0 height there are -127 to 128 heights above and below it
                 // There are 3 arrays of 256 heights (units, m, ft) chosen with the GetHeightMarkerOffset()
                 auto heightNum = (height + 8) / 16 - kMapBaseZ;

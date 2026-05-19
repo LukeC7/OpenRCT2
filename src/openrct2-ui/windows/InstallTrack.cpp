@@ -205,7 +205,7 @@ namespace OpenRCT2::Ui::Windows
                 else
                 {
                     // Fall back on the technical track name if the vehicle object cannot be loaded
-                    ft.Add<StringId>(GetRideTypeDescriptor(td.trackAndVehicle.rtdIndex).Naming.Name);
+                    ft.Add<StringId>(GetRideTypeDescriptor(td.trackAndVehicle.rtdIndex).naming.Name);
                 }
 
                 drawText(rt, screenPos, STR_TRACK_DESIGN_TYPE, ft);

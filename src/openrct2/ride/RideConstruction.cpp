@@ -758,7 +758,7 @@ static void ride_construction_reset_current_piece()
 
     if (rtd.flags.has(RtdFlag::hasTrack) || ride->numStations == 0)
     {
-        _currentlySelectedTrack = rtd.StartTrackPiece;
+        _currentlySelectedTrack = rtd.startTrackPiece;
         _currentTrackPitchEnd = TrackPitch::none;
         _currentTrackRollEnd = TrackRoll::none;
         _currentTrackHasLiftHill = false;
@@ -1285,7 +1285,7 @@ int32_t RideInitialiseConstructionWindow(Ride& ride)
     ToolSet(*w, WC_RIDE_CONSTRUCTION__WIDX_CONSTRUCT, Tool::crosshair);
     gInputFlags.set(InputFlag::allowRightMouseRemoval);
 
-    _currentlySelectedTrack = ride.getRideTypeDescriptor().StartTrackPiece;
+    _currentlySelectedTrack = ride.getRideTypeDescriptor().startTrackPiece;
     _currentTrackPitchEnd = TrackPitch::none;
     _currentTrackRollEnd = TrackRoll::none;
     _currentTrackHasLiftHill = false;

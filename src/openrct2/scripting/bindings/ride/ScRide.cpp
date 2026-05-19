@@ -684,14 +684,14 @@ namespace OpenRCT2::Scripting
     JSValue ScRide::maxLiftHillSpeed_get(JSContext* ctx, JSValue thisVal)
     {
         auto ride = GetRide(thisVal);
-        auto maximum = ride != nullptr ? ride->getRideTypeDescriptor().LiftData.maximum_speed : 0;
+        auto maximum = ride != nullptr ? ride->getRideTypeDescriptor().liftData.maximumSpeed : 0;
         return JS_NewUint32(ctx, maximum);
     }
 
     JSValue ScRide::minLiftHillSpeed_get(JSContext* ctx, JSValue thisVal)
     {
         auto ride = GetRide(thisVal);
-        auto minimum = ride != nullptr ? ride->getRideTypeDescriptor().LiftData.minimum_speed : 0;
+        auto minimum = ride != nullptr ? ride->getRideTypeDescriptor().liftData.minimumSpeed : 0;
         return JS_NewUint32(ctx, minimum);
     }
 

@@ -209,7 +209,7 @@ namespace OpenRCT2::RideAudio
         // Create new music channel
         auto ride = GetRide(instance.RideId);
         const auto& rtd = ride->getRideTypeDescriptor();
-        rtd.StartRideMusic(instance);
+        rtd.startRideMusic(instance);
     }
 
     static void StopInactiveRideMusicChannels()
@@ -292,7 +292,7 @@ namespace OpenRCT2::RideAudio
     static std::pair<size_t, size_t> RideMusicGetTrackOffsetLength(const Ride& ride)
     {
         const auto& rtd = ride.getRideTypeDescriptor();
-        return rtd.MusicTrackOffsetLength(ride);
+        return rtd.musicTrackOffsetLength(ride);
     }
 
     static void RideUpdateMusicPosition(Ride& ride)

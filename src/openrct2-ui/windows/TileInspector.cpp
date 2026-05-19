@@ -1293,7 +1293,7 @@ namespace OpenRCT2::Ui::Windows
             // Ride type. Individual pieces may be of a different ride type from the ride it belongs to.
             const auto& rtd = GetRideTypeDescriptor(trackEl.GetRideType());
             ft = Formatter();
-            ft.Add<StringId>(rtd.Naming.Name);
+            ft.Add<StringId>(rtd.naming.Name);
             drawText(rt, screenCoords + ScreenCoordsXY{ 0, 22 }, STR_TILE_INSPECTOR_TRACK_RIDE_TYPE, ft, { colours[1] });
 
             // Track

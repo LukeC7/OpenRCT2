@@ -3705,7 +3705,7 @@ namespace OpenRCT2
         Var37 = (direction_entrance | GetWaypointedSeatLocation(ride, carEntry, direction_track) * 4) * 4;
 
         const auto& rtd = ride.getRideTypeDescriptor();
-        CoordsXY waypoint = rtd.GetGuestWaypointLocation(*vehicle, ride, CurrentRideStation);
+        CoordsXY waypoint = rtd.getGuestWaypointLocation(*vehicle, ride, CurrentRideStation);
 
         const auto waypointIndex = Var37 / 4u;
         if (waypointIndex < carEntry->peep_loading_waypoints.size())
@@ -3756,7 +3756,7 @@ namespace OpenRCT2
             distanceThreshold += 4;
             if (xy_distance < distanceThreshold)
             {
-                actionZ += ride->getRideTypeDescriptor().Heights.PlatformHeight;
+                actionZ += ride->getRideTypeDescriptor().heights.platformHeight;
             }
 
             moveTo({ loc.value(), actionZ });
@@ -3779,7 +3779,7 @@ namespace OpenRCT2
             }
 
             const auto& rtd = GetRideTypeDescriptor(ride->type);
-            rtd.UpdateLeaveEntrance(*this, *ride, entranceLocation);
+            rtd.updateLeaveEntrance(*this, *ride, entranceLocation);
             return;
         }
 
@@ -3857,7 +3857,7 @@ namespace OpenRCT2
      */
     static void PeepGoToRideExit(Guest& guest, const Ride& ride, int16_t x, int16_t y, int16_t z, uint8_t exit_direction)
     {
-        z += ride.getRideTypeDescriptor().Heights.PlatformHeight;
+        z += ride.getRideTypeDescriptor().heights.platformHeight;
 
         guest.moveTo({ x, y, z });
 
@@ -4371,8 +4371,8 @@ namespace OpenRCT2
         }
 
         const auto& rtd = ride->getRideTypeDescriptor();
-        CoordsXYZ waypointLoc = { rtd.GetGuestWaypointLocation(*vehicle, *ride, CurrentRideStation),
-                                  exitLocation.z + ride->getRideTypeDescriptor().Heights.PlatformHeight };
+        CoordsXYZ waypointLoc = { rtd.getGuestWaypointLocation(*vehicle, *ride, CurrentRideStation),
+                                  exitLocation.z + ride->getRideTypeDescriptor().heights.platformHeight };
 
         rideEntry = vehicle->GetRideEntry();
         carEntry = &rideEntry->Cars[vehicle->vehicleType];
@@ -4484,7 +4484,7 @@ namespace OpenRCT2
             {
                 int16_t actionZ = ride->getStation(CurrentRideStation).GetBaseZ();
 
-                actionZ += ride->getRideTypeDescriptor().Heights.PlatformHeight;
+                actionZ += ride->getRideTypeDescriptor().heights.platformHeight;
                 moveTo({ loc.value(), actionZ });
                 return;
             }
@@ -4495,7 +4495,7 @@ namespace OpenRCT2
 
         if (ride->flags.has(RideFlag::onRidePhoto))
         {
-            ShopItem secondaryItem = ride->getRideTypeDescriptor().PhotoItem;
+            ShopItem secondaryItem = ride->getRideTypeDescriptor().photoItem;
             if (GuestDecideAndBuyItem(*this, *ride, secondaryItem, ride->price[1]))
             {
                 ride->numSecondaryItemsSold = AddClamp(ride->numSecondaryItemsSold, 1u);
@@ -4532,7 +4532,7 @@ namespace OpenRCT2
         const auto& rtd = ride->getRideTypeDescriptor();
         if (auto loc = UpdateAction(xy_distance); loc.has_value())
         {
-            rtd.UpdateRideApproachVehicleWaypoints(*this, loc.value(), xy_distance);
+            rtd.updateRideApproachVehicleWaypoints(*this, loc.value(), xy_distance);
             return;
         }
 
@@ -4552,7 +4552,7 @@ namespace OpenRCT2
             return;
         }
 
-        CoordsXY targetLoc = rtd.GetGuestWaypointLocation(*vehicle, *ride, CurrentRideStation);
+        CoordsXY targetLoc = rtd.getGuestWaypointLocation(*vehicle, *ride, CurrentRideStation);
 
         const auto* rideEntry = vehicle->GetRideEntry();
         if (rideEntry == nullptr)
@@ -4667,7 +4667,7 @@ namespace OpenRCT2
 
             const auto& rtd = ride->getRideTypeDescriptor();
 
-            CoordsXY targetLoc = rtd.GetGuestWaypointLocation(*vehicle, *ride, CurrentRideStation);
+            CoordsXY targetLoc = rtd.getGuestWaypointLocation(*vehicle, *ride, CurrentRideStation);
             targetLoc += carEntry.peep_loading_waypoints[carPosition][waypoint];
             SetDestination(targetLoc);
             return;

@@ -362,12 +362,12 @@ constexpr RideTypeDescriptor kRideTypeDescriptors[RIDE_TYPE_COUNT] = {
 
 bool RideTypeDescriptor::SupportsTrackGroup(const TrackGroup trackGroup) const
 {
-    return TrackPaintFunctions.Regular.SupportsTrackGroup(trackGroup);
+    return trackPaintFunctions.regular.SupportsTrackGroup(trackGroup);
 }
 
 ResearchCategory RideTypeDescriptor::GetResearchCategory() const
 {
-    switch (Category)
+    switch (category)
     {
         case RideCategory::transport:
             return ResearchCategory::transport;
@@ -390,7 +390,7 @@ ResearchCategory RideTypeDescriptor::GetResearchCategory() const
 
 bool RideTypeDescriptor::SupportsRideMode(RideMode rideMode) const
 {
-    return RideModes & EnumToFlag(rideMode);
+    return rideModes & EnumToFlag(rideMode);
 }
 
 static RideTrackGroups _enabledRideGroups = {};
@@ -403,7 +403,7 @@ bool IsTrackEnabled(TrackGroup trackGroup)
 
 void UpdateEnabledRideGroups(TrackDrawerDescriptor trackDrawerDescriptor)
 {
-    trackDrawerDescriptor.Regular.GetAvailableTrackGroups(_enabledRideGroups);
+    trackDrawerDescriptor.regular.GetAvailableTrackGroups(_enabledRideGroups);
 
     if (!getGameState().cheats.enableAllDrawableTrackPieces)
     {
@@ -431,12 +431,12 @@ bool TrackDrawerEntry::SupportsTrackGroup(const TrackGroup trackGroup) const
 
 bool TrackDrawerDescriptor::HasCoveredPieces() const
 {
-    return Covered.enabledTrackGroups.count() > 0;
+    return covered.enabledTrackGroups.count() > 0;
 }
 
 TrackDrawerDescriptor getTrackDrawerDescriptor(const RideTypeDescriptor& rtd, bool isInverted)
 {
-    return isInverted ? rtd.InvertedTrackPaintFunctions : rtd.TrackPaintFunctions;
+    return isInverted ? rtd.invertedTrackPaintFunctions : rtd.trackPaintFunctions;
 }
 
 TrackDrawerEntry getTrackDrawerEntry(const RideTypeDescriptor& rtd, bool isInverted, bool isCovered)
@@ -445,15 +445,15 @@ TrackDrawerEntry getTrackDrawerEntry(const RideTypeDescriptor& rtd, bool isInver
 
     if (isCovered)
     {
-        return descriptor.Covered;
+        return descriptor.covered;
     }
 
-    return descriptor.Regular;
+    return descriptor.regular;
 }
 
 int32_t RideTypeDescriptor::GetUnifiedBoosterSpeed(int32_t relativeSpeed) const
 {
     // BoosterSpeedFactor has valid values of 1, 2, 4 representing a 1/2, 1, and 2 multiplier of legacy speed to unified
     // speed.
-    return relativeSpeed * LegacyBoosterSettings.BoosterSpeedFactor / 2;
+    return relativeSpeed * legacyBoosterSettings.boosterSpeedFactor / 2;
 }

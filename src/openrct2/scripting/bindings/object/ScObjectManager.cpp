@@ -261,7 +261,7 @@ void ScObjectManager::MarkAsResearched(const Object* object)
     {
         const auto* rideEntry = GetRideEntryByIndex(entryIndex);
         auto rideType = rideEntry->GetFirstNonNullRideType();
-        auto category = static_cast<ResearchCategory>(GetRideTypeDescriptor(rideType).Category);
+        auto category = static_cast<ResearchCategory>(GetRideTypeDescriptor(rideType).category);
         ResearchInsertRideEntry(rideType, entryIndex, category, true);
     }
     else if (objectType == ObjectType::sceneryGroup)

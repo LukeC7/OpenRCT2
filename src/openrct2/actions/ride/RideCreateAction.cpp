@@ -102,7 +102,7 @@ namespace OpenRCT2::GameActions
             return Result(Status::invalidParameters, STR_CANT_CREATE_NEW_RIDE_ATTRACTION, STR_INVALID_RIDE_TYPE);
         }
 
-        const auto& colourPresets = GetRideTypeDescriptor(_rideType).ColourPresets;
+        const auto& colourPresets = GetRideTypeDescriptor(_rideType).colourPresets;
         if (_trackColourPreset >= colourPresets.count)
         {
             LOG_ERROR("Can't create ride, invalid colour preset %d", _trackColourPreset);
@@ -188,7 +188,7 @@ namespace OpenRCT2::GameActions
         if (rtd.flags.has(RtdFlag::allowMusic))
         {
             auto& objManager = GetContext()->GetObjectManager();
-            ride->music = objManager.GetLoadedObjectEntryIndex(rtd.DefaultMusic);
+            ride->music = objManager.GetLoadedObjectEntryIndex(rtd.defaultMusic);
             if (ride->music != kObjectEntryIndexNull)
             {
                 if (rtd.flags.has(RtdFlag::hasMusicByDefault))
@@ -198,10 +198,10 @@ namespace OpenRCT2::GameActions
             }
         }
 
-        const auto& operatingSettings = rtd.OperatingSettings;
-        ride->operationOption = (operatingSettings.MinValue * 3 + operatingSettings.MaxValue) / 4;
+        const auto& operatingSettings = rtd.operatingSettings;
+        ride->operationOption = (operatingSettings.minValue * 3 + operatingSettings.maxValue) / 4;
 
-        ride->liftHillSpeed = rtd.LiftData.minimum_speed;
+        ride->liftHillSpeed = rtd.liftData.minimumSpeed;
 
         ride->ratings.setNull();
 
@@ -209,7 +209,7 @@ namespace OpenRCT2::GameActions
         {
             for (auto i = 0; i < RCT2::ObjectLimits::kMaxShopItemsPerRideEntry; i++)
             {
-                ride->price[i] = rtd.DefaultPrices[i];
+                ride->price[i] = rtd.defaultPrices[i];
             }
 
             if (rideEntry->shop_item[0] == ShopItem::none)

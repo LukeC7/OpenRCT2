@@ -324,7 +324,7 @@ void Vehicle::UpdateRotating()
     }
 
     const auto& rtd = GetRideTypeDescriptor(curRide->type);
-    rtd.UpdateRotating(*this);
+    rtd.updateRotating(*this);
 }
 
 /**

@@ -250,7 +250,7 @@ namespace OpenRCT2::RCT1
             td->operation.minWaitingTime = td4Base.MinWaitingTime;
             td->operation.maxWaitingTime = td4Base.MaxWaitingTime;
             td->operation.operationSetting = std::min(
-                td4Base.OperationSetting, GetRideTypeDescriptor(td->trackAndVehicle.rtdIndex).OperatingSettings.MaxValue);
+                td4Base.OperationSetting, GetRideTypeDescriptor(td->trackAndVehicle.rtdIndex).operatingSettings.maxValue);
             td->statistics.maxSpeed = td4Base.MaxSpeed;
             td->statistics.averageSpeed = td4Base.AverageSpeed;
             td->statistics.rideLength = td4Base.RideLength;
@@ -273,7 +273,7 @@ namespace OpenRCT2::RCT1
             td->operation.liftHillSpeed = 5;
             td->operation.numCircuits = 1;
             td->operation.operationSetting = std::min(
-                td->operation.operationSetting, GetRideTypeDescriptor(td->trackAndVehicle.rtdIndex).OperatingSettings.MaxValue);
+                td->operation.operationSetting, GetRideTypeDescriptor(td->trackAndVehicle.rtdIndex).operatingSettings.maxValue);
 
             const auto& rtd = GetRideTypeDescriptor(td->trackAndVehicle.rtdIndex);
             if (rtd.specialType == RtdSpecialType::maze)

@@ -394,7 +394,7 @@ void RideUpdateMeasurementsSpecialElements_MiniGolf(Ride& ride, const TrackElemT
 
         // Loc6DC8A1
         CoordsXYZ trackPos = { trackLocation.x + moveInfo->x, trackLocation.y + moveInfo->y,
-                               trackLocation.z + moveInfo->z + GetRideTypeDescriptor(curRide.type).Heights.VehicleZOffset };
+                               trackLocation.z + moveInfo->z + GetRideTypeDescriptor(curRide.type).heights.vehicleZOffset };
 
         remainingDistance -= 0x368A;
         if (remainingDistance < 0)
@@ -484,7 +484,7 @@ void RideUpdateMeasurementsSpecialElements_MiniGolf(Ride& ride, const TrackElemT
 
         auto moveInfo = GetMoveInfo();
         CoordsXYZ trackPos = { trackLocation.x + moveInfo->x, trackLocation.y + moveInfo->y,
-                               trackLocation.z + moveInfo->z + GetRideTypeDescriptor(curRide.type).Heights.VehicleZOffset };
+                               trackLocation.z + moveInfo->z + GetRideTypeDescriptor(curRide.type).heights.vehicleZOffset };
 
         remainingDistance -= 0x368A;
         if (remainingDistance < 0)

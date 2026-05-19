@@ -382,7 +382,7 @@ namespace OpenRCT2::GameActions
                     }
                     else
                     {
-                        maxHeight = rtd.Heights.MaxHeight;
+                        maxHeight = rtd.heights.maxHeight;
                     }
 
                     ride_height /= kCoordsZPerTinyZ;
@@ -400,10 +400,10 @@ namespace OpenRCT2::GameActions
                 supportHeight = (10 * kCoordsZStep);
             }
 
-            supportCosts += ((supportHeight / (2 * kCoordsZStep)) * rtd.BuildCosts.SupportPrice);
+            supportCosts += ((supportHeight / (2 * kCoordsZStep)) * rtd.buildCosts.supportPrice);
         }
 
-        money64 price = rtd.BuildCosts.TrackPrice;
+        money64 price = rtd.buildCosts.trackPrice;
         price *= ted.priceModifier;
 
         price >>= 16;
@@ -545,7 +545,7 @@ namespace OpenRCT2::GameActions
                 supportHeight = (10 * kCoordsZStep);
             }
 
-            supportCosts += (supportHeight / (2 * kCoordsZStep)) * rtd.BuildCosts.SupportPrice;
+            supportCosts += (supportHeight / (2 * kCoordsZStep)) * rtd.buildCosts.supportPrice;
 
             bool isOrigin = false;
             if (!ride->overallView.IsNull())
@@ -724,7 +724,7 @@ namespace OpenRCT2::GameActions
             }
         }
 
-        money64 price = rtd.BuildCosts.TrackPrice;
+        money64 price = rtd.buildCosts.trackPrice;
         price *= ted.priceModifier;
 
         price >>= 16;

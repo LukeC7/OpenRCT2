@@ -1547,7 +1547,7 @@ namespace OpenRCT2::Ui::Windows
                         break;
                     }
                 }
-                return (_filterFlags & (1 << (EnumValue(GetRideTypeDescriptor(rideType).Category) + _numSourceGameItems))) != 0;
+                return (_filterFlags & (1 << (EnumValue(GetRideTypeDescriptor(rideType).category) + _numSourceGameItems))) != 0;
             }
             return true;
         }
@@ -1675,7 +1675,7 @@ namespace OpenRCT2::Ui::Windows
             auto rideType = item->RideInfo.RideType[i];
             if (rideType != kRideTypeNull)
             {
-                result = GetRideTypeDescriptor(rideType).Naming.Name;
+                result = GetRideTypeDescriptor(rideType).naming.Name;
                 break;
             }
         }
@@ -1715,7 +1715,7 @@ namespace OpenRCT2::Ui::Windows
                         {
                             const auto* rideEntry = GetRideEntryByIndex(entryIndex);
                             auto rideType = rideEntry->GetFirstNonNullRideType();
-                            ResearchCategory category = static_cast<ResearchCategory>(GetRideTypeDescriptor(rideType).Category);
+                            ResearchCategory category = static_cast<ResearchCategory>(GetRideTypeDescriptor(rideType).category);
                             ResearchInsertRideEntry(rideType, entryIndex, category, true);
                         }
                         else if (objectType == ObjectType::sceneryGroup)

@@ -25,11 +25,11 @@ namespace OpenRCT2
     money64 MazeCalculateCost(money64 constructionCost, const Ride& ride, const CoordsXYZ& loc)
     {
         const auto& ted = GetTrackElementDescriptor(TrackElemType::maze);
-        money64 price = (ride.getRideTypeDescriptor().BuildCosts.TrackPrice * ted.priceModifier) >> 16;
+        money64 price = (ride.getRideTypeDescriptor().buildCosts.trackPrice * ted.priceModifier) >> 16;
 
         auto surfaceElement = MapGetSurfaceElementAt(loc);
         auto heightDifference = (loc.z - surfaceElement->getBaseZ()) / kCoordsZPerTinyZ;
-        money64 supportCost = heightDifference * ride.getRideTypeDescriptor().BuildCosts.SupportPrice;
+        money64 supportCost = heightDifference * ride.getRideTypeDescriptor().buildCosts.supportPrice;
 
         return constructionCost + price + supportCost;
     }

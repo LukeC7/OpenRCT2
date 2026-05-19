@@ -235,10 +235,10 @@ namespace OpenRCT2::GameActions
                 _support_height = 10;
             }
 
-            supportCosts += (_support_height / 2) * ride->getRideTypeDescriptor().BuildCosts.SupportPrice;
+            supportCosts += (_support_height / 2) * ride->getRideTypeDescriptor().buildCosts.supportPrice;
         }
 
-        money64 price = ride->getRideTypeDescriptor().BuildCosts.TrackPrice;
+        money64 price = ride->getRideTypeDescriptor().buildCosts.trackPrice;
         price *= ted.priceModifier;
         price >>= 16;
         price = supportCosts + price;
@@ -405,7 +405,7 @@ namespace OpenRCT2::GameActions
                 _support_height = 10;
             }
 
-            supportCosts += (_support_height / 2) * ride->getRideTypeDescriptor().BuildCosts.SupportPrice;
+            supportCosts += (_support_height / 2) * ride->getRideTypeDescriptor().buildCosts.supportPrice;
 
             // If the removed tile is a station modify station properties.
             // Don't do this if the ride is simulating and the tile is a ghost to prevent desyncs.
@@ -459,7 +459,7 @@ namespace OpenRCT2::GameActions
                         if (ride->mode == RideMode::poweredLaunchBlockSectioned)
                         {
                             // Depending on the ride, the equivalent will be powered launch with or without passing station.
-                            newMode = ride->getRideTypeDescriptor().DefaultMode;
+                            newMode = ride->getRideTypeDescriptor().defaultMode;
                         }
 
                         if (ride->mode != newMode)
@@ -498,7 +498,7 @@ namespace OpenRCT2::GameActions
             }
         }
 
-        money64 price = ride->getRideTypeDescriptor().BuildCosts.TrackPrice;
+        money64 price = ride->getRideTypeDescriptor().buildCosts.trackPrice;
         price *= ted.priceModifier;
         price >>= 16;
         price = supportCosts + price;

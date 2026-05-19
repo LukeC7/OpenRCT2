@@ -76,7 +76,7 @@ void Vehicle::GetLiftHillSound(const Ride& curRide, SoundIdVolume& curSound)
     if (curRide.type < std::size(kRideTypeDescriptors))
     {
         // Get lift hill sound
-        curSound.id = GetRideTypeDescriptor(curRide.type).LiftData.sound_id;
+        curSound.id = GetRideTypeDescriptor(curRide.type).liftData.soundId;
         curSound.volume = 243;
         if (!(sound2Flags & VEHICLE_SOUND2_FLAGS_LIFT_HILL))
             curSound.id = SoundId::null;

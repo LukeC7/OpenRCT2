@@ -1025,7 +1025,7 @@ namespace OpenRCT2
     ride_type_t RideObject::ParseRideType(const std::string& s)
     {
         auto result = std::find_if(
-            std::begin(kRideTypeDescriptors), std::end(kRideTypeDescriptors), [s](const auto& rtd) { return rtd.Name == s; });
+            std::begin(kRideTypeDescriptors), std::end(kRideTypeDescriptors), [s](const auto& rtd) { return rtd.name == s; });
         if (result == std::end(kRideTypeDescriptors))
             return kRideTypeNull;
         else
@@ -1180,6 +1180,6 @@ namespace OpenRCT2
     {
         auto rideType = _legacyType.GetFirstNonNullRideType();
         const auto& rtd = GetRideTypeDescriptor(rideType);
-        return rtd.Heights.ClearanceHeight;
+        return rtd.heights.clearanceHeight;
     }
 } // namespace OpenRCT2

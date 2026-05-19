@@ -72,7 +72,7 @@ namespace OpenRCT2::Park
         if (ride.value != kRideValueUndefined)
         {
             const auto& rtd = ride.getRideTypeDescriptor();
-            result = (ride.value * 10) * (static_cast<money64>(RideCustomersInLast5Minutes(ride)) + rtd.BonusValue * 4LL);
+            result = (ride.value * 10) * (static_cast<money64>(RideCustomersInLast5Minutes(ride)) + rtd.bonusValue * 4LL);
         }
         return result;
     }
@@ -118,7 +118,7 @@ namespace OpenRCT2::Park
                 continue;
 
             // Add guest score for ride type
-            suggestedMaxGuests += ride.getRideTypeDescriptor().BonusValue;
+            suggestedMaxGuests += ride.getRideTypeDescriptor().bonusValue;
 
             // If difficult guest generation, extra guests are available for good rides
             if (park.flags & PARK_FLAGS_DIFFICULT_GUEST_GENERATION)
@@ -135,7 +135,7 @@ namespace OpenRCT2::Park
                     continue;
 
                 // Bonus guests for good ride
-                difficultGenerationBonus += ride.getRideTypeDescriptor().BonusValue * 2;
+                difficultGenerationBonus += ride.getRideTypeDescriptor().bonusValue * 2;
             }
         }
 

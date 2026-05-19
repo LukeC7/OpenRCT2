@@ -137,7 +137,7 @@ namespace OpenRCT2::GameActions
             shopItem = rideEntry->shop_item[1];
             if (shopItem == ShopItem::none)
             {
-                shopItem = ride->getRideTypeDescriptor().PhotoItem;
+                shopItem = ride->getRideTypeDescriptor().photoItem;
                 if (!ride->flags.has(RideFlag::onRidePhoto))
                 {
                     ride->price[1] = _price;

@@ -1772,7 +1772,7 @@ namespace OpenRCT2::Ui::Windows
             int32_t currentItem = 1;
 
             // Vehicles
-            int32_t name = GetRideComponentName(rtd.NameConvention.vehicle).number;
+            int32_t name = GetRideComponentName(rtd.nameConvention.vehicle).number;
             for (int32_t i = 0; i < ride->numTrains; i++)
             {
                 Formatter ft;
@@ -1787,7 +1787,7 @@ namespace OpenRCT2::Ui::Windows
             }
 
             // Stations
-            name = GetRideComponentName(rtd.NameConvention.station).number;
+            name = GetRideComponentName(rtd.nameConvention.station).number;
             for (int32_t i = 0; i < ride->numStations; i++)
             {
                 Formatter ft;
@@ -1880,7 +1880,7 @@ namespace OpenRCT2::Ui::Windows
 
         static constexpr StringId GetRideTypeNameForDropdown(ride_type_t rideType)
         {
-            auto stringId = GetRideTypeDescriptor(rideType).Naming.Name;
+            auto stringId = GetRideTypeDescriptor(rideType).naming.Name;
             if (stringId == STR_UNKNOWN_RIDE)
             {
                 stringId = STR_RIDE_NAME_UNKNOWN_INT32;
@@ -2445,7 +2445,7 @@ namespace OpenRCT2::Ui::Windows
             else
             {
                 widgets[WIDX_RIDE_TYPE].type = WidgetType::dropdownMenu;
-                widgets[WIDX_RIDE_TYPE].text = ride->getRideTypeDescriptor().Naming.Name;
+                widgets[WIDX_RIDE_TYPE].text = ride->getRideTypeDescriptor().naming.Name;
                 widgets[WIDX_RIDE_TYPE_DROPDOWN].type = WidgetType::button;
                 widgets[WIDX_MAKE_INVISIBLE].type = WidgetType::button;
                 widgets[WIDX_MAKE_VISIBLE].type = WidgetType::button;
@@ -2563,7 +2563,7 @@ namespace OpenRCT2::Ui::Windows
             ft.Add<StringId>(stringId);
             uint16_t speedInMph = ToHumanReadableSpeed(abs(vehicle->velocity));
             ft.Add<uint16_t>(speedInMph);
-            const RideComponentName stationName = GetRideComponentName(ride->getRideTypeDescriptor().NameConvention.station);
+            const RideComponentName stationName = GetRideComponentName(ride->getRideTypeDescriptor().nameConvention.station);
             ft.Add<StringId>(ride->numStations > 1 ? stationName.number : stationName.singular);
             ft.Add<uint16_t>(vehicle->currentStation.ToUnderlying() + 1);
 
@@ -2656,12 +2656,12 @@ namespace OpenRCT2::Ui::Windows
             {
                 if (_viewIndex > ride->numTrains)
                 {
-                    ft.Add<StringId>(GetRideComponentName(ride->getRideTypeDescriptor().NameConvention.station).number);
+                    ft.Add<StringId>(GetRideComponentName(ride->getRideTypeDescriptor().nameConvention.station).number);
                     ft.Add<uint16_t>(_viewIndex - ride->numTrains);
                 }
                 else
                 {
-                    ft.Add<StringId>(GetRideComponentName(ride->getRideTypeDescriptor().NameConvention.vehicle).number);
+                    ft.Add<StringId>(GetRideComponentName(ride->getRideTypeDescriptor().nameConvention.vehicle).number);
                     ft.Add<uint16_t>(_viewIndex);
                 }
             }
@@ -2791,11 +2791,11 @@ namespace OpenRCT2::Ui::Windows
                 {
                     auto ft = Formatter();
 
-                    RideComponentType vehicleType = ride->getRideTypeDescriptor().NameConvention.vehicle;
+                    RideComponentType vehicleType = ride->getRideTypeDescriptor().nameConvention.vehicle;
                     StringId stringId = GetRideComponentName(vehicleType).count;
                     if (ride->maxTrains > 1)
                     {
-                        stringId = GetRideComponentName(vehicleType).count_plural;
+                        stringId = GetRideComponentName(vehicleType).countPlural;
                     }
                     ft.Add<StringId>(stringId);
                     ft.Add<uint16_t>(ride->maxTrains);
@@ -2812,10 +2812,10 @@ namespace OpenRCT2::Ui::Windows
                     auto ft = Formatter();
                     ft.Add<uint16_t>(std::max(uint8_t(1), ride->maxCarsPerTrain) - rideEntry->zero_cars);
 
-                    StringId stringId = GetRideComponentName(RideComponentType::Car).singular;
+                    StringId stringId = GetRideComponentName(RideComponentType::car).singular;
                     if (ride->maxCarsPerTrain - rideEntry->zero_cars > 1)
                     {
-                        stringId = GetRideComponentName(RideComponentType::Car).plural;
+                        stringId = GetRideComponentName(RideComponentType::car).plural;
                     }
                     ft.Add<StringId>(stringId);
                     return { fallback, ft };
@@ -2879,11 +2879,11 @@ namespace OpenRCT2::Ui::Windows
                 widgets[WIDX_VEHICLE_REVERSED_TRAINS_CHECKBOX].type = WidgetType::empty;
             }
 
-            RideComponentType vehicleType = ride->getRideTypeDescriptor().NameConvention.vehicle;
+            RideComponentType vehicleType = ride->getRideTypeDescriptor().nameConvention.vehicle;
             auto stringId = GetRideComponentName(vehicleType).count;
             if (ride->numTrains > 1)
             {
-                stringId = GetRideComponentName(vehicleType).count_plural;
+                stringId = GetRideComponentName(vehicleType).countPlural;
             }
             _spinnerCaption0 = FormatStringID(stringId, static_cast<uint16_t>(ride->numTrains));
             widgets[WIDX_VEHICLE_TRAINS].setString(_spinnerCaption0.c_str());
@@ -3091,10 +3091,10 @@ namespace OpenRCT2::Ui::Windows
             if (ride == nullptr)
                 return;
 
-            const auto& operatingSettings = ride->getRideTypeDescriptor().OperatingSettings;
+            const auto& operatingSettings = ride->getRideTypeDescriptor().operatingSettings;
             const auto& gameState = getGameState();
-            uint8_t maxValue = operatingSettings.MaxValue;
-            uint8_t minValue = gameState.cheats.unlockOperatingLimits ? 0 : operatingSettings.MinValue;
+            uint8_t maxValue = operatingSettings.maxValue;
+            uint8_t minValue = gameState.cheats.unlockOperatingLimits ? 0 : operatingSettings.minValue;
 
             if (gameState.cheats.unlockOperatingLimits)
             {
@@ -3114,10 +3114,10 @@ namespace OpenRCT2::Ui::Windows
             if (ride == nullptr)
                 return;
 
-            const auto& operatingSettings = ride->getRideTypeDescriptor().OperatingSettings;
+            const auto& operatingSettings = ride->getRideTypeDescriptor().operatingSettings;
             const auto& gameState = getGameState();
-            uint8_t maxValue = operatingSettings.MaxValue;
-            uint8_t minValue = gameState.cheats.unlockOperatingLimits ? 0 : operatingSettings.MinValue;
+            uint8_t maxValue = operatingSettings.maxValue;
+            uint8_t minValue = gameState.cheats.unlockOperatingLimits ? 0 : operatingSettings.minValue;
             if (gameState.cheats.unlockOperatingLimits)
             {
                 maxValue = Limits::kCheatsMaxOperatingLimit;
@@ -3262,10 +3262,10 @@ namespace OpenRCT2::Ui::Windows
                 case WIDX_LIFT_HILL_SPEED_INCREASE:
                     upperBound = getGameState().cheats.unlockOperatingLimits
                         ? Limits::kCheatsMaxOperatingLimit
-                        : ride->getRideTypeDescriptor().LiftData.maximum_speed;
+                        : ride->getRideTypeDescriptor().liftData.maximumSpeed;
                     lowerBound = getGameState().cheats.unlockOperatingLimits
                         ? 0
-                        : ride->getRideTypeDescriptor().LiftData.minimum_speed;
+                        : ride->getRideTypeDescriptor().liftData.minimumSpeed;
                     SetOperatingSetting(
                         rideId, GameActions::RideSetSetting::LiftHillSpeed,
                         std::clamp<int16_t>(ride->liftHillSpeed + 1, lowerBound, upperBound));
@@ -3273,10 +3273,10 @@ namespace OpenRCT2::Ui::Windows
                 case WIDX_LIFT_HILL_SPEED_DECREASE:
                     upperBound = getGameState().cheats.unlockOperatingLimits
                         ? Limits::kCheatsMaxOperatingLimit
-                        : ride->getRideTypeDescriptor().LiftData.maximum_speed;
+                        : ride->getRideTypeDescriptor().liftData.maximumSpeed;
                     lowerBound = getGameState().cheats.unlockOperatingLimits
                         ? 0
-                        : ride->getRideTypeDescriptor().LiftData.minimum_speed;
+                        : ride->getRideTypeDescriptor().liftData.minimumSpeed;
                     SetOperatingSetting(
                         rideId, GameActions::RideSetSetting::LiftHillSpeed,
                         std::clamp<int16_t>(ride->liftHillSpeed - 1, lowerBound, upperBound));
@@ -3373,18 +3373,18 @@ namespace OpenRCT2::Ui::Windows
                     break;
             }
 
-            const auto& operatingSettings = ride.getRideTypeDescriptor().OperatingSettings;
+            const auto& operatingSettings = ride.getRideTypeDescriptor().operatingSettings;
             const auto& gameState = getGameState();
             int16_t maxValue = gameState.cheats.unlockOperatingLimits ? Limits::kCheatsMaxOperatingLimit
-                                                                      : operatingSettings.MaxValue;
-            int16_t minValue = gameState.cheats.unlockOperatingLimits ? 0 : operatingSettings.MinValue;
+                                                                      : operatingSettings.maxValue;
+            int16_t minValue = gameState.cheats.unlockOperatingLimits ? 0 : operatingSettings.minValue;
 
             const auto& title = widgets[WIDX_MODE_TWEAK_LABEL].text;
             Formatter ft;
-            ft.Add<int16_t>(minValue * operatingSettings.OperatingSettingMultiplier);
-            ft.Add<int16_t>(maxValue * operatingSettings.OperatingSettingMultiplier);
+            ft.Add<int16_t>(minValue * operatingSettings.operatingSettingMultiplier);
+            ft.Add<int16_t>(maxValue * operatingSettings.operatingSettingMultiplier);
 
-            uint16_t currentValue = static_cast<uint16_t>(ride.operationOption) * operatingSettings.OperatingSettingMultiplier;
+            uint16_t currentValue = static_cast<uint16_t>(ride.operationOption) * operatingSettings.operatingSettingMultiplier;
             char buffer[6]{};
             snprintf(buffer, std::size(buffer), "%u", currentValue);
 
@@ -3456,12 +3456,12 @@ namespace OpenRCT2::Ui::Windows
 
             if (widgetIndex == WIDX_MODE_TWEAK)
             {
-                const auto& operatingSettings = ride->getRideTypeDescriptor().OperatingSettings;
+                const auto& operatingSettings = ride->getRideTypeDescriptor().operatingSettings;
                 const auto& gameState = getGameState();
                 uint32_t maxValue = gameState.cheats.unlockOperatingLimits ? Limits::kCheatsMaxOperatingLimit
-                                                                           : operatingSettings.MaxValue;
-                uint32_t minValue = gameState.cheats.unlockOperatingLimits ? 0 : operatingSettings.MinValue;
-                auto multiplier = ride->getRideTypeDescriptor().OperatingSettings.OperatingSettingMultiplier;
+                                                                           : operatingSettings.maxValue;
+                uint32_t minValue = gameState.cheats.unlockOperatingLimits ? 0 : operatingSettings.minValue;
+                auto multiplier = ride->getRideTypeDescriptor().operatingSettings.operatingSettingMultiplier;
 
                 try
                 {
@@ -3512,8 +3512,8 @@ namespace OpenRCT2::Ui::Windows
             // Sometimes, only one of the alternatives support lift hill pieces. Make sure to check both.
             const auto& rtd = ride->getRideTypeDescriptor();
             bool hasAlternativeType = rtd.flags.has(RtdFlag::hasInvertedVariant);
-            if (rtd.TrackPaintFunctions.Regular.SupportsTrackGroup(TrackGroup::liftHill)
-                || (hasAlternativeType && rtd.InvertedTrackPaintFunctions.Regular.SupportsTrackGroup(TrackGroup::liftHill)))
+            if (rtd.trackPaintFunctions.regular.SupportsTrackGroup(TrackGroup::liftHill)
+                || (hasAlternativeType && rtd.invertedTrackPaintFunctions.regular.SupportsTrackGroup(TrackGroup::liftHill)))
             {
                 widgets[WIDX_LIFT_HILL_SPEED_LABEL].type = WidgetType::label;
                 widgets[WIDX_LIFT_HILL_SPEED].type = WidgetType::spinner;
@@ -3554,8 +3554,8 @@ namespace OpenRCT2::Ui::Windows
             {
                 widgets[WIDX_LEAVE_WHEN_ANOTHER_ARRIVES_CHECKBOX].type = WidgetType::checkbox;
                 widgets[WIDX_LEAVE_WHEN_ANOTHER_ARRIVES_CHECKBOX].tooltip = STR_LEAVE_IF_ANOTHER_VEHICLE_ARRIVES_TIP;
-                widgets[WIDX_LEAVE_WHEN_ANOTHER_ARRIVES_CHECKBOX].text = ride->getRideTypeDescriptor().NameConvention.vehicle
-                        == RideComponentType::Boat
+                widgets[WIDX_LEAVE_WHEN_ANOTHER_ARRIVES_CHECKBOX].text = ride->getRideTypeDescriptor().nameConvention.vehicle
+                        == RideComponentType::boat
                     ? STR_LEAVE_IF_ANOTHER_BOAT_ARRIVES
                     : STR_LEAVE_IF_ANOTHER_TRAIN_ARRIVES;
             }
@@ -3632,7 +3632,7 @@ namespace OpenRCT2::Ui::Windows
                 setWidgetPressed(WIDX_MAXIMUM_LENGTH_CHECKBOX, true);
 
             // Mode specific functionality
-            auto multiplier = ride->getRideTypeDescriptor().OperatingSettings.OperatingSettingMultiplier;
+            auto multiplier = ride->getRideTypeDescriptor().operatingSettings.operatingSettingMultiplier;
             uint16_t tweakValue = static_cast<uint16_t>(ride->operationOption) * multiplier;
 
             switch (ride->mode)
@@ -4384,7 +4384,7 @@ namespace OpenRCT2::Ui::Windows
                 case WIDX_VEHICLE_COLOUR_SCHEME_DROPDOWN:
                 {
                     // Train, boat, ...
-                    auto vehicleTypeName = GetRideComponentName(ride->getRideTypeDescriptor().NameConvention.vehicle).singular;
+                    auto vehicleTypeName = GetRideComponentName(ride->getRideTypeDescriptor().nameConvention.vehicle).singular;
 
                     auto numDropdownItems = 2;
                     gDropdown.items[0] = Dropdown::MenuLabel(STR_ALL_VEHICLES_IN_SAME_COLOURS);
@@ -4432,7 +4432,7 @@ namespace OpenRCT2::Ui::Windows
                         if (listingTrains)
                         {
                             ft.Add<StringId>(
-                                GetRideComponentName(ride->getRideTypeDescriptor().NameConvention.vehicle).capitalised);
+                                GetRideComponentName(ride->getRideTypeDescriptor().nameConvention.vehicle).capitalised);
                         }
                         ft.Add<uint16_t>(vehicleIndex);
 
@@ -4842,7 +4842,7 @@ namespace OpenRCT2::Ui::Windows
                 widgets[WIDX_VEHICLE_COLOUR_SCHEME_DROPDOWN].type = WidgetType::empty;
             }
 
-            auto vehicleNameStandard = GetRideComponentName(ride->getRideTypeDescriptor().NameConvention.vehicle);
+            auto vehicleNameStandard = GetRideComponentName(ride->getRideTypeDescriptor().nameConvention.vehicle);
             _spinnerCaption1 = FormatStringID(
                 VehicleColourSchemeNames[EnumValue(ride->vehicleColourSettings)], vehicleNameStandard.singular);
             widgets[WIDX_VEHICLE_COLOUR_SCHEME].setString(_spinnerCaption1.c_str());
@@ -4940,14 +4940,14 @@ namespace OpenRCT2::Ui::Windows
                 const auto& typeDescriptor = ride->getRideTypeDescriptor();
 
                 // Track
-                int32_t spriteIndex = typeDescriptor.ColourPreview.Track;
+                int32_t spriteIndex = typeDescriptor.colourPreview.track;
                 if (spriteIndex != 0)
                 {
                     GfxDrawSprite(rt, ImageId(spriteIndex, trackColour.main, trackColour.additional), screenCoords);
                 }
 
                 // Supports
-                spriteIndex = typeDescriptor.ColourPreview.Supports;
+                spriteIndex = typeDescriptor.colourPreview.supports;
                 if (spriteIndex != 0)
                 {
                     GfxDrawSprite(rt, ImageId(spriteIndex, trackColour.supports), screenCoords);
@@ -6122,7 +6122,7 @@ namespace OpenRCT2::Ui::Windows
                     {
                         auto ft = Formatter();
                         ft.Increment(2);
-                        ft.Add<StringId>(GetRideComponentName(ride->getRideTypeDescriptor().NameConvention.vehicle).number);
+                        ft.Add<StringId>(GetRideComponentName(ride->getRideTypeDescriptor().nameConvention.vehicle).number);
                         ft.Add<uint16_t>(measurement->vehicleIndex + 1);
                         return { fallback, ft };
                     }
@@ -6428,7 +6428,7 @@ namespace OpenRCT2::Ui::Windows
 
             auto shop_item = rideEntry->shop_item[1];
             if (shop_item == ShopItem::none)
-                shop_item = ride->getRideTypeDescriptor().PhotoItem;
+                shop_item = ride->getRideTypeDescriptor().photoItem;
 
             UpdateSamePriceThroughoutFlags(shop_item);
 
@@ -6698,7 +6698,7 @@ namespace OpenRCT2::Ui::Windows
             }
 
             // Get secondary item
-            auto secondaryItem = ride->getRideTypeDescriptor().PhotoItem;
+            auto secondaryItem = ride->getRideTypeDescriptor().photoItem;
             if (!ride->flags.has(RideFlag::onRidePhoto))
             {
                 if ((secondaryItem = rideEntry->shop_item[1]) != ShopItem::none)
@@ -6785,7 +6785,7 @@ namespace OpenRCT2::Ui::Windows
             screenCoords.y += 44;
 
             // Secondary item profit / loss per item sold
-            secondaryItem = ride->getRideTypeDescriptor().PhotoItem;
+            secondaryItem = ride->getRideTypeDescriptor().photoItem;
             if (!ride->flags.has(RideFlag::onRidePhoto))
                 secondaryItem = rideEntry->shop_item[1];
 
@@ -7023,7 +7023,7 @@ namespace OpenRCT2::Ui::Windows
             }
 
             // Secondary shop items sold / on-ride photos sold
-            shopItem = ride->flags.has(RideFlag::onRidePhoto) ? ride->getRideTypeDescriptor().PhotoItem
+            shopItem = ride->flags.has(RideFlag::onRidePhoto) ? ride->getRideTypeDescriptor().photoItem
                                                               : ride->getRideEntry()->shop_item[1];
             if (shopItem != ShopItem::none)
             {
