@@ -148,27 +148,27 @@ namespace OpenRCT2
         auto* jumpingFountain = getGameState().entities.CreateEntity<JumpingFountain>();
         if (jumpingFountain != nullptr)
         {
-            jumpingFountain->Iteration = iteration;
+            jumpingFountain->iteration = iteration;
             jumpingFountain->fountainFlags = newFlags;
             jumpingFountain->orientation = direction << 3;
             jumpingFountain->spriteData.width = 33;
             jumpingFountain->spriteData.heightMin = 36;
             jumpingFountain->spriteData.heightMax = 12;
             jumpingFountain->moveTo(newLoc);
-            jumpingFountain->FountainType = newType;
-            jumpingFountain->NumTicksAlive = 0;
+            jumpingFountain->fountainType = newType;
+            jumpingFountain->numTicksAlive = 0;
             jumpingFountain->frame = 0;
         }
     }
 
     void JumpingFountain::Update()
     {
-        NumTicksAlive++;
+        numTicksAlive++;
         // Originally this would not update the frame on the following
         // ticks: 1, 3, 6, 9, 11, 14, 17, 19, 22, 25
         // This change was to simplify the code base. There is a small increase
         // in speed of the fountain jump because of this change.
-        if (NumTicksAlive % 3 == 0)
+        if (numTicksAlive % 3 == 0)
         {
             return;
         }
@@ -176,9 +176,9 @@ namespace OpenRCT2
         invalidate();
         frame++;
 
-        switch (FountainType)
+        switch (fountainType)
         {
-            case JumpingFountainType::Water:
+            case JumpingFountainType::water:
                 if (frame == 11 && fountainFlags.has(FountainFlag::fast))
                 {
                     AdvanceAnimation();
@@ -188,7 +188,7 @@ namespace OpenRCT2
                     AdvanceAnimation();
                 }
                 break;
-            case JumpingFountainType::Snow:
+            case JumpingFountainType::snow:
                 if (frame == 16)
                 {
                     AdvanceAnimation();
@@ -206,7 +206,7 @@ namespace OpenRCT2
 
     JumpingFountainType JumpingFountain::GetType() const
     {
-        return FountainType;
+        return fountainType;
     }
 
     void JumpingFountain::AdvanceAnimation()
@@ -257,7 +257,7 @@ namespace OpenRCT2
 
     bool JumpingFountain::IsJumpingFountain(const JumpingFountainType newType, const CoordsXYZ& newLoc)
     {
-        const int32_t pathAdditionFlagMask = newType == JumpingFountainType::Snow ? PATH_ADDITION_FLAG_JUMPING_FOUNTAIN_SNOW
+        const int32_t pathAdditionFlagMask = newType == JumpingFountainType::snow ? PATH_ADDITION_FLAG_JUMPING_FOUNTAIN_SNOW
                                                                                   : PATH_ADDITION_FLAG_JUMPING_FOUNTAIN_WATER;
 
         TileElement* tileElement = MapGetFirstElementAt(newLoc);
@@ -323,8 +323,8 @@ namespace OpenRCT2
 
     void JumpingFountain::Bounce(const CoordsXYZ& newLoc, const int32_t availableDirections)
     {
-        Iteration++;
-        if (Iteration < 8)
+        iteration++;
+        if (iteration < 8)
         {
             int32_t direction = ((orientation >> 3) ^ 2) << 1;
             if (availableDirections & (1 << direction))
@@ -344,7 +344,7 @@ namespace OpenRCT2
 
     void JumpingFountain::Split(const CoordsXYZ& newLoc, int32_t availableDirections) const
     {
-        if (Iteration < 3)
+        if (iteration < 3)
         {
             const auto newType = GetType();
             int32_t direction = ((orientation >> 3) ^ 2) << 1;
@@ -357,14 +357,14 @@ namespace OpenRCT2
                 {
                     auto copiedFlags = fountainFlags;
                     copiedFlags.unset(FountainFlag::direction);
-                    Create(newType, newLoc, direction >> 1, copiedFlags, Iteration + 1);
+                    Create(newType, newLoc, direction >> 1, copiedFlags, iteration + 1);
                 }
                 direction++;
                 if (availableDirections & (1 << direction))
                 {
                     auto copiedFlags = fountainFlags;
                     copiedFlags.set(FountainFlag::direction);
-                    Create(newType, newLoc, direction >> 1, copiedFlags, Iteration + 1);
+                    Create(newType, newLoc, direction >> 1, copiedFlags, iteration + 1);
                 }
             }
         }
@@ -389,19 +389,19 @@ namespace OpenRCT2
         const auto newType = GetType();
         auto newFlags = fountainFlags;
         newFlags.set(FountainFlag::direction, !!(direction & 1));
-        Create(newType, newLoc, direction >> 1, newFlags, Iteration);
+        Create(newType, newLoc, direction >> 1, newFlags, iteration);
     }
 
     void JumpingFountain::Serialise(DataSerialiser& stream)
     {
         EntityBase::serialise(stream);
         stream << frame;
-        stream << FountainType;
-        stream << NumTicksAlive;
+        stream << fountainType;
+        stream << numTicksAlive;
         stream << fountainFlags.holder;
-        stream << TargetX;
-        stream << TargetY;
-        stream << Iteration;
+        stream << targetX;
+        stream << targetY;
+        stream << iteration;
     }
 
     void JumpingFountain::Paint(PaintSession& session, int32_t imageDirection) const
@@ -433,7 +433,7 @@ namespace OpenRCT2
             isAntiClockwise = !isAntiClockwise;
         }
 
-        uint32_t baseImageId = (FountainType == JumpingFountainType::Snow) ? kJumpingFountainSnowBaseImage
+        uint32_t baseImageId = (fountainType == JumpingFountainType::snow) ? kJumpingFountainSnowBaseImage
                                                                            : kJumpingFountainWaterBaseImage;
         auto imageId = ImageId(baseImageId + imageDirection * 16 + frame);
         constexpr std::array antiClockWiseBoundingBoxes = {

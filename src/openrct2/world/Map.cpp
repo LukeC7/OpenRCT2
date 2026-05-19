@@ -2301,8 +2301,8 @@ namespace OpenRCT2
                         auto fountain = entity->as<JumpingFountain>();
                         if (fountain != nullptr)
                         {
-                            fountain->TargetX += amountToMove.x;
-                            fountain->TargetY += amountToMove.y;
+                            fountain->targetX += amountToMove.x;
+                            fountain->targetY += amountToMove.y;
                         }
                         break;
                     }

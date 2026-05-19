@@ -526,12 +526,12 @@ struct GameStateSnapshots final : public IGameStateSnapshots
         const JumpingFountain& spriteBase, const JumpingFountain& spriteCmp, GameStateSpriteChange& changeData) const
     {
         COMPARE_FIELD(JumpingFountain, frame);
-        COMPARE_FIELD(JumpingFountain, FountainType);
-        COMPARE_FIELD(JumpingFountain, NumTicksAlive);
+        COMPARE_FIELD(JumpingFountain, fountainType);
+        COMPARE_FIELD(JumpingFountain, numTicksAlive);
         COMPARE_FIELD(JumpingFountain, fountainFlags);
-        COMPARE_FIELD(JumpingFountain, TargetX);
-        COMPARE_FIELD(JumpingFountain, TargetY);
-        COMPARE_FIELD(JumpingFountain, Iteration);
+        COMPARE_FIELD(JumpingFountain, targetX);
+        COMPARE_FIELD(JumpingFountain, targetY);
+        COMPARE_FIELD(JumpingFountain, iteration);
     }
 
     void CompareSpriteDataExplosionCloud(

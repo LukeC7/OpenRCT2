@@ -2279,15 +2279,15 @@ namespace OpenRCT2::RCT2
         auto dst = getGameState().entities.CreateEntityAt<::JumpingFountain>(EntityId::FromUnderlying(baseSrc.EntityIndex));
         auto src = static_cast<const RCT12EntityJumpingFountain*>(&baseSrc);
         ImportEntityCommonProperties(dst, src);
-        dst->NumTicksAlive = src->NumTicksAlive;
+        dst->numTicksAlive = src->NumTicksAlive;
         dst->frame = src->Frame;
         dst->fountainFlags = src->fountainFlags;
-        dst->TargetX = src->TargetX;
-        dst->TargetY = src->TargetY;
-        dst->Iteration = src->Iteration;
-        dst->FountainType = RCT12MiscEntityType(src->Type) == RCT12MiscEntityType::jumpingFountainSnow
-            ? ::JumpingFountainType::Snow
-            : ::JumpingFountainType::Water;
+        dst->targetX = src->TargetX;
+        dst->targetY = src->TargetY;
+        dst->iteration = src->Iteration;
+        dst->fountainType = RCT12MiscEntityType(src->Type) == RCT12MiscEntityType::jumpingFountainSnow
+            ? ::JumpingFountainType::snow
+            : ::JumpingFountainType::water;
     }
 
     template<>

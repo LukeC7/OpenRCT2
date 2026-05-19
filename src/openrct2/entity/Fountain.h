@@ -34,8 +34,8 @@ namespace OpenRCT2
 
     enum class JumpingFountainType : uint8_t
     {
-        Water,
-        Snow
+        water,
+        snow
     };
 
     struct JumpingFountain : EntityBase
@@ -43,12 +43,12 @@ namespace OpenRCT2
         static constexpr auto cEntityType = EntityType::jumpingFountain;
 
         uint16_t frame;
-        JumpingFountainType FountainType;
-        uint8_t NumTicksAlive;
+        JumpingFountainType fountainType;
+        uint8_t numTicksAlive;
         FountainFlags fountainFlags;
-        int16_t TargetX;
-        int16_t TargetY;
-        uint16_t Iteration;
+        int16_t targetX;
+        int16_t targetY;
+        uint16_t iteration;
         void Update();
         static void StartAnimation(JumpingFountainType newType, const CoordsXY& newLoc, const TileElement* tileElement);
         void Serialise(DataSerialiser& stream);
