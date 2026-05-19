@@ -33,15 +33,15 @@ namespace OpenRCT2
     {
         static constexpr auto cEntityType = EntityType::crashedVehicleParticle;
         uint16_t frame;
-        uint16_t time_to_live;
+        uint16_t timeToLive;
         Drawing::Colour colour[2];
-        uint16_t crashed_sprite_base;
-        int16_t velocity_x;
-        int16_t velocity_y;
-        int16_t velocity_z;
-        int32_t acceleration_x;
-        int32_t acceleration_y;
-        int32_t acceleration_z;
+        uint16_t crashedSpriteBase;
+        int16_t velocityX;
+        int16_t velocityY;
+        int16_t velocityZ;
+        int32_t accelerationX;
+        int32_t accelerationY;
+        int32_t accelerationZ;
         static void Create(VehicleColour& colours, const CoordsXYZ& vehiclePos);
         void SetSpriteData();
         void Launch();
@@ -84,7 +84,7 @@ namespace OpenRCT2
     {
         static constexpr auto cEntityType = EntityType::steamParticle;
         uint16_t frame;
-        uint16_t time_to_move;
+        uint16_t timeToMove;
 
         static void Create(const CoordsXYZ& coords);
         void Update();

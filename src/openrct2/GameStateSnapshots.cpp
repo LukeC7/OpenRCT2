@@ -485,25 +485,25 @@ struct GameStateSnapshots final : public IGameStateSnapshots
         const SteamParticle& spriteBase, const SteamParticle& spriteCmp, GameStateSpriteChange& changeData) const
     {
         COMPARE_FIELD(SteamParticle, frame);
-        COMPARE_FIELD(SteamParticle, time_to_move);
+        COMPARE_FIELD(SteamParticle, timeToMove);
     }
 
     void CompareSpriteDataVehicleCrashParticle(
         const VehicleCrashParticle& spriteBase, const VehicleCrashParticle& spriteCmp, GameStateSpriteChange& changeData) const
     {
         COMPARE_FIELD(VehicleCrashParticle, frame);
-        COMPARE_FIELD(VehicleCrashParticle, time_to_live);
+        COMPARE_FIELD(VehicleCrashParticle, timeToLive);
         for (std::size_t i = 0; i < sizeof(VehicleCrashParticle::colour) / sizeof(*VehicleCrashParticle::colour); i++)
         {
             COMPARE_FIELD(VehicleCrashParticle, colour[i]);
         }
-        COMPARE_FIELD(VehicleCrashParticle, crashed_sprite_base);
-        COMPARE_FIELD(VehicleCrashParticle, velocity_x);
-        COMPARE_FIELD(VehicleCrashParticle, velocity_y);
-        COMPARE_FIELD(VehicleCrashParticle, velocity_z);
-        COMPARE_FIELD(VehicleCrashParticle, acceleration_x);
-        COMPARE_FIELD(VehicleCrashParticle, acceleration_y);
-        COMPARE_FIELD(VehicleCrashParticle, acceleration_z);
+        COMPARE_FIELD(VehicleCrashParticle, crashedSpriteBase);
+        COMPARE_FIELD(VehicleCrashParticle, velocityX);
+        COMPARE_FIELD(VehicleCrashParticle, velocityY);
+        COMPARE_FIELD(VehicleCrashParticle, velocityZ);
+        COMPARE_FIELD(VehicleCrashParticle, accelerationX);
+        COMPARE_FIELD(VehicleCrashParticle, accelerationY);
+        COMPARE_FIELD(VehicleCrashParticle, accelerationZ);
     }
 
     void CompareSpriteDataDuck(const Duck& spriteBase, const Duck& spriteCmp, GameStateSpriteChange& changeData) const
