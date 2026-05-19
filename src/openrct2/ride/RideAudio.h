@@ -25,13 +25,13 @@ namespace OpenRCT2::RideAudio
      */
     struct ViewportRideMusicInstance
     {
-        ::RideId RideId;
-        uint8_t TrackIndex{};
+        ::RideId rideId;
+        uint8_t trackIndex{};
 
-        size_t Offset{};
-        int16_t Volume{};
-        int16_t Pan{};
-        uint16_t Frequency{};
+        size_t offset{};
+        int16_t volume{};
+        int16_t pan{};
+        uint16_t frequency{};
     };
 
     void ClearAllViewportInstances();

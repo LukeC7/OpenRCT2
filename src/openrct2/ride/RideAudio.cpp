@@ -31,42 +31,42 @@ using namespace OpenRCT2::Audio;
 
 namespace OpenRCT2::RideAudio
 {
-    constexpr size_t MAX_RIDE_MUSIC_CHANNELS = 32;
+    constexpr size_t kMaxRideMusicChannels = 32;
 
     /**
      * Represents an audio channel to play a particular ride's music track.
      */
     struct RideMusicChannel
     {
-        ::RideId RideId{};
-        uint8_t TrackIndex{};
+        ::RideId rideId{};
+        uint8_t trackIndex{};
 
-        size_t Offset{};
-        int16_t Volume{};
-        int16_t Pan{};
-        uint16_t Frequency{};
+        size_t offset{};
+        int16_t volume{};
+        int16_t pan{};
+        uint16_t frequency{};
 
-        std::shared_ptr<IAudioChannel> Channel{};
-        IAudioSource* Source{};
+        std::shared_ptr<IAudioChannel> channel{};
+        IAudioSource* source{};
 
         RideMusicChannel(
-            const ViewportRideMusicInstance& instance, std::shared_ptr<IAudioChannel> channel, IAudioSource* source)
+            const ViewportRideMusicInstance& instance, std::shared_ptr<IAudioChannel> ch, IAudioSource* src)
         {
-            RideId = instance.RideId;
-            TrackIndex = instance.TrackIndex;
+            rideId = instance.rideId;
+            trackIndex = instance.trackIndex;
 
-            Offset = std::max<size_t>(0, instance.Offset - 10000);
-            Volume = instance.Volume;
-            Pan = instance.Pan;
-            Frequency = instance.Frequency;
+            offset = std::max<size_t>(0, instance.offset - 10000);
+            volume = instance.volume;
+            pan = instance.pan;
+            frequency = instance.frequency;
 
-            channel->SetOffset(Offset);
-            channel->SetVolume(DStoMixerVolume(Volume));
-            channel->SetPan(DStoMixerPan(Pan));
-            channel->SetRate(DStoMixerRate(Frequency));
-            Channel = std::move(channel);
+            ch->SetOffset(offset);
+            ch->SetVolume(DStoMixerVolume(volume));
+            ch->SetPan(DStoMixerPan(pan));
+            ch->SetRate(DStoMixerRate(frequency));
+            channel = std::move(ch);
 
-            Source = source;
+            source = src;
         }
 
         RideMusicChannel(const RideMusicChannel&) = delete;
@@ -80,74 +80,74 @@ namespace OpenRCT2::RideAudio
         {
             using std::swap;
 
-            RideId = src.RideId;
-            TrackIndex = src.TrackIndex;
+            rideId = src.rideId;
+            trackIndex = src.trackIndex;
 
-            Offset = src.Offset;
-            Volume = src.Volume;
-            Pan = src.Pan;
-            Frequency = src.Frequency;
+            offset = src.offset;
+            volume = src.volume;
+            pan = src.pan;
+            frequency = src.frequency;
 
-            swap(Channel, src.Channel);
-            swap(Source, src.Source);
+            swap(channel, src.channel);
+            swap(source, src.source);
 
             return *this;
         }
 
         ~RideMusicChannel()
         {
-            if (Channel != nullptr)
+            if (channel != nullptr)
             {
-                Channel->Stop();
+                channel->Stop();
             }
-            if (Source != nullptr)
+            if (source != nullptr)
             {
-                Source->Release();
+                source->Release();
             }
         }
 
         bool IsPlaying() const
         {
-            if (Channel != nullptr)
+            if (channel != nullptr)
             {
-                return Channel->IsPlaying();
+                return channel->IsPlaying();
             }
             return false;
         }
 
         size_t GetOffset() const
         {
-            if (Channel != nullptr)
+            if (channel != nullptr)
             {
-                return Channel->GetOffset();
+                return channel->GetOffset();
             }
             return 0;
         }
 
         void Update(const ViewportRideMusicInstance& instance)
         {
-            if (Volume != instance.Volume)
+            if (volume != instance.volume)
             {
-                Volume = instance.Volume;
-                if (Channel != nullptr)
+                volume = instance.volume;
+                if (channel != nullptr)
                 {
-                    Channel->SetVolume(DStoMixerVolume(Volume));
+                    channel->SetVolume(DStoMixerVolume(volume));
                 }
             }
-            if (Pan != instance.Pan)
+            if (pan != instance.pan)
             {
-                Pan = instance.Pan;
-                if (Channel != nullptr)
+                pan = instance.pan;
+                if (channel != nullptr)
                 {
-                    Channel->SetPan(DStoMixerPan(Pan));
+                    channel->SetPan(DStoMixerPan(pan));
                 }
             }
-            if (Frequency != instance.Frequency)
+            if (frequency != instance.frequency)
             {
-                Frequency = instance.Frequency;
-                if (Channel != nullptr)
+                frequency = instance.frequency;
+                if (channel != nullptr)
                 {
-                    Channel->SetRate(DStoMixerRate(Frequency));
+                    channel->SetRate(DStoMixerRate(frequency));
                 }
             }
         }
@@ -169,12 +169,12 @@ namespace OpenRCT2::RideAudio
     void DefaultStartRideMusicChannel(const ViewportRideMusicInstance& instance)
     {
         auto& objManager = GetContext()->GetObjectManager();
-        auto ride = GetRide(instance.RideId);
+        auto ride = GetRide(instance.rideId);
         auto musicObj = objManager.GetLoadedObject<MusicObject>(ride->music);
         if (musicObj != nullptr)
         {
             auto shouldLoop = musicObj->GetTrackCount() == 1;
-            auto source = musicObj->GetTrackSample(instance.TrackIndex);
+            auto source = musicObj->GetTrackSample(instance.trackIndex);
             if (source != nullptr)
             {
                 auto channel = CreateAudioChannel(source, MixerGroup::RideMusic, shouldLoop, 0);
@@ -207,7 +207,7 @@ namespace OpenRCT2::RideAudio
     static void StartRideMusicChannel(const ViewportRideMusicInstance& instance)
     {
         // Create new music channel
-        auto ride = GetRide(instance.RideId);
+        auto ride = GetRide(instance.rideId);
         const auto& rtd = ride->getRideTypeDescriptor();
         rtd.startRideMusic(instance);
     }
@@ -219,7 +219,7 @@ namespace OpenRCT2::RideAudio
                 _musicChannels.begin(), _musicChannels.end(),
                 [](const auto& channel) {
                     auto found = std::any_of(_musicInstances.begin(), _musicInstances.end(), [&channel](const auto& instance) {
-                        return instance.RideId == channel.RideId && instance.TrackIndex == channel.TrackIndex;
+                        return instance.rideId == channel.rideId && instance.trackIndex == channel.trackIndex;
                     });
                     if (!found || !channel.IsPlaying())
                     {
@@ -236,14 +236,14 @@ namespace OpenRCT2::RideAudio
         // Find existing music channel
         auto foundChannel = std::find_if(
             _musicChannels.begin(), _musicChannels.end(), [&instance](const RideMusicChannel& channel) {
-                return channel.RideId == instance.RideId && channel.TrackIndex == instance.TrackIndex;
+                return channel.rideId == instance.rideId && channel.trackIndex == instance.trackIndex;
             });
 
         if (foundChannel != _musicChannels.end())
         {
             foundChannel->Update(instance);
         }
-        else if (_musicChannels.size() < MAX_RIDE_MUSIC_CHANNELS)
+        else if (_musicChannels.size() < kMaxRideMusicChannels)
         {
             StartRideMusicChannel(instance);
         }
@@ -315,15 +315,15 @@ namespace OpenRCT2::RideAudio
     {
         if (offset < length)
         {
-            if (_musicInstances.size() < MAX_RIDE_MUSIC_CHANNELS)
+            if (_musicInstances.size() < kMaxRideMusicChannels)
             {
                 auto& instance = _musicInstances.emplace_back();
-                instance.RideId = ride.id;
-                instance.TrackIndex = ride.musicTuneId;
-                instance.Offset = offset;
-                instance.Volume = volume;
-                instance.Pan = pan;
-                instance.Frequency = sampleRate;
+                instance.rideId = ride.id;
+                instance.trackIndex = ride.musicTuneId;
+                instance.offset = offset;
+                instance.volume = volume;
+                instance.pan = pan;
+                instance.frequency = sampleRate;
             }
             ride.musicPosition = static_cast<uint32_t>(offset);
         }
@@ -337,7 +337,7 @@ namespace OpenRCT2::RideAudio
     static void RideUpdateMusicPosition(Ride& ride, int16_t volume, int16_t pan, uint16_t sampleRate)
     {
         auto foundChannel = std::find_if(_musicChannels.begin(), _musicChannels.end(), [&ride](const auto& channel) {
-            return channel.RideId == ride.id && channel.TrackIndex == ride.musicTuneId;
+            return channel.rideId == ride.id && channel.trackIndex == ride.musicTuneId;
         });
 
         auto [trackOffset, trackLength] = RideMusicGetTrackOffsetLength(ride);
